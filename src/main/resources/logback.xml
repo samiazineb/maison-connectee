@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Configuration du logging (T0.3).
+  Définit COMMENT et OÙ s'affichent les messages de l'application.
+  Ici : on affiche dans la console, avec l'heure, le niveau et le message.
+-->
+<configuration>
+
+    <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>%d{HH:mm:ss.SSS} %-5level %logger{30} - %msg%n</pattern>
+        </encoder>
+    </appender>
+
+    <!-- Niveau global : INFO (on voit INFO, WARN, ERROR ; on cache DEBUG/TRACE) -->
+    <root level="INFO">
+        <appender-ref ref="CONSOLE"/>
+    </root>
+
+</configuration>

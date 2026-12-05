@@ -1,0 +1,78 @@
+package ma.projet.maisonconnectee.config;
+
+import java.io.InputStream;
+import java.util.Properties;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+/**
+ * Charge et donne accès aux réglages de l'application (T0.4).
+ *
+ * Les valeurs sont lues une seule fois au démarrage depuis le fichier
+ * src/main/resources/application.properties. Si une valeur est absente,
+ * une valeur par défaut est utilisée (l'application ne plante jamais).
+ *
+ * C'est une "classe utilitaire" : on ne crée pas d'objet, on appelle
+ * directement les méthodes statiques, ex. Configuration.prixKwh().
+ */
+public final class Configuration {
+
+    private static final Logger log = LoggerFactory.getLogger(Configuration.class);
+    private static final Properties PROPS = new Properties();
+
+    // Bloc statique : exécuté une seule fois, au premier usage de la classe.
+    static {
+        try (InputStream in = Configuration.class.getResourceAsStream("/application.properties")) {
+            if (in != null) {
+                PROPS.load(in);
+                log.info("Configuration chargée depuis application.properties");
+            } else {
+                log.warn("application.properties introuvable : valeurs par défaut utilisées");
+            }
+        } catch (Exception e) {
+            log.error("Erreur lors du chargement de la configuration", e);
+        }
+    }
+
+    private Configuration() {
+        // Constructeur privé : empêche de créer une instance.
+    }
+
+    /** Retourne une valeur texte, ou la valeur par défaut si absente. */
+    public static String get(String cle, String valeurParDefaut) {
+        return PROPS.getProperty(cle, valeurParDefaut);
+    }
+
+    /** Retourne une valeur décimale, ou la valeur par défaut si absente/invalide. */
+    public static double getDouble(String cle, double valeurParDefaut) {
+        try {
+            return Double.parseDouble(PROPS.getProperty(cle));
+        } catch (Exception e) {
+            return valeurParDefaut;
+        }
+    }
+
+    /** Retourne une valeur entière, ou la valeur par défaut si absente/invalide. */
+    public static int getInt(String cle, int valeurParDefaut) {
+        try {
+            return Integer.parseInt(PROPS.getProperty(cle));
+        } catch (Exception e) {
+            return valeurParDefaut;
+        }
+    }
+
+    // ----- Raccourcis pratiques pour les réglages connus -----
+
+    public static double prixKwh() {
+        return getDouble("energie.prix.kwh", 1.20);
+    }
+
+    public static int vitesseSimulation() {
+        return getInt("simulation.vitesse", 60);
+    }
+
+    public static String langue() {
+        return get("app.langue", "fr");
+    }
+}
