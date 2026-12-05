@@ -17,10 +17,9 @@ public class Alarme extends Actionneur {
      * Crée une alarme désarmée.
      *
      * @param nom   nom affiché
-     * @param piece nom de la pièce
      */
-    public Alarme(String nom, String piece) {
-        super(nom, piece, TypeAppareil.ALARME.getPuissanceParDefaut());
+    public Alarme(String nom) {
+        super(nom, TypeAppareil.ALARME.getPuissanceParDefaut());
     }
 
     @Override

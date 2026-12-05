@@ -18,11 +18,10 @@ public abstract class Actionneur extends Appareil implements Allumable {
      * Crée un actionneur éteint.
      *
      * @param nom               nom affiché
-     * @param piece             nom de la pièce
      * @param puissanceNominale puissance en watts quand il fonctionne
      */
-    protected Actionneur(String nom, String piece, double puissanceNominale) {
-        super(nom, piece, puissanceNominale);
+    protected Actionneur(String nom, double puissanceNominale) {
+        super(nom, puissanceNominale);
     }
 
     @Override

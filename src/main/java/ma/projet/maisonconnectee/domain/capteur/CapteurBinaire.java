@@ -15,14 +15,13 @@ public abstract class CapteurBinaire extends Capteur<Boolean> {
      * Crée un capteur binaire dont la mesure de départ est « non » ({@code false}).
      *
      * @param nom               nom affiché
-     * @param piece             nom de la pièce
      * @param puissanceNominale puissance en watts
      * @param texteVrai         texte affiché quand la mesure vaut {@code true}
      * @param texteFaux         texte affiché quand la mesure vaut {@code false}
      */
-    protected CapteurBinaire(String nom, String piece, double puissanceNominale,
+    protected CapteurBinaire(String nom, double puissanceNominale,
                              String texteVrai, String texteFaux) {
-        super(nom, piece, puissanceNominale);
+        super(nom, puissanceNominale);
         this.texteVrai = texteVrai;
         this.texteFaux = texteFaux;
         setMesure(false);

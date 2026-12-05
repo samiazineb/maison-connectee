@@ -14,10 +14,9 @@ public class CapteurMouvement extends CapteurBinaire {
      * Crée un capteur qui ne détecte rien au départ.
      *
      * @param nom   nom affiché
-     * @param piece nom de la pièce
      */
-    public CapteurMouvement(String nom, String piece) {
-        super(nom, piece, TypeAppareil.CAPTEUR_MOUVEMENT.getPuissanceParDefaut(),
+    public CapteurMouvement(String nom) {
+        super(nom, TypeAppareil.CAPTEUR_MOUVEMENT.getPuissanceParDefaut(),
                 "mouvement détecté", "aucun mouvement");
     }
 

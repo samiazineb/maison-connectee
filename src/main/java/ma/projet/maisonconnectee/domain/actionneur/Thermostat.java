@@ -15,10 +15,9 @@ public class Thermostat extends ActionneurReglable {
      * Crée un thermostat éteint, réglé à {@value #CONSIGNE_PAR_DEFAUT} °C.
      *
      * @param nom   nom affiché
-     * @param piece nom de la pièce
      */
-    public Thermostat(String nom, String piece) {
-        super(nom, piece, TypeAppareil.THERMOSTAT.getPuissanceParDefaut(), 5, 30, CONSIGNE_PAR_DEFAUT);
+    public Thermostat(String nom) {
+        super(nom, TypeAppareil.THERMOSTAT.getPuissanceParDefaut(), 5, 30, CONSIGNE_PAR_DEFAUT);
     }
 
     @Override

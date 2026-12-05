@@ -14,10 +14,9 @@ public class Climatiseur extends ActionneurReglable {
      * Crée un climatiseur éteint, réglé à {@value #CONSIGNE_PAR_DEFAUT} °C.
      *
      * @param nom   nom affiché
-     * @param piece nom de la pièce
      */
-    public Climatiseur(String nom, String piece) {
-        super(nom, piece, TypeAppareil.CLIMATISEUR.getPuissanceParDefaut(), 16, 30, CONSIGNE_PAR_DEFAUT);
+    public Climatiseur(String nom) {
+        super(nom, TypeAppareil.CLIMATISEUR.getPuissanceParDefaut(), 16, 30, CONSIGNE_PAR_DEFAUT);
     }
 
     @Override

@@ -11,10 +11,9 @@ public class Prise extends Actionneur {
      * Crée une prise éteinte (courant coupé).
      *
      * @param nom   nom affiché
-     * @param piece nom de la pièce
      */
-    public Prise(String nom, String piece) {
-        super(nom, piece, TypeAppareil.PRISE.getPuissanceParDefaut());
+    public Prise(String nom) {
+        super(nom, TypeAppareil.PRISE.getPuissanceParDefaut());
     }
 
     @Override

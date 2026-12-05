@@ -31,11 +31,10 @@ public abstract class Capteur<T> extends Appareil implements Mesurable<T> {
      * Crée un capteur allumé. La première mesure est donnée par la classe fille.
      *
      * @param nom               nom affiché
-     * @param piece             nom de la pièce
      * @param puissanceNominale puissance en watts
      */
-    protected Capteur(String nom, String piece, double puissanceNominale) {
-        super(nom, piece, puissanceNominale);
+    protected Capteur(String nom, double puissanceNominale) {
+        super(nom, puissanceNominale);
         setEtat(EtatAppareil.ALLUME);
     }
 

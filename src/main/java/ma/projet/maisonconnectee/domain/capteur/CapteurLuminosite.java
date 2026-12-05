@@ -13,10 +13,9 @@ public class CapteurLuminosite extends CapteurNumerique {
      * Crée un capteur qui mesure 300 lux (pièce éclairée) au départ.
      *
      * @param nom   nom affiché
-     * @param piece nom de la pièce
      */
-    public CapteurLuminosite(String nom, String piece) {
-        super(nom, piece, TypeAppareil.CAPTEUR_LUMINOSITE.getPuissanceParDefaut(),
+    public CapteurLuminosite(String nom) {
+        super(nom, TypeAppareil.CAPTEUR_LUMINOSITE.getPuissanceParDefaut(),
                 0, 120_000, "lux", 0, 300);
     }
 

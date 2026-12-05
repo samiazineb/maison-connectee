@@ -23,10 +23,9 @@ public class Volet extends Appareil implements Variable {
      * Crée un volet ouvert.
      *
      * @param nom   nom affiché
-     * @param piece nom de la pièce
      */
-    public Volet(String nom, String piece) {
-        super(nom, piece, TypeAppareil.VOLET.getPuissanceParDefaut());
+    public Volet(String nom) {
+        super(nom, TypeAppareil.VOLET.getPuissanceParDefaut());
     }
 
     @Override

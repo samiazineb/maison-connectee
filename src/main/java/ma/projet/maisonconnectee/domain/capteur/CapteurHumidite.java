@@ -11,10 +11,9 @@ public class CapteurHumidite extends CapteurNumerique {
      * Crée un capteur qui mesure 50 % au départ.
      *
      * @param nom   nom affiché
-     * @param piece nom de la pièce
      */
-    public CapteurHumidite(String nom, String piece) {
-        super(nom, piece, TypeAppareil.CAPTEUR_HUMIDITE.getPuissanceParDefaut(),
+    public CapteurHumidite(String nom) {
+        super(nom, TypeAppareil.CAPTEUR_HUMIDITE.getPuissanceParDefaut(),
                 0, 100, "%", 0, 50);
     }
 

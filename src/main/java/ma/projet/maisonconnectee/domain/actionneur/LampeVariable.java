@@ -19,10 +19,9 @@ public class LampeVariable extends Lampe implements Variable {
      * Crée une lampe à variateur éteinte, réglée à 100 %.
      *
      * @param nom   nom affiché
-     * @param piece nom de la pièce
      */
-    public LampeVariable(String nom, String piece) {
-        super(nom, piece, TypeAppareil.LAMPE_VARIABLE.getPuissanceParDefaut());
+    public LampeVariable(String nom) {
+        super(nom, TypeAppareil.LAMPE_VARIABLE.getPuissanceParDefaut());
     }
 
     @Override

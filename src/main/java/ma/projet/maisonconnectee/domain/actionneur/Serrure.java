@@ -18,10 +18,9 @@ public class Serrure extends Appareil {
      * Crée une serrure verrouillée (par sécurité).
      *
      * @param nom   nom affiché
-     * @param piece nom de la pièce
      */
-    public Serrure(String nom, String piece) {
-        super(nom, piece, TypeAppareil.SERRURE.getPuissanceParDefaut());
+    public Serrure(String nom) {
+        super(nom, TypeAppareil.SERRURE.getPuissanceParDefaut());
     }
 
     @Override

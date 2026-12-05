@@ -19,7 +19,6 @@ public abstract class CapteurNumerique extends Capteur<Double> {
      * Crée un capteur numérique.
      *
      * @param nom               nom affiché
-     * @param piece             nom de la pièce
      * @param puissanceNominale puissance en watts
      * @param valeurMin         plus petite valeur physiquement possible
      * @param valeurMax         plus grande valeur physiquement possible
@@ -28,10 +27,10 @@ public abstract class CapteurNumerique extends Capteur<Double> {
      * @param mesureInitiale    valeur mesurée au départ
      * @throws IllegalArgumentException si les bornes sont incohérentes ou la mesure hors bornes
      */
-    protected CapteurNumerique(String nom, String piece, double puissanceNominale,
+    protected CapteurNumerique(String nom, double puissanceNominale,
                                double valeurMin, double valeurMax, String unite, int decimales,
                                double mesureInitiale) {
-        super(nom, piece, puissanceNominale);
+        super(nom, puissanceNominale);
         if (valeurMin > valeurMax) {
             throw new IllegalArgumentException("Bornes incohérentes : " + valeurMin + " > " + valeurMax);
         }

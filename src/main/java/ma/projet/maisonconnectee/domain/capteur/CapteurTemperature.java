@@ -11,10 +11,9 @@ public class CapteurTemperature extends CapteurNumerique {
      * Crée un capteur qui mesure 20 °C au départ.
      *
      * @param nom   nom affiché
-     * @param piece nom de la pièce
      */
-    public CapteurTemperature(String nom, String piece) {
-        super(nom, piece, TypeAppareil.CAPTEUR_TEMPERATURE.getPuissanceParDefaut(),
+    public CapteurTemperature(String nom) {
+        super(nom, TypeAppareil.CAPTEUR_TEMPERATURE.getPuissanceParDefaut(),
                 -30, 60, "°C", 1, 20);
     }
 

@@ -14,10 +14,9 @@ public class Chauffage extends ActionneurReglable {
      * Crée un chauffage éteint, réglé à {@value #CONSIGNE_PAR_DEFAUT} °C.
      *
      * @param nom   nom affiché
-     * @param piece nom de la pièce
      */
-    public Chauffage(String nom, String piece) {
-        super(nom, piece, TypeAppareil.CHAUFFAGE.getPuissanceParDefaut(), 5, 30, CONSIGNE_PAR_DEFAUT);
+    public Chauffage(String nom) {
+        super(nom, TypeAppareil.CHAUFFAGE.getPuissanceParDefaut(), 5, 30, CONSIGNE_PAR_DEFAUT);
     }
 
     @Override

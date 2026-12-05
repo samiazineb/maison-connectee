@@ -15,10 +15,9 @@ public class Ventilateur extends Actionneur implements Variable {
      * Crée un ventilateur éteint, réglé à 50 %.
      *
      * @param nom   nom affiché
-     * @param piece nom de la pièce
      */
-    public Ventilateur(String nom, String piece) {
-        super(nom, piece, TypeAppareil.VENTILATEUR.getPuissanceParDefaut());
+    public Ventilateur(String nom) {
+        super(nom, TypeAppareil.VENTILATEUR.getPuissanceParDefaut());
     }
 
     @Override

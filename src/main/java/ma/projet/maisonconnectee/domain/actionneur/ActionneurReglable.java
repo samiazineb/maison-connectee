@@ -20,16 +20,15 @@ public abstract class ActionneurReglable extends Actionneur implements Reglable 
      * Crée un actionneur réglable, éteint, avec une consigne initiale.
      *
      * @param nom               nom affiché
-     * @param piece             nom de la pièce
      * @param puissanceNominale puissance en watts quand il fonctionne
      * @param valeurMin         consigne minimale autorisée, en °C
      * @param valeurMax         consigne maximale autorisée, en °C
      * @param valeurInitiale    consigne de départ, en °C
      * @throws IllegalArgumentException si les bornes sont incohérentes ou la consigne hors bornes
      */
-    protected ActionneurReglable(String nom, String piece, double puissanceNominale,
+    protected ActionneurReglable(String nom, double puissanceNominale,
                                  double valeurMin, double valeurMax, double valeurInitiale) {
-        super(nom, piece, puissanceNominale);
+        super(nom, puissanceNominale);
         if (valeurMin > valeurMax) {
             throw new IllegalArgumentException("Bornes incohérentes : " + valeurMin + " > " + valeurMax);
         }

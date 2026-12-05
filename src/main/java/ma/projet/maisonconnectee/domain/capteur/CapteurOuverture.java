@@ -11,10 +11,9 @@ public class CapteurOuverture extends CapteurBinaire {
      * Crée un capteur qui indique « fermé » au départ.
      *
      * @param nom   nom affiché, par exemple {@code "Fenêtre de la cuisine"}
-     * @param piece nom de la pièce
      */
-    public CapteurOuverture(String nom, String piece) {
-        super(nom, piece, TypeAppareil.CAPTEUR_OUVERTURE.getPuissanceParDefaut(), "ouvert", "fermé");
+    public CapteurOuverture(String nom) {
+        super(nom, TypeAppareil.CAPTEUR_OUVERTURE.getPuissanceParDefaut(), "ouvert", "fermé");
     }
 
     @Override

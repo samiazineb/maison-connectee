@@ -11,10 +11,9 @@ public class Camera extends Actionneur {
      * Crée une caméra éteinte.
      *
      * @param nom   nom affiché
-     * @param piece nom de la pièce
      */
-    public Camera(String nom, String piece) {
-        super(nom, piece, TypeAppareil.CAMERA.getPuissanceParDefaut());
+    public Camera(String nom) {
+        super(nom, TypeAppareil.CAMERA.getPuissanceParDefaut());
     }
 
     @Override

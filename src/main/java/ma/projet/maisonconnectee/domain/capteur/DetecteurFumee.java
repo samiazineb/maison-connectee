@@ -11,10 +11,9 @@ public class DetecteurFumee extends CapteurBinaire {
      * Crée un détecteur qui ne détecte rien au départ.
      *
      * @param nom   nom affiché
-     * @param piece nom de la pièce
      */
-    public DetecteurFumee(String nom, String piece) {
-        super(nom, piece, TypeAppareil.DETECTEUR_FUMEE.getPuissanceParDefaut(),
+    public DetecteurFumee(String nom) {
+        super(nom, TypeAppareil.DETECTEUR_FUMEE.getPuissanceParDefaut(),
                 "FUMÉE DÉTECTÉE", "air sain");
     }
 

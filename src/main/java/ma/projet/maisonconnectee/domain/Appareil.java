@@ -1,8 +1,8 @@
 package ma.projet.maisonconnectee.domain;
 
+import java.util.List;
 import java.util.Objects;
-
-import ma.projet.maisonconnectee.domain.capacite.Consommateur;
+import java.util.Optional;
 
 /**
  * Classe mère de tous les appareils de la maison (T1.2).
@@ -17,35 +17,36 @@ import ma.projet.maisonconnectee.domain.capacite.Consommateur;
  * {@code protected} : un code extérieur ne peut pas mettre un appareil dans un état
  * incohérent, il doit passer par les méthodes prévues (par exemple {@code allumer()}).
  *
- * <p>Tout appareil consomme de l'électricité, d'où l'implémentation de {@link Consommateur}.
+ * <p>Dans le pattern <b>Composite</b> (T1.5), l'appareil est la « feuille » : il implémente
+ * {@link ElementMaison} comme les pièces et la maison. Tout appareil consomme de
+ * l'électricité ({@code ElementMaison} hérite de {@code Consommateur}).
  */
-public abstract class Appareil implements Consommateur {
+public abstract class Appareil implements ElementMaison {
 
     // Compteur partagé par TOUS les appareils (static) : sert à donner un id unique à chacun.
     private static int compteur = 0;
 
     private final int id;
     private String nom;
-    private String piece;
+    private Piece piece; // null tant que l'appareil n'est installé dans aucune pièce
     private final double puissanceNominale;
     private EtatAppareil etat;
     private double energieConsommee; // en kWh, alimentée par la simulation (T2.5)
 
     /**
-     * Crée un appareil, éteint et sans consommation au départ.
+     * Crée un appareil, éteint, sans consommation et pas encore installé dans une pièce.
+     * Pour l'installer : {@code piece.ajouter(appareil)}.
      *
      * @param nom               nom affiché, par exemple {@code "Lampe du salon"}
-     * @param piece             nom de la pièce où se trouve l'appareil
      * @param puissanceNominale puissance en watts quand l'appareil fonctionne
      * @throws IllegalArgumentException si le nom est vide ou la puissance négative
-     * @throws NullPointerException     si le nom ou la pièce est {@code null}
+     * @throws NullPointerException     si le nom est {@code null}
      */
-    protected Appareil(String nom, String piece, double puissanceNominale) {
+    protected Appareil(String nom, double puissanceNominale) {
         if (puissanceNominale < 0) {
             throw new IllegalArgumentException("La puissance ne peut pas être négative : " + puissanceNominale);
         }
         setNom(nom);
-        setPiece(piece);
         // L'id n'est attribué qu'une fois les vérifications passées : pas de numéro "perdu".
         this.id = ++compteur;
         this.puissanceNominale = puissanceNominale;
@@ -110,22 +111,36 @@ public abstract class Appareil implements Consommateur {
     }
 
     /**
-     * Retourne la pièce de l'appareil.
+     * Retourne la pièce où l'appareil est installé.
      *
-     * @return le nom de la pièce
+     * <p>On retourne un {@link Optional} plutôt que {@code null} : celui qui appelle est obligé
+     * de prévoir le cas « pas encore installé », ce qui évite les {@code NullPointerException}.
+     *
+     * @return la pièce, ou {@link Optional#empty()} si l'appareil n'est dans aucune pièce
      */
-    public String getPiece() {
-        return piece;
+    public Optional<Piece> getPiece() {
+        return Optional.ofNullable(piece);
     }
 
     /**
-     * Déplace l'appareil dans une autre pièce.
+     * Mémorise la pièce de l'appareil. Visibilité <b>package</b> (pas de mot-clé) : seule la
+     * classe {@link Piece}, du même package, peut l'appeler, via {@code ajouter()} et
+     * {@code retirer()}. Ainsi le lien pièce ↔ appareil reste toujours cohérent.
      *
-     * @param piece nom de la nouvelle pièce
-     * @throws NullPointerException si la pièce est {@code null}
+     * @param piece la nouvelle pièce, ou {@code null} si l'appareil est retiré
      */
-    public void setPiece(String piece) {
-        this.piece = Objects.requireNonNull(piece, "La pièce est obligatoire");
+    void setPiece(Piece piece) {
+        this.piece = piece;
+    }
+
+    /**
+     * Un appareil seul ne contient que lui-même (rôle de « feuille » du Composite).
+     *
+     * @return une liste contenant uniquement cet appareil
+     */
+    @Override
+    public List<Appareil> getAppareils() {
+        return List.of(this);
     }
 
     /**
@@ -172,8 +187,9 @@ public abstract class Appareil implements Consommateur {
      */
     @Override
     public String toString() {
+        String nomPiece = piece == null ? "sans pièce" : piece.getNom();
         String texte = String.format("#%d %s \"%s\" [%s] %s, %s W",
-                id, getType().getLibelle(), nom, piece, etat, formaterPuissance(puissanceNominale));
+                id, getType().getLibelle(), nom, nomPiece, etat, formaterPuissance(puissanceNominale));
         String details = details();
         return details.isEmpty() ? texte : texte + ", " + details;
     }
