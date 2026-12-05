@@ -97,18 +97,18 @@ langage** (événements + interfaces communes) : c'est ça, l'interopérabilité
 
 # 📋 LES TÂCHES
 
-## Phase 0 — Mise en place technique 🧠🔧
+## Phase 0 — Mise en place technique 🧠🔧 — ✅ TERMINÉE
 > But : avoir une fenêtre JavaFX qui s'ouvre + le squelette propre + la CI qui tourne.
 
-- [ ] **T0.1** 🟢🧠 Ajouter **JavaFX** et le `javafx-maven-plugin` au `pom.xml`. `👤 ____`
-  *✅ Validation :* `mvn javafx:run` ouvre une fenêtre vide intitulée « Maison Connectée ».
-- [ ] **T0.2** 🟢🧠 Créer l'**arborescence des packages** (`domain`, `simulation`, `ai`, `service`, `persistence`, `ui`, `util`) + classe `MainApp extends Application`. `👤 ____`
-  *✅ Validation :* le projet compile et lance `MainApp`.
-- [ ] **T0.3** 🟢🔧 Mettre en place le **logging** (SLF4J + Logback) à la place des `System.out`. `👤 ____`
+- [x] **T0.1** 🟢🧠 Ajouter **JavaFX** et le `javafx-maven-plugin` au `pom.xml`. `👤 Ouijdane`
+  *✅ Validation :* l'app se lance depuis VS Code (Launcher) et la fenêtre « Maison Connectée » s'ouvre.
+- [x] **T0.2** 🟢🧠 Créer l'**arborescence des packages** (`domain`, `simulation`, `ai`, `service`, `persistence`, `ui`, `util`) + classe `MainApp extends Application`. `👤 Ouijdane`
+  *✅ Validation :* le projet compile et lance `MainApp` (via `Launcher`).
+- [x] **T0.3** 🟢🔧 Mettre en place le **logging** (SLF4J + Logback) à la place des `System.out`. `👤 Ouijdane`
   *✅ Validation :* un message de log propre s'affiche au démarrage.
-- [ ] **T0.4** 🟢🔧 Fichier de **configuration** (prix du kWh, vitesse de simulation, langue). `👤 ____`
-  *✅ Validation :* les valeurs sont lues depuis le fichier au démarrage.
-- [ ] **T0.5** 🟡🔧 **CI GitHub Actions** : build + compile à chaque `push`/PR. `👤 ____`
+- [x] **T0.4** 🟢🔧 Fichier de **configuration** (prix du kWh, vitesse de simulation, langue). `👤 Ouijdane`
+  *✅ Validation :* les valeurs sont lues depuis le fichier au démarrage (affichées dans la fenêtre).
+- [x] **T0.5** 🟡🔧 **CI GitHub Actions** : build + compile à chaque `push`/PR. `👤 Ouijdane`
   *✅ Validation :* le badge d'action passe au **vert** sur GitHub.
 
 ## Phase 1 — Domaine : appareils interopérables 🧠
