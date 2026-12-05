@@ -1,0 +1,299 @@
+# 🏠 Maison Connectée (simulée) — Feuille de route / Backlog
+
+> **Module :** Programmation Orientée Objet (POO) — Java
+> **Techno UI :** JavaFX (FXML + CSS)
+> **Type :** Application desktop — maison connectée **simulée**
+> **Équipe :** 2 personnes (travail collaboratif via Git)
+> **Dépôt :** `github.com/samiazineb/maison-connectee`
+
+Une maison connectée **simulée** : des appareils **interopérables** (capteurs + actionneurs) qui
+communiquent entre eux, un **moteur de simulation** qui fait « vivre » la maison, un **jumeau
+numérique** (plan 2D interactif), des **scénarios**, des **règles d'automatisation**, le suivi de la
+**consommation**, et un **agent IA** capable de piloter la maison. Le tout industrialisé avec du
+**DevOps**, et une couche **MLOps** en bonus.
+
+---
+
+## 🎯 Objectifs pédagogiques (POO) à mettre en valeur
+
+Ce projet est pensé pour **démontrer la maîtrise de la POO**. Chaque concept est rattaché à une partie concrète :
+
+| Concept POO | Où il apparaît dans le projet |
+|---|---|
+| **Encapsulation** | État interne des appareils (puissance, état) protégé, accès via méthodes |
+| **Héritage** | `Appareil` (abstraite) → `Lampe`, `Thermostat`, `Volet`, `Capteur`… |
+| **Polymorphisme** | « Éteindre tous les `Allumable` », exécuter une liste d'`Action` hétérogènes |
+| **Abstraction / Interfaces** | Capacités : `Allumable`, `Variable`, `Mesurable`, `Consommateur` |
+| **Composition** | `Maison` → `Pièces` → `Appareils` (pattern *Composite*) |
+| **Généricité** | `Mesurable<T>`, `Repository<T>` |
+| **Patterns** | *Factory*, *Command*, *Strategy*, *Observer*, *Composite*, *Singleton*, *Repository* |
+| **Principes SOLID** | Chaque couche a une responsabilité unique, dépend d'abstractions |
+
+---
+
+## 🧭 Méthode de travail (à deux, par tâches validées)
+
+On avance **une tâche à la fois**, et on ne passe à la suivante **qu'après validation**.
+
+### Règle d'or — Définition de « terminé » (Definition of Done)
+Une tâche n'est **cochée** `[x]` que si **TOUS** ces points sont vrais :
+- [ ] Le code **compile** (`mvn compile`)
+- [ ] Le critère **✅ Validation** de la tâche est vérifié (testé à la main ou test auto)
+- [ ] Le code est **commité** avec un message clair
+- [ ] La branche est **fusionnée** (merge) dans `master` et **poussée** (push)
+
+### Cycle Git pour chaque tâche (1 tâche = 1 branche)
+```bash
+git checkout master && git pull          # partir de la dernière version
+git checkout -b tache/T1.3-appareils     # une branche par tâche
+# ... on code ...
+git add . && git commit -m "T1.3 : appareils actionneurs"
+git push -u origin tache/T1.3-appareils  # envoyer sur GitHub
+# → ouvrir une Pull Request, l'autre relit, puis on merge dans master
+```
+> 💡 **Pourquoi des branches ?** Toi et ton amie pouvez travailler **en parallèle** sans vous
+> écraser. On fusionne proprement via Pull Request (= relecture mutuelle = moins de bugs).
+
+### Répartition suggérée
+- **Ensemble d'abord :** Phase 0 et Phase 1 (les fondations communes).
+- **Ensuite en parallèle :** une personne sur le **moteur + règles + IA** (Phases 2, 6, 8, 9),
+  l'autre sur l'**UI + jumeau numérique + scénarios** (Phases 3, 4, 5). On synchronise à chaque fin de phase.
+
+### Légende
+- Difficulté : 🟢 facile · 🟡 moyen · 🔴 avancé
+- Thème : 🧠 Cœur/POO · 🎨 UI · 🤖 IA · 🔧 DevOps · 🧪 MLOps (bonus)
+- `👤 ____` : à remplir avec le prénom de qui prend la tâche
+
+---
+
+## 🔗 Principe d'interopérabilité (= la « vraie » maison connectée)
+
+Le cœur qui rend la maison *connectée* et non une simple liste d'appareils :
+
+```
+  CAPTEUR ──publie un événement──►  EventBus (bus de messages)
+                                        │
+                                        ├──► MOTEUR DE RÈGLES  ──commande──► ACTIONNEUR
+                                        ├──► JUMEAU NUMÉRIQUE (met à jour le plan)
+                                        └──► CONSOMMATION (enregistre)
+```
+
+**Exemple concret :** le `CapteurMouvement` du couloir détecte un mouvement la nuit → il publie un
+événement → une **règle** y réagit → elle commande la `Lampe` du couloir → le **jumeau numérique**
+montre la lampe allumée → la **consommation** augmente. Tous les appareils parlent le **même
+langage** (événements + interfaces communes) : c'est ça, l'interopérabilité.
+
+---
+
+## 🔌 Catalogue des appareils interopérables
+
+**Capacités (interfaces) :** `Allumable` (on/off) · `Variable` (niveau 0–100) · `Reglable` (valeur cible, ex. °C) · `Mesurable<T>` (produit une mesure) · `Consommateur` (puissance W / énergie kWh) · `Programmable`
+
+**Actionneurs :** Lampe · LampeVariable (variateur) · Thermostat · Climatiseur · Chauffage · Volet roulant · Prise connectée · Porte/Serrure connectée · Caméra · Ventilateur · Alarme/Sirène
+
+**Capteurs :** Capteur de température · d'humidité · de luminosité · de mouvement · d'ouverture (porte/fenêtre) · détecteur de fumée/gaz
+
+---
+
+# 📋 LES TÂCHES
+
+## Phase 0 — Mise en place technique 🧠🔧
+> But : avoir une fenêtre JavaFX qui s'ouvre + le squelette propre + la CI qui tourne.
+
+- [ ] **T0.1** 🟢🧠 Ajouter **JavaFX** et le `javafx-maven-plugin` au `pom.xml`. `👤 ____`
+  *✅ Validation :* `mvn javafx:run` ouvre une fenêtre vide intitulée « Maison Connectée ».
+- [ ] **T0.2** 🟢🧠 Créer l'**arborescence des packages** (`domain`, `simulation`, `ai`, `service`, `persistence`, `ui`, `util`) + classe `MainApp extends Application`. `👤 ____`
+  *✅ Validation :* le projet compile et lance `MainApp`.
+- [ ] **T0.3** 🟢🔧 Mettre en place le **logging** (SLF4J + Logback) à la place des `System.out`. `👤 ____`
+  *✅ Validation :* un message de log propre s'affiche au démarrage.
+- [ ] **T0.4** 🟢🔧 Fichier de **configuration** (prix du kWh, vitesse de simulation, langue). `👤 ____`
+  *✅ Validation :* les valeurs sont lues depuis le fichier au démarrage.
+- [ ] **T0.5** 🟡🔧 **CI GitHub Actions** : build + compile à chaque `push`/PR. `👤 ____`
+  *✅ Validation :* le badge d'action passe au **vert** sur GitHub.
+
+## Phase 1 — Domaine : appareils interopérables 🧠
+> But : modéliser tous les appareils en POO (le cœur de la note).
+
+- [ ] **T1.1** 🟢🧠 Définir les **interfaces de capacités** : `Allumable`, `Variable`, `Reglable`, `Mesurable<T>`, `Consommateur`. `👤 ____`
+  *✅ Validation :* interfaces compilées et documentées (Javadoc).
+- [ ] **T1.2** 🟢🧠 Classe **abstraite `Appareil`** (id, nom, pièce, puissance W, état) + `enum TypeAppareil`. `👤 ____`
+  *✅ Validation :* `toString()` affiche un appareil lisible.
+- [ ] **T1.3** 🟡🧠 Implémenter les **actionneurs** (Lampe, LampeVariable, Thermostat, Climatiseur, Chauffage, Volet, Prise, Serrure, Caméra). `👤 ____`
+  *✅ Validation :* chaque actionneur s'allume/s'éteint et change d'état correctement.
+- [ ] **T1.4** 🟡🧠 Implémenter les **capteurs** (température, humidité, luminosité, mouvement, ouverture, fumée). `👤 ____`
+  *✅ Validation :* chaque capteur fournit une mesure cohérente.
+- [ ] **T1.5** 🟢🧠 **`Maison` → `Pièce` → `Appareil`** (pattern *Composite*). `👤 ____`
+  *✅ Validation :* on peut parcourir la maison et lister les appareils par pièce.
+- [ ] **T1.6** 🟡🧠 **`AppareilFactory`** (création d'un appareil à partir d'un type). `👤 ____`
+  *✅ Validation :* `factory.creer(TypeAppareil.LAMPE, ...)` retourne la bonne instance.
+- [ ] **T1.7** 🟢🧠 **Maison de démonstration** (salon, chambre, cuisine… pré-remplie d'appareils). `👤 ____`
+  *✅ Validation :* au démarrage, une maison réaliste existe en mémoire.
+
+## Phase 2 — Moteur de simulation 🧠🤖
+> But : faire « vivre » la maison (temps, capteurs, consommation).
+
+- [ ] **T2.1** 🟡🧠 **Horloge simulée** (temps virtuel, play/pause, vitesse ×1…×1000). `👤 ____`
+  *✅ Validation :* l'heure simulée avance et peut être mise en pause.
+- [ ] **T2.2** 🟡🧠 **EventBus** (publier/s'abonner) — cœur de l'interopérabilité (*Observer*). `👤 ____`
+  *✅ Validation :* un événement publié est bien reçu par un abonné.
+- [ ] **T2.3** 🟡🤖 **Boucle de simulation** : à chaque tick, les capteurs produisent des mesures. `👤 ____`
+  *✅ Validation :* les mesures des capteurs évoluent au fil du temps.
+- [ ] **T2.4** 🔴🤖 **Modèle réaliste** : température extérieure en courbe jour/nuit, présence selon horaires. `👤 ____`
+  *✅ Validation :* sur 24 h simulées, les valeurs sont plausibles (nuit froide, après-midi chaud…).
+- [ ] **T2.5** 🟡🧠 **Accumulation de consommation** (kWh = puissance × durée allumée). `👤 ____`
+  *✅ Validation :* une lampe laissée allumée voit sa conso augmenter régulièrement.
+
+## Phase 3 — Interface : tableau de bord + contrôle 🎨
+> But : voir et piloter la maison (allumer / éteindre / régler).
+
+- [ ] **T3.1** 🟡🎨 **Navigation** (barre latérale) + squelette des vues FXML. `👤 ____`
+  *✅ Validation :* on navigue entre les onglets (Tableau de bord, Pièces, Scénarios…).
+- [ ] **T3.2** 🟡🎨 **Vue Pièces & Appareils** : cartes avec interrupteur + sliders (intensité, °C). `👤 ____`
+  *✅ Validation :* cliquer sur l'interrupteur **allume/éteint réellement** l'appareil (binding JavaFX).
+- [ ] **T3.3** 🟡🎨 **Tableau de bord** : indicateurs live (appareils allumés, conso W, temp. moyenne, heure). `👤 ____`
+  *✅ Validation :* les chiffres se mettent à jour automatiquement pendant la simulation.
+- [ ] **T3.4** 🟢🎨 **Contrôle du temps** dans l'UI (▶️ ⏸️ ⏩). `👤 ____`
+  *✅ Validation :* les boutons pilotent l'horloge simulée.
+- [ ] **T3.5** 🟡🎨 **UI moderne** (bibliothèque AtlantaFX) + **thème clair/sombre**. `👤 ____`
+  *✅ Validation :* on bascule entre thème clair et sombre.
+
+## Phase 4 — Jumeau numérique (plan 2D interactif) 🎨🤖
+> But : une carte vivante de la maison.
+
+- [ ] **T4.1** 🟡🎨 **Plan 2D** de la maison (Canvas) avec les pièces dessinées. `👤 ____`
+  *✅ Validation :* le plan s'affiche avec les pièces nommées.
+- [ ] **T4.2** 🟡🎨 **Appareils positionnés** sur le plan avec icônes. `👤 ____`
+  *✅ Validation :* chaque appareil apparaît à sa place dans sa pièce.
+- [ ] **T4.3** 🔴🎨 **Interactivité + retour live** : cliquer un appareil le pilote ; son état se reflète (couleur/animation). `👤 ____`
+  *✅ Validation :* allumer une lampe → son icône s'illumine sur le plan en direct.
+- [ ] **T4.4** 🟡🎨 **Visualisation des capteurs** (zone chaude/froide, mouvement détecté). `👤 ____`
+  *✅ Validation :* le plan réagit visuellement aux mesures de la simulation.
+
+## Phase 5 — Scénarios 🧠🎨
+> But : grouper des actions et les lancer en un clic.
+
+- [ ] **T5.1** 🟢🧠 Modèle **`Scenario`** = liste d'**`Action`** (pattern *Command*). `👤 ____`
+  *✅ Validation :* un scénario stocke plusieurs actions.
+- [ ] **T5.2** 🟡🧠 **Exécution** d'un scénario (applique toutes ses actions). `👤 ____`
+  *✅ Validation :* activer « Bonne nuit » éteint tout ce qui doit l'être.
+- [ ] **T5.3** 🟡🎨 **UI Scénarios** : liste + bouton « Activer » + créateur de scénario. `👤 ____`
+  *✅ Validation :* on crée et on active un scénario depuis l'interface.
+- [ ] **T5.4** 🟡🧠 **Scénarios programmés** (déclenchés à une heure). `👤 ____`
+  *✅ Validation :* un scénario se lance à l'heure simulée prévue.
+
+## Phase 6 — Règles d'automatisation 🧠🤖
+> But : la maison réagit toute seule (le vrai « connecté »).
+
+- [ ] **T6.1** 🟡🧠 Modèle **`Regle`** : `Condition → Action`, avec combinaisons **ET / OU**. `👤 ____`
+  *✅ Validation :* une règle « SI … ALORS … » est représentable en objet.
+- [ ] **T6.2** 🟡🧠 **Conditions** : seuil de capteur, heure, état d'appareil, mouvement (pattern *Strategy*). `👤 ____`
+  *✅ Validation :* chaque type de condition s'évalue correctement.
+- [ ] **T6.3** 🔴🤖 **Moteur de règles** branché sur l'EventBus (réaction automatique). `👤 ____`
+  *✅ Validation :* « SI mouvement la nuit ALORS lampe couloir » s'exécute **tout seul** pendant la simulation.
+- [ ] **T6.4** 🟡🎨 **UI Règles** : liste SI/ALORS + activer/désactiver + créateur. `👤 ____`
+  *✅ Validation :* on crée une règle depuis l'UI et on la voit agir.
+- [ ] **T6.5** 🟡🧠 **Conflits & anti-rebond** (priorités + cooldown). `👤 ____`
+  *✅ Validation :* pas de clignotement incohérent quand deux règles se contredisent.
+
+## Phase 7 — Consommation & analyse 🎨🧠
+> But : visualiser et chiffrer la consommation.
+
+- [ ] **T7.1** 🟡🧠 **Historique de consommation** (enregistrements horodatés par appareil). `👤 ____`
+  *✅ Validation :* l'historique se remplit pendant la simulation.
+- [ ] **T7.2** 🟡🎨 **Graphique courbe** (conso dans le temps) — JavaFX LineChart. `👤 ____`
+  *✅ Validation :* la courbe s'affiche et évolue.
+- [ ] **T7.3** 🟡🎨 **Camembert par pièce** + **barres par appareil**. `👤 ____`
+  *✅ Validation :* les répartitions reflètent la réalité de la simulation.
+- [ ] **T7.4** 🟢🧠 **Sélecteur de période** + **coût estimé** (kWh × prix). `👤 ____`
+  *✅ Validation :* le coût affiché correspond au calcul.
+- [ ] **T7.5** 🟡🧠 **Tarif heures pleines / creuses** (le coût varie selon l'heure). `👤 ____`
+  *✅ Validation :* la même conso coûte plus cher en heures pleines.
+
+## Phase 8 — IA analytique (locale, en Java) 🤖
+> But : de l'intelligence utile, exécutée dans l'app (interfaces prêtes à être industrialisées en MLOps plus tard).
+
+- [ ] **T8.1** 🟢🤖 **Interfaces IA** communes (`Predicteur`, `DetecteurAnomalie`, `Recommandeur`) — pattern *Strategy*. `👤 ____`
+  *✅ Validation :* interfaces définies, remplaçables (local ↔ distant).
+- [ ] **T8.2** 🟡🤖 **Recommandations** d'économie d'énergie (heuristiques sur la conso). `👤 ____`
+  *✅ Validation :* l'app propose au moins 3 conseils pertinents.
+- [ ] **T8.3** 🟡🤖 **Détection d'anomalies** (score-Z / IQR sur l'historique). `👤 ____`
+  *✅ Validation :* un pic de conso injecté est bien signalé.
+- [ ] **T8.4** 🔴🤖 **Prédiction de consommation** (moyenne mobile / régression) + métriques (MAE/RMSE). `👤 ____`
+  *✅ Validation :* l'app prédit la conso du lendemain et affiche son erreur.
+- [ ] **T8.5** 🔴🤖 **Suggestion de règles** à partir des habitudes observées. `👤 ____`
+  *✅ Validation :* l'app propose au moins une règle pertinente à créer.
+
+## Phase 9 — Agent IA conversationnel 🤖🎨
+> But : piloter la maison en langage naturel.
+
+- [ ] **T9.1** 🟡🤖 **Catalogue d'actions** que l'agent peut invoquer (allumer, activer scénario, interroger la conso…). `👤 ____`
+  *✅ Validation :* chaque action est appelable par code via un identifiant.
+- [ ] **T9.2** 🟡🤖 **Parseur d'intentions local** (hors-ligne, par mots-clés) — le *fallback*. `👤 ____`
+  *✅ Validation :* « allume le salon » exécute réellement l'action.
+- [ ] **T9.3** 🔴🤖 *(option)* **Intégration d'un LLM** (API Claude) avec *function calling*. `👤 ____`
+  *✅ Validation :* une phrase libre (« il fait sombre ici ») déclenche la bonne action.
+- [ ] **T9.4** 🟡🎨 **UI Chat** : zone de conversation + historique des échanges. `👤 ____`
+  *✅ Validation :* on dialogue et la maison réagit visiblement.
+- [ ] **T9.5** 🔴🤖 **Agent multi-étapes** : « prépare la maison pour la nuit » → enchaîne plusieurs actions. `👤 ____`
+  *✅ Validation :* une seule phrase déclenche une séquence d'actions cohérente.
+
+## Phase 10 — Industrialisation DevOps 🔧
+> But : livrer comme un pro (tests, qualité, installeur, releases).
+
+- [ ] **T10.1** 🟡🔧 **Tests unitaires** (JUnit 5 + Mockito) sur le domaine, la simulation, les règles. `👤 ____`
+  *✅ Validation :* `mvn test` est vert, les cas clés sont couverts.
+- [ ] **T10.2** 🟡🔧 **Tests d'interface** (TestFX) sur les actions clés (allumer, scénario). `👤 ____`
+  *✅ Validation :* au moins un test UI passe en CI.
+- [ ] **T10.3** 🟡🔧 **CI complète** : build + tests + **couverture (JaCoCo)** à chaque PR. `👤 ____`
+  *✅ Validation :* le rapport de couverture est généré automatiquement.
+- [ ] **T10.4** 🟡🔧 **Qualité du code** : Checkstyle/SpotBugs (ou SonarCloud). `👤 ____`
+  *✅ Validation :* l'analyse tourne en CI et ne remonte pas d'erreur bloquante.
+- [ ] **T10.5** 🔴🔧 **Packaging natif** avec `jpackage` → installeur **.exe / .msi**. `👤 ____`
+  *✅ Validation :* l'installeur produit lance l'app sans Java préinstallé.
+- [ ] **T10.6** 🟡🔧 **Release versionnée** (tag `v1.0.0` → GitHub Release avec l'installeur). `👤 ____`
+  *✅ Validation :* une release téléchargeable existe sur GitHub.
+
+## Phase 11 — Finition 🎨🧠
+> But : persistance, langues, confort, documentation.
+
+- [ ] **T11.1** 🟡🧠 **Persistance** (JSON ou SQLite) : sauvegarde/chargement de tout l'état (*Repository*). `👤 ____`
+  *✅ Validation :* fermer puis rouvrir l'app conserve appareils, scénarios, règles, historique.
+- [ ] **T11.2** 🟡🎨 **Internationalisation (i18n)** FR / EN / AR. `👤 ____`
+  *✅ Validation :* changer la langue traduit toute l'interface.
+- [ ] **T11.3** 🟢🎨 **Notifications / toasts** (anomalie détectée, règle déclenchée). `👤 ____`
+  *✅ Validation :* un toast s'affiche lors d'un événement important.
+- [ ] **T11.4** 🟢🔧 **README** complet + captures d'écran + guide d'utilisation + schéma d'architecture. `👤 ____`
+  *✅ Validation :* un nouveau venu comprend et lance le projet grâce au README.
+
+---
+
+## ⭐ Phase 12 — MLOps (BONUS — seulement si on a le temps) 🧪
+> But : industrialiser les modèles d'IA dans un vrai pipeline. **À ne commencer qu'une fois le cœur + DevOps terminés et stables.** L'app Java consomme le modèle via REST (grâce aux interfaces de la T8.1, rien à casser côté Java).
+
+- [ ] **T12.1** 🟡🧪 **Export des données** de simulation (CSV/Parquet) depuis l'app Java. `👤 ____`
+  *✅ Validation :* un jeu de données exploitable est produit.
+- [ ] **T12.2** 🟡🧪 **Pipeline d'entraînement** (Python + scikit-learn) : features → entraînement → évaluation. `👤 ____`
+  *✅ Validation :* un modèle est entraîné et ses métriques affichées.
+- [ ] **T12.3** 🔴🧪 **Suivi d'expériences + registre** avec **MLflow**. `👤 ____`
+  *✅ Validation :* plusieurs runs comparables, un modèle enregistré/versionné.
+- [ ] **T12.4** 🔴🧪 **Service de prédiction** (FastAPI) exposant le modèle en REST. `👤 ____`
+  *✅ Validation :* l'app JavaFX obtient une prédiction via un appel HTTP.
+- [ ] **T12.5** 🔴🧪 **Conteneurisation (Docker)** du service ML + `docker-compose`. `👤 ____`
+  *✅ Validation :* `docker compose up` démarre le service ML.
+- [ ] **T12.6** 🔴🧪 **Monitoring de drift** + **ré-entraînement** automatisé (CI/CD ML). `👤 ____`
+  *✅ Validation :* une dérive simulée déclenche une alerte / un ré-entraînement.
+
+---
+
+## 📈 Suivi des jalons (milestones)
+
+- [ ] **Jalon 1 — Fondations** : Phases 0 + 1 (la maison existe en POO)
+- [ ] **Jalon 2 — Maison vivante** : Phases 2 + 3 (simulation + on pilote depuis l'UI)
+- [ ] **Jalon 3 — Connectée & visuelle** : Phases 4 + 5 + 6 (jumeau + scénarios + règles auto)
+- [ ] **Jalon 4 — Intelligente** : Phases 7 + 8 + 9 (conso + IA + agent)
+- [ ] **Jalon 5 — Pro / livrable** : Phases 10 + 11 (DevOps + finition)
+- [ ] **Jalon 6 — ⭐ MLOps** : Phase 12 (bonus, si le temps le permet)
+
+---
+
+*Astuce : à chaque tâche finie, on coche `[x]`, on commit ce fichier aussi, et on avance. 🚀*
