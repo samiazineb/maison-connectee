@@ -11,6 +11,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import ma.projet.maisonconnectee.config.Configuration;
+import ma.projet.maisonconnectee.domain.Maison;
+import ma.projet.maisonconnectee.domain.MaisonDemo;
 
 /**
  * Point de départ de l'interface JavaFX.
@@ -32,6 +34,10 @@ public class MainApp extends Application {
         String langue = Configuration.langue();
         log.info("Réglages chargés -> prix kWh = {} MAD | vitesse simulation = x{} | langue = {}",
                 prixKwh, vitesse, langue);
+
+        // Maison de démonstration pré-remplie d'appareils (T1.7)
+        Maison maison = MaisonDemo.creer();
+        log.info("Maison chargée -> {}", maison);
 
         // 1) Le titre
         Label titre = new Label("🏠 Maison Connectée");
