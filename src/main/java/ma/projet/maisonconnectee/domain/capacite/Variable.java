@@ -26,4 +26,20 @@ public interface Variable {
      * @throws IllegalArgumentException si le niveau est hors de l'intervalle
      */
     void setNiveau(int niveau);
+
+    /**
+     * Vérifie qu'un niveau est valide. Méthode <b>statique</b> d'interface : partagée par
+     * toutes les classes qui implémentent {@code Variable}, sans dupliquer la vérification.
+     *
+     * @param niveau le niveau à vérifier
+     * @return le niveau, inchangé s'il est valide
+     * @throws IllegalArgumentException si le niveau est hors de l'intervalle
+     */
+    static int verifierNiveau(int niveau) {
+        if (niveau < NIVEAU_MIN || niveau > NIVEAU_MAX) {
+            throw new IllegalArgumentException(
+                    "Le niveau doit être entre " + NIVEAU_MIN + " et " + NIVEAU_MAX + " : " + niveau);
+        }
+        return niveau;
+    }
 }
