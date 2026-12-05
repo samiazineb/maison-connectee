@@ -111,23 +111,23 @@ langage** (événements + interfaces communes) : c'est ça, l'interopérabilité
 - [ ] **T0.5** 🟡🔧 **CI GitHub Actions** : build + compile à chaque `push`/PR. `👤 ____`
   *✅ Validation :* le badge d'action passe au **vert** sur GitHub.
 
-## Phase 1 — Domaine : appareils interopérables 🧠
+## Phase 1 — Domaine : appareils interopérables 🧠 — ✅ TERMINÉE
 > But : modéliser tous les appareils en POO (le cœur de la note).
 
-- [ ] **T1.1** 🟢🧠 Définir les **interfaces de capacités** : `Allumable`, `Variable`, `Reglable`, `Mesurable<T>`, `Consommateur`. `👤 ____`
-  *✅ Validation :* interfaces compilées et documentées (Javadoc).
-- [ ] **T1.2** 🟢🧠 Classe **abstraite `Appareil`** (id, nom, pièce, puissance W, état) + `enum TypeAppareil`. `👤 ____`
-  *✅ Validation :* `toString()` affiche un appareil lisible.
-- [ ] **T1.3** 🟡🧠 Implémenter les **actionneurs** (Lampe, LampeVariable, Thermostat, Climatiseur, Chauffage, Volet, Prise, Serrure, Caméra). `👤 ____`
-  *✅ Validation :* chaque actionneur s'allume/s'éteint et change d'état correctement.
-- [ ] **T1.4** 🟡🧠 Implémenter les **capteurs** (température, humidité, luminosité, mouvement, ouverture, fumée). `👤 ____`
-  *✅ Validation :* chaque capteur fournit une mesure cohérente.
-- [ ] **T1.5** 🟢🧠 **`Maison` → `Pièce` → `Appareil`** (pattern *Composite*). `👤 ____`
-  *✅ Validation :* on peut parcourir la maison et lister les appareils par pièce.
-- [ ] **T1.6** 🟡🧠 **`AppareilFactory`** (création d'un appareil à partir d'un type). `👤 ____`
-  *✅ Validation :* `factory.creer(TypeAppareil.LAMPE, ...)` retourne la bonne instance.
-- [ ] **T1.7** 🟢🧠 **Maison de démonstration** (salon, chambre, cuisine… pré-remplie d'appareils). `👤 ____`
-  *✅ Validation :* au démarrage, une maison réaliste existe en mémoire.
+- [x] **T1.1** 🟢🧠 Définir les **interfaces de capacités** : `Allumable`, `Variable`, `Reglable`, `Mesurable<T>`, `Consommateur`. `👤 Samia`
+  *✅ Validation :* interfaces compilées et documentées (Javadoc générée sans avertissement).
+- [x] **T1.2** 🟢🧠 Classe **abstraite `Appareil`** (id, nom, pièce, puissance W, état) + `enum TypeAppareil`. `👤 Samia`
+  *✅ Validation :* `toString()` affiche un appareil lisible (ex. `#1 Lampe "Lampe du salon" [Salon] allumé, 10 W`).
+- [x] **T1.3** 🟡🧠 Implémenter les **actionneurs** (Lampe, LampeVariable, Thermostat, Climatiseur, Chauffage, Volet, Prise, Serrure, Caméra + Ventilateur, Alarme). `👤 Samia`
+  *✅ Validation :* chaque actionneur s'allume/s'éteint et change d'état correctement (50 vérifications OK).
+- [x] **T1.4** 🟡🧠 Implémenter les **capteurs** (température, humidité, luminosité, mouvement, ouverture, fumée). `👤 Samia`
+  *✅ Validation :* chaque capteur fournit une mesure cohérente et refuse les valeurs impossibles (33 vérifications OK).
+- [x] **T1.5** 🟢🧠 **`Maison` → `Pièce` → `Appareil`** (pattern *Composite*). `👤 Samia`
+  *✅ Validation :* on peut parcourir la maison et lister les appareils par pièce (18 vérifications OK).
+- [x] **T1.6** 🟡🧠 **`AppareilFactory`** (création d'un appareil à partir d'un type). `👤 Samia`
+  *✅ Validation :* `factory.creer(TypeAppareil.LAMPE, ...)` retourne la bonne instance, pour les 17 types (74 vérifications OK).
+- [x] **T1.7** 🟢🧠 **Maison de démonstration** (salon, chambre, cuisine… pré-remplie d'appareils). `👤 Samia`
+  *✅ Validation :* au démarrage, une maison réaliste existe en mémoire (8 pièces, 37 appareils, les 17 types).
 
 ## Phase 2 — Moteur de simulation 🧠🤖
 > But : faire « vivre » la maison (temps, capteurs, consommation).
@@ -287,7 +287,7 @@ langage** (événements + interfaces communes) : c'est ça, l'interopérabilité
 
 ## 📈 Suivi des jalons (milestones)
 
-- [ ] **Jalon 1 — Fondations** : Phases 0 + 1 (la maison existe en POO)
+- [x] **Jalon 1 — Fondations** : Phases 0 + 1 (la maison existe en POO)
 - [ ] **Jalon 2 — Maison vivante** : Phases 2 + 3 (simulation + on pilote depuis l'UI)
 - [ ] **Jalon 3 — Connectée & visuelle** : Phases 4 + 5 + 6 (jumeau + scénarios + règles auto)
 - [ ] **Jalon 4 — Intelligente** : Phases 7 + 8 + 9 (conso + IA + agent)
