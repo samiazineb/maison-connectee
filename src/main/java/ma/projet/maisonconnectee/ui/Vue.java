@@ -9,13 +9,23 @@ package ma.projet.maisonconnectee.ui;
  */
 public enum Vue {
 
+    /** Vue d'ensemble : indicateurs et appareils les plus gourmands (phase 3). */
     TABLEAU_DE_BORD("Tableau de bord", "Voici l'état de votre maison", "tableau-de-bord.fxml"),
+    /** Pilotage de chaque appareil, pièce par pièce (phase 3). */
     PIECES("Pièces & Appareils", "Pilotez chaque appareil, pièce par pièce", "pieces.fxml"),
+    /** Jumeau numérique : plan 2D et maquette 3D (phase 4). */
     PLAN("Plan de la maison", "Jumeau numérique : votre maison en direct", "plan.fxml"),
+    /** Scénarios : plusieurs actions en un clic (phase 5). */
     SCENARIOS("Scénarios", "Lancez plusieurs actions en un clic", "scenarios.fxml"),
+    /** Règles d'automatisation (phase 6). */
     REGLES("Règles", "La maison réagit toute seule", "regles.fxml"),
+    /** Historique de consommation et coût (phase 7). */
     CONSOMMATION("Consommation", "Suivez votre consommation et son coût", "consommation.fxml"),
+    /** IA analytique : prévision, anomalies, conseils et règles suggérées (phase 8). */
+    ANALYSES("Analyses IA", "Prévisions, anomalies et conseils pour économiser", "analyses.fxml"),
+    /** Assistant en langage naturel. */
     ASSISTANT("Assistant IA", "Pilotez la maison en langage naturel", "assistant.fxml"),
+    /** Préférences de l'application (thème...). */
     REGLAGES("Réglages", "Préférences de l'application", "reglages.fxml");
 
     /** Dossier des fichiers FXML, dans {@code src/main/resources}. */

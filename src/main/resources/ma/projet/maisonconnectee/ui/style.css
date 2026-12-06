@@ -878,3 +878,203 @@
 .default-color5.chart-pie { -fx-pie-color: #a78bfa; }
 .default-color6.chart-pie { -fx-pie-color: #60a5fa; }
 .default-color7.chart-pie { -fx-pie-color: #fb923c; }
+
+/* ===== Analyses IA (phase 8) ===== */
+.barre-analyses,
+.entete-analyses {
+    -fx-alignment: center-left;
+    -fx-spacing: 10px;
+}
+
+/* Prévision : consommation réelle en violet (trait plein), prévue en cyan (pointillés) */
+.graphique-prevision .chart-series-line.series1 {
+    -fx-stroke: -cyan;
+    -fx-stroke-dash-array: 8px 6px;
+}
+
+.trait-legende {
+    -fx-stroke-width: 3px;
+}
+
+.trait-reel {
+    -fx-stroke: -violet;
+}
+
+.trait-prevu {
+    -fx-stroke: -cyan;
+    -fx-stroke-dash-array: 6px 4px;
+}
+
+/* Bandeaux de message : réussite, alerte, information */
+.message-succes,
+.message-alerte,
+.message-info {
+    -fx-background-radius: 12px;
+    -fx-padding: 10px 14px;
+    -fx-font-size: 13px;
+}
+
+.message-succes {
+    -fx-text-fill: -vert;
+    -fx-background-color: rgba(52, 211, 153, 0.12);
+}
+
+.message-alerte {
+    -fx-text-fill: -orange;
+    -fx-background-color: rgba(251, 191, 36, 0.12);
+}
+
+.message-info {
+    -fx-text-fill: -cyan;
+    -fx-background-color: rgba(34, 211, 238, 0.12);
+}
+
+/* Précision des modèles */
+.ligne-modele,
+.entete-modeles {
+    -fx-padding: 8px 10px;
+    -fx-background-radius: 12px;
+}
+
+.ligne-modele {
+    -fx-background-color: -surface;
+}
+
+.entete-modeles {
+    -fx-padding: 0 10px;
+}
+
+.entete-modeles .label {
+    -fx-text-fill: -texte-discret;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+}
+
+.valeur-modele {
+    -fx-min-width: 82px;
+    -fx-alignment: center-right;
+}
+
+.badge-analyse {
+    -fx-background-radius: 10px;
+    -fx-padding: 2px 9px;
+    -fx-font-size: 11.5px;
+    -fx-font-weight: bold;
+}
+
+.badge-meilleur {
+    -fx-text-fill: -vert;
+    -fx-background-color: rgba(52, 211, 153, 0.15);
+}
+
+.badge-utilise {
+    -fx-text-fill: -violet;
+    -fx-background-color: rgba(124, 92, 255, 0.15);
+}
+
+/* Anomalies */
+.ligne-anomalie {
+    -fx-padding: 10px 12px;
+    -fx-background-color: -surface;
+    -fx-background-radius: 12px;
+}
+
+.gravite-forte {
+    -fx-text-fill: -rose;
+    -fx-background-color: rgba(244, 114, 182, 0.15);
+}
+
+.gravite-moderee {
+    -fx-text-fill: -orange;
+    -fx-background-color: rgba(251, 191, 36, 0.15);
+}
+
+.titre-anomalie {
+    -fx-font-weight: bold;
+}
+
+.causes-anomalie {
+    -fx-font-size: 12.5px;
+}
+
+/* Conseils et règles suggérées */
+.liste-conseils {
+    -fx-spacing: 12px;
+    -fx-padding: 4px 0 0 0;
+}
+
+.carte-conseil,
+.carte-suggestion {
+    -fx-padding: 14px 16px;
+    -fx-background-color: -surface;
+    -fx-background-radius: 16px;
+    -fx-border-color: -bordure;
+    -fx-border-radius: 16px;
+}
+
+.carte-conseil {
+    -fx-spacing: 14px;
+}
+
+.carte-suggestion {
+    -fx-spacing: 12px;
+}
+
+.pastille-conseil {
+    -fx-min-width: 38px;
+    -fx-min-height: 38px;
+    -fx-alignment: center;
+    -fx-font-size: 17px;
+    -fx-background-radius: 12px;
+    -fx-text-fill: white;
+}
+
+.conseil-usage .pastille-conseil          { -fx-background-color: linear-gradient(to bottom right, #7c5cff, #a78bfa); }
+.conseil-tarif .pastille-conseil          { -fx-background-color: linear-gradient(to bottom right, #10b981, #34d399); }
+.conseil-eclairage .pastille-conseil      { -fx-background-color: linear-gradient(to bottom right, #f59e0b, #fbbf24); }
+.conseil-chauffage-clim .pastille-conseil { -fx-background-color: linear-gradient(to bottom right, #06b6d4, #22d3ee); }
+.conseil-presence .pastille-conseil       { -fx-background-color: linear-gradient(to bottom right, #db2777, #f472b6); }
+
+.theme-conseil {
+    -fx-text-fill: -texte-discret;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+}
+
+.titre-conseil {
+    -fx-font-size: 14.5px;
+    -fx-font-weight: bold;
+}
+
+.detail-conseil {
+    -fx-text-fill: -texte-discret;
+    -fx-font-size: 12.5px;
+}
+
+.economie-conseil {
+    -fx-text-fill: -vert;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+}
+
+.corps-suggestion {
+    -fx-padding: 10px 12px;
+    -fx-background-color: -surface-2;
+    -fx-background-radius: 12px;
+}
+
+.pied-suggestion {
+    -fx-padding: 2px 0 0 0;
+}
+
+/* Thème clair : lignes et cartes teintées, sinon blanc sur blanc */
+.root.clair .ligne-modele,
+.root.clair .ligne-anomalie,
+.root.clair .carte-conseil,
+.root.clair .carte-suggestion {
+    -fx-background-color: rgba(106, 76, 240, 0.06);
+}
+
+.root.clair .corps-suggestion {
+    -fx-background-color: rgba(255, 255, 255, 0.9);
+}

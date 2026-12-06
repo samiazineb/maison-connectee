@@ -219,6 +219,12 @@ public class ControleurConsommation implements EcranRafraichissable {
     /** Relit l'historique et redessine tout l'écran. */
     @Override
     public void rafraichir() {
+        if (choixTarif.getValue() != contexte.getTarif()) {
+            // Le tarif a été changé ailleurs (conseil de l'écran « Analyses IA ») : la liste suit,
+            // et son écouteur rappelle rafraichir().
+            choixTarif.setValue(contexte.getTarif());
+            return;
+        }
         LocalDateTime fin = contexte.getHorloge().maintenant();
         LocalDateTime debut = periode.debut(fin);
         if (debut.isBefore(historique.getOrigine())) {

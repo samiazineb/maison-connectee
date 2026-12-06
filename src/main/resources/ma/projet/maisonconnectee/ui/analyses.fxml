@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!-- Écran « Analyses IA » (phase 8) : choix des modèles, 4 indicateurs, prévision de demain,
+     précision des modèles, anomalies, conseils d'économie et règles suggérées. Le graphique et le
+     contenu des listes sont créés par ControleurAnalyses. -->
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<ScrollPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="ma.projet.maisonconnectee.ui.ControleurAnalyses"
+            fitToWidth="true" hbarPolicy="NEVER" styleClass="defilement">
+    <VBox styleClass="vue">
+        <HBox styleClass="barre-analyses">
+            <Label text="Modèle de prévision" styleClass="texte-secondaire"/>
+            <ComboBox fx:id="choixPredicteur"/>
+            <Region prefWidth="10"/>
+            <Label text="Détection des anomalies" styleClass="texte-secondaire"/>
+            <ComboBox fx:id="choixDetecteur"/>
+        </HBox>
+
+        <HBox fx:id="statistiques" styleClass="rangee-statistiques"/>
+
+        <VBox styleClass="carte">
+            <Label text="Consommation réelle et prévue" styleClass="titre-carte"/>
+            <Label fx:id="sousTitrePrevision" styleClass="texte-secondaire" wrapText="true"/>
+            <Label fx:id="messagePrevision" wrapText="true" maxWidth="Infinity"/>
+            <StackPane fx:id="zonePrevision"/>
+            <HBox fx:id="legendePrevision" styleClass="legende-plan"/>
+        </VBox>
+
+        <HBox styleClass="rangee-cartes">
+            <VBox styleClass="carte" HBox.hgrow="ALWAYS" maxWidth="Infinity" prefWidth="400">
+                <Label text="Précision des modèles" styleClass="titre-carte"/>
+                <Label text="Chaque modèle prédit la dernière journée sans l'avoir vue, puis on compare au réel. MAE : erreur moyenne par heure ; RMSE : pareil, mais les grosses erreurs comptent davantage."
+                       styleClass="texte-secondaire" wrapText="true"/>
+                <VBox fx:id="listeModeles" styleClass="liste-consommation"/>
+            </VBox>
+            <VBox styleClass="carte" HBox.hgrow="ALWAYS" maxWidth="Infinity" prefWidth="400">
+                <HBox styleClass="entete-analyses">
+                    <Label text="Anomalies récentes" styleClass="titre-carte" minWidth="-Infinity"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Button fx:id="boutonVerifier" text="Tester la détection" styleClass="bouton-secondaire"
+                            minWidth="-Infinity"/>
+                </HBox>
+                <Label fx:id="descriptionDetecteur" styleClass="texte-secondaire" wrapText="true"/>
+                <Label fx:id="resultatVerification" wrapText="true" maxWidth="Infinity"/>
+                <VBox fx:id="listeAnomalies" styleClass="liste-consommation"/>
+            </VBox>
+        </HBox>
+
+        <VBox styleClass="carte">
+            <Label text="Conseils pour économiser" styleClass="titre-carte"/>
+            <Label fx:id="resumeConseils" styleClass="texte-secondaire" wrapText="true"/>
+            <Label fx:id="messageConseils" wrapText="true" maxWidth="Infinity"/>
+            <VBox fx:id="listeConseils" styleClass="liste-conseils"/>
+        </VBox>
+
+        <VBox styleClass="carte">
+            <Label text="Règles suggérées d'après vos habitudes" styleClass="titre-carte"/>
+            <Label text="L'IA repère vos gestes répétés et les appareils oubliés, puis propose une règle prête à l'emploi. Rien n'est créé sans votre accord."
+                   styleClass="texte-secondaire" wrapText="true"/>
+            <Label fx:id="messageSuggestions" wrapText="true" maxWidth="Infinity"/>
+            <VBox fx:id="listeSuggestions" styleClass="liste-conseils"/>
+        </VBox>
+    </VBox>
+</ScrollPane>

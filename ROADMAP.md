@@ -12,7 +12,7 @@ numérique** (plan 2D + maquette 3D interactifs), des **scénarios**, des **règ
 le suivi de la **consommation**, et un **agent IA** capable de piloter la maison. Le tout industrialisé
 avec du **DevOps**, et une couche **MLOps** en bonus.
 
-> 📍 **Où on en est :** Phases 0 → 7 ✅ terminées · **Phase 8 — IA analytique** : au tour de Ouijdane (commencer par **T8.1**)
+> 📍 **Où on en est :** Phases 0 → 8 ✅ terminées · **Phase 9 — Agent IA conversationnel** : au tour de Samia (commencer par **T9.1**)
 
 ---
 
@@ -28,7 +28,7 @@ Ce projet est pensé pour **démontrer la maîtrise de la POO**. Chaque concept 
 | **Abstraction / Interfaces** | Capacités : `Allumable`, `Variable`, `Mesurable`, `Consommateur` |
 | **Composition** | `Maison` → `Pièces` → `Appareils` (pattern *Composite*) |
 | **Généricité** | `Mesurable<T>`, `Repository<T>` |
-| **Patterns** | *Factory*, *Command*, *Strategy*, *Observer*, *Composite*, *Singleton*, *Repository* |
+| **Patterns** | *Factory*, *Command*, *Strategy*, *Observer*, *Composite*, *Singleton*, *Repository*, *Décorateur*, *Façade*, *Patron de méthode* |
 | **Principes SOLID** | Chaque couche a une responsabilité unique, dépend d'abstractions |
 
 ---
@@ -211,19 +211,19 @@ langage** (événements + interfaces communes) : c'est ça, l'interopérabilité
 - [x] **T7.5** 🟡🧠 **Tarif heures pleines / creuses** (le coût varie selon l'heure). `👤 Samia`
   *✅ Validation :* la même conso coûte plus cher en heures pleines. (pattern *Strategy* : `TarifUnique` / `TarifHeuresCreuses`, réglés dans `application.properties` (1.20 / 0.80 MAD, creuses de 22 h à 6 h) ; même radiateur 1 h : 2.41 MAD à 14 h contre 1.61 MAD à 23 h)
 
-## Phase 8 — IA analytique (locale, en Java) 🤖
+## Phase 8 — IA analytique (locale, en Java) 🤖 — ✅ TERMINÉE
 > But : de l'intelligence utile, exécutée dans l'app (interfaces prêtes à être industrialisées en MLOps plus tard).
 
-- [ ] **T8.1** 🟢🤖 **Interfaces IA** communes (`Predicteur`, `DetecteurAnomalie`, `Recommandeur`) — pattern *Strategy*. `👤 ____`
-  *✅ Validation :* interfaces définies, remplaçables (local ↔ distant).
-- [ ] **T8.2** 🟡🤖 **Recommandations** d'économie d'énergie (heuristiques sur la conso). `👤 ____`
-  *✅ Validation :* l'app propose au moins 3 conseils pertinents.
-- [ ] **T8.3** 🟡🤖 **Détection d'anomalies** (score-Z / IQR sur l'historique). `👤 ____`
-  *✅ Validation :* un pic de conso injecté est bien signalé.
-- [ ] **T8.4** 🔴🤖 **Prédiction de consommation** (moyenne mobile / régression) + métriques (MAE/RMSE). `👤 ____`
-  *✅ Validation :* l'app prédit la conso du lendemain et affiche son erreur.
-- [ ] **T8.5** 🔴🤖 **Suggestion de règles** à partir des habitudes observées. `👤 ____`
-  *✅ Validation :* l'app propose au moins une règle pertinente à créer.
+- [x] **T8.1** 🟢🤖 **Interfaces IA** communes (`Predicteur`, `DetecteurAnomalie`, `Recommandeur`) — pattern *Strategy*. `👤 Ouijdane`
+  *✅ Validation :* interfaces définies, remplaçables (local ↔ distant). (package `ia` : les trois interfaces n'échangent que des données simples (records `SerieTemporelle`, `Anomalie`, `ProfilConsommation`, `Recommandation`) ; la façade `ServiceIA` (pattern *Façade*) change de modèle à chaud (`setPredicteur`…), et l'écran « Analyses IA » le fait avec deux listes déroulantes ; test : un faux modèle « distant » qui fait l'aller-retour des données en texte, comme une API REST, remplace le modèle local sans rien changer d'autre, et une panne du service donne un message clair)
+- [x] **T8.2** 🟡🤖 **Recommandations** d'économie d'énergie (heuristiques sur la conso). `👤 Ouijdane`
+  *✅ Validation :* l'app propose au moins 3 conseils pertinents. (`RecommandeurHeuristique` : 6 règles d'expert (appareil gourmand, tarif, lampe allumée en plein jour, chauffage et clim en même temps, volets ouverts pendant que la clim tourne, appareil dans une pièce vide) ; chaque conseil est chiffré en kWh et MAD par mois et, si possible, s'applique en un clic (« Éteindre », « Fermer », « Choisir ce tarif ») ; après 2 à 3 jours simulés : 4 à 5 conseils (la clim fait 62 à 94 % de la conso, lampe de la cuisine allumée en plein jour, fermer les volets du salon, passer en heures creuses : −8 %) ; un conseil suivi disparaît)
+- [x] **T8.3** 🟡🤖 **Détection d'anomalies** (score-Z / IQR sur l'historique). `👤 Ouijdane`
+  *✅ Validation :* un pic de conso injecté est bien signalé. (`DetecteurScoreZ` et `DetecteurIQR` (pattern *Patron de méthode*) : chaque heure est comparée aux mêmes heures (± 1 h) des 7 jours précédents, donc la clim de tous les après-midi n'est pas une anomalie ; 3 radiateurs allumés 1 h l'après-midi → 1 épisode « forte » (7.42 kWh au lieu de 1.52) et les 3 radiateurs désignés comme causes ; aucune fausse alerte sur 4 jours à ×60 ni sur 8 jours à ×3600 ; bouton « Tester la détection » : un pic de +3 kWh ajouté à une copie des données est signalé (score z = 30))
+- [x] **T8.4** 🔴🤖 **Prédiction de consommation** (moyenne mobile / régression) + métriques (MAE/RMSE). `👤 Ouijdane`
+  *✅ Validation :* l'app prédit la conso du lendemain et affiche son erreur. (4 modèles : moyenne mobile sur 7 j, « comme la veille » (modèle naïf de référence), régression linéaire (tendance + cycle de 24 h par moindres carrés) et un modèle automatique qui garde le plus précis ; erreur MAE / RMSE mesurée en cachant la dernière journée ; les heures anormales sont remplacées par leur valeur habituelle avant l'apprentissage, pour qu'un accident ne soit pas recopié le lendemain ; sur les essais, la prévision du lendemain s'écarte de 1 à 5 % du réel (par ex. 8.52 kWh prévus pour 8.94 kWh) ; graphique réel + prévu jusqu'à la fin de demain ; 87 vérifications OK)
+- [x] **T8.5** 🔴🤖 **Suggestion de règles** à partir des habitudes observées. `👤 Ouijdane`
+  *✅ Validation :* l'app propose au moins une règle pertinente à créer. (`JournalActivite` retient qui a changé chaque appareil (à la main, par une règle ou par un scénario) et les mouvements dans chaque pièce ; 3 stratégies : un geste refait à la main à la même heure au moins 2 jours → « Routine 19:00 — Allumer Lampe de bureau » ; une lampe allumée en plein jour → l'éteindre chaque matin à 9 h ; un appareil qui tourne dans une pièce vide → l'éteindre après 15 min sans mouvement ; « Créer la règle » l'ajoute au moteur, elle n'est plus suggérée, et on la voit agir : la lampe de bureau s'allume toute seule à 19 h ; clics simulés sur l'écran : 46 vérifications OK)
 
 ## Phase 9 — Agent IA conversationnel 🤖🎨
 > But : piloter la maison en langage naturel.

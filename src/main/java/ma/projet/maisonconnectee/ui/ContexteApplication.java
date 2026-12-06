@@ -11,6 +11,8 @@ import ma.projet.maisonconnectee.consommation.Tarif;
 import ma.projet.maisonconnectee.consommation.TarifHeuresCreuses;
 import ma.projet.maisonconnectee.consommation.TarifUnique;
 import ma.projet.maisonconnectee.domain.Maison;
+import ma.projet.maisonconnectee.ia.ServiceIA;
+import ma.projet.maisonconnectee.ia.habitude.JournalActivite;
 import ma.projet.maisonconnectee.regle.MoteurRegles;
 import ma.projet.maisonconnectee.scenario.GestionnaireScenarios;
 import ma.projet.maisonconnectee.scenario.PlanificateurScenarios;
@@ -21,7 +23,7 @@ import ma.projet.maisonconnectee.simulation.MoteurSimulation;
 /**
  * Regroupe les objets partagés par tous les écrans de l'application (T3.1) :
  * la maison, le bus d'événements, l'horloge, le moteur de simulation, les scénarios (phase 5) et
- * les règles (phase 6), l'historique de consommation et le tarif (phase 7).
+ * les règles (phase 6), l'historique de consommation et le tarif (phase 7), l'IA analytique (phase 8).
  *
  * <p>Plutôt que des variables globales ({@code static}), on crée <b>un seul</b> contexte au
  * démarrage et on le <b>transmet</b> à chaque contrôleur d'écran (injection de dépendances,
@@ -38,6 +40,7 @@ public class ContexteApplication {
     private final HistoriqueConsommation historique;
     private final List<Tarif> tarifs;
     private volatile Tarif tarif;
+    private final ServiceIA ia;
     private final GestionnaireTheme theme = new GestionnaireTheme();
 
     /**
@@ -67,6 +70,11 @@ public class ContexteApplication {
         new PlanificateurScenarios(scenarios, bus, debut);
         // Les règles (T6.3) : abonnées après le moteur de simulation, elles voient des capteurs à jour.
         this.regles = new MoteurRegles(bus);
+        // Le journal des habitudes (T8.5) s'abonne après les règles : il sait ainsi quels changements
+        // elles viennent de faire, et ne retient comme habitudes que les gestes de l'utilisateur.
+        JournalActivite journal = new JournalActivite(maison, bus, debut);
+        // L'IA analytique (phase 8) : prévision, anomalies, conseils et règles suggérées.
+        this.ia = new ServiceIA(maison, historique, journal, regles, tarifs);
         this.horloge = new Horloge(bus, debut, vitesse);
     }
 
@@ -149,6 +157,15 @@ public class ContexteApplication {
      */
     public MoteurRegles getRegles() {
         return regles;
+    }
+
+    /**
+     * Retourne l'IA analytique : prévision, anomalies, conseils et règles suggérées (phase 8).
+     *
+     * @return le service d'IA
+     */
+    public ServiceIA getIA() {
+        return ia;
     }
 
     /**
