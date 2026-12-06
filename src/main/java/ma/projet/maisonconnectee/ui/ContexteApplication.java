@@ -4,13 +4,15 @@ import java.time.LocalDateTime;
 import java.util.Objects;
 
 import ma.projet.maisonconnectee.domain.Maison;
+import ma.projet.maisonconnectee.scenario.GestionnaireScenarios;
+import ma.projet.maisonconnectee.scenario.PlanificateurScenarios;
 import ma.projet.maisonconnectee.simulation.EventBus;
 import ma.projet.maisonconnectee.simulation.Horloge;
 import ma.projet.maisonconnectee.simulation.MoteurSimulation;
 
 /**
  * Regroupe les objets partagés par tous les écrans de l'application (T3.1) :
- * la maison, le bus d'événements, l'horloge et le moteur de simulation.
+ * la maison, le bus d'événements, l'horloge, le moteur de simulation et les scénarios (phase 5).
  *
  * <p>Plutôt que des variables globales ({@code static}), on crée <b>un seul</b> contexte au
  * démarrage et on le <b>transmet</b> à chaque contrôleur d'écran (injection de dépendances,
@@ -22,6 +24,7 @@ public class ContexteApplication {
     private final Maison maison;
     private final EventBus bus;
     private final Horloge horloge;
+    private final GestionnaireScenarios scenarios;
     private final GestionnaireTheme theme = new GestionnaireTheme();
 
     /**
@@ -37,6 +40,9 @@ public class ContexteApplication {
         this.bus = new EventBus();
         // Le moteur s'abonne lui-même au bus : pas besoin de garder sa référence.
         new MoteurSimulation(maison, bus, debut);
+        // Les scénarios (T5.2) et leur planificateur, qui écoute lui aussi l'horloge (T5.4).
+        this.scenarios = new GestionnaireScenarios(bus);
+        new PlanificateurScenarios(scenarios, bus, debut);
         this.horloge = new Horloge(bus, debut, vitesse);
     }
 
@@ -65,6 +71,15 @@ public class ContexteApplication {
      */
     public Horloge getHorloge() {
         return horloge;
+    }
+
+    /**
+     * Retourne les scénarios de la maison (phase 5).
+     *
+     * @return le gestionnaire de scénarios
+     */
+    public GestionnaireScenarios getScenarios() {
+        return scenarios;
     }
 
     /**

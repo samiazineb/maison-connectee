@@ -169,17 +169,17 @@ langage** (événements + interfaces communes) : c'est ça, l'interopérabilité
 - [x] **T4.4** 🟡🎨 **Visualisation des capteurs** (zone chaude/froide, mouvement détecté). `👤 Ouijdane`
   *✅ Validation :* le plan réagit visuellement aux mesures de la simulation. (calque thermique, présence qui pulse, alerte fumée, jour/nuit selon l'heure simulée)
 
-## Phase 5 — Scénarios 🧠🎨
+## Phase 5 — Scénarios 🧠🎨 ✅ TERMINÉE
 > But : grouper des actions et les lancer en un clic.
 
-- [ ] **T5.1** 🟢🧠 Modèle **`Scenario`** = liste d'**`Action`** (pattern *Command*). `👤 ____`
-  *✅ Validation :* un scénario stocke plusieurs actions.
-- [ ] **T5.2** 🟡🧠 **Exécution** d'un scénario (applique toutes ses actions). `👤 ____`
-  *✅ Validation :* activer « Bonne nuit » éteint tout ce qui doit l'être.
-- [ ] **T5.3** 🟡🎨 **UI Scénarios** : liste + bouton « Activer » + créateur de scénario. `👤 ____`
-  *✅ Validation :* on crée et on active un scénario depuis l'interface.
-- [ ] **T5.4** 🟡🧠 **Scénarios programmés** (déclenchés à une heure). `👤 ____`
-  *✅ Validation :* un scénario se lance à l'heure simulée prévue.
+- [x] **T5.1** 🟢🧠 Modèle **`Scenario`** = liste d'**`Action`** (pattern *Command*). `👤 Samia`
+  *✅ Validation :* un scénario stocke plusieurs actions. (actions sur un appareil, sur une pièce ou toute la maison, réglage d'un niveau ou d'une consigne ; un scénario est lui-même une `Action`, réutilisable par les règles de la phase 6)
+- [x] **T5.2** 🟡🧠 **Exécution** d'un scénario (applique toutes ses actions). `👤 Samia`
+  *✅ Validation :* activer « Bonne nuit » éteint tout ce qui doit l'être. (lampes éteintes, volets fermés, porte verrouillée, alarme armée, thermostat à 18 °C, le réfrigérateur reste branché ; une action en échec n'empêche pas les suivantes)
+- [x] **T5.3** 🟡🎨 **UI Scénarios** : liste + bouton « Activer » + créateur de scénario. `👤 Samia`
+  *✅ Validation :* on crée et on active un scénario depuis l'interface. (4 scénarios d'exemple ; le créateur propose seulement les actions possibles pour la cible choisie ; nom vide, doublon ou scénario sans action refusés)
+- [x] **T5.4** 🟡🧠 **Scénarios programmés** (déclenchés à une heure). `👤 Samia`
+  *✅ Validation :* un scénario se lance à l'heure simulée prévue. (« Bonjour » à 7 h, « Bonne nuit » à 23 h ; fonctionne aussi à ×3600 et au passage de minuit ; un interrupteur suspend la programmation)
 
 ## Phase 6 — Règles d'automatisation 🧠🤖
 > But : la maison réagit toute seule (le vrai « connecté »).
