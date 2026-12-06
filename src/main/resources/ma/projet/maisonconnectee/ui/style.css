@@ -301,6 +301,7 @@
     -cyan: #0891b2;
     -vert: #059669;
     -orange: #d97706;
+    -rose: #db2777;
 
     -fond-lateral: rgba(255, 255, 255, 0.6);
     -halo-violet: rgba(124, 92, 255, 0.14);
@@ -506,4 +507,96 @@
 .legende-item .label {
     -fx-text-fill: -texte-discret;
     -fx-font-size: 12px;
+}
+
+/* ===== Scénarios (T5.3) ===== */
+.barre-scenarios {
+    -fx-alignment: center-left;
+    -fx-spacing: 12px;
+}
+
+.liste-scenarios {
+    -fx-spacing: 16px;
+}
+
+.carte-scenario {
+    -fx-spacing: 14px;
+}
+
+.liste-actions {
+    -fx-spacing: 6px;
+    -fx-padding: 0 0 0 4px;
+}
+
+.ligne-action {
+    -fx-text-fill: -texte;
+    -fx-font-size: 13.5px;
+}
+
+.pied-scenario {
+    -fx-padding: 10px 0 0 0;
+    -fx-border-color: -bordure transparent transparent transparent;
+}
+
+.texte-programmation {
+    -fx-text-fill: -cyan;
+    -fx-font-size: 13px;
+}
+
+/* Bouton principal : dégradé violet -> cyan, comme le bouton ▶ du temps simulé */
+.bouton-principal {
+    -fx-background-color: linear-gradient(to right, -violet, -cyan);
+    -fx-background-radius: 12px;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-padding: 8px 16px;
+    -fx-cursor: hand;
+}
+
+.bouton-principal:hover {
+    -fx-opacity: 0.88;
+}
+
+.bouton-principal:pressed {
+    -fx-opacity: 0.75;
+}
+
+.bouton-secondaire {
+    -fx-background-color: -surface-2;
+    -fx-background-radius: 12px;
+    -fx-border-color: -bordure;
+    -fx-border-radius: 12px;
+    -fx-text-fill: -texte;
+    -fx-padding: 7px 14px;
+    -fx-cursor: hand;
+}
+
+.bouton-secondaire:hover {
+    -fx-border-color: -violet;
+}
+
+.bouton-lien {
+    -fx-background-color: transparent;
+    -fx-text-fill: -texte-discret;
+    -fx-padding: 4px 8px;
+    -fx-cursor: hand;
+}
+
+.bouton-lien:hover {
+    -fx-text-fill: -rose;
+}
+
+.message-scenario {
+    -fx-text-fill: -vert;
+    -fx-background-color: rgba(52, 211, 153, 0.12);
+    -fx-background-radius: 12px;
+    -fx-padding: 10px 14px;
+}
+
+.erreur-formulaire {
+    -fx-text-fill: -rose;
+}
+
+.createur-scenario {
+    -fx-border-color: -violet;
 }
