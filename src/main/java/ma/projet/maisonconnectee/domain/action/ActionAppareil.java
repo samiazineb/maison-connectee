@@ -1,6 +1,7 @@
 package ma.projet.maisonconnectee.domain.action;
 
 import java.util.Objects;
+import java.util.Set;
 
 import ma.projet.maisonconnectee.domain.Appareil;
 
@@ -37,6 +38,11 @@ public class ActionAppareil implements Action {
     @Override
     public String decrire() {
         return operation.getVerbe() + " « " + appareil.getNom() + " »";
+    }
+
+    @Override
+    public Set<Appareil> getAppareilsVises() {
+        return Set.of(appareil);
     }
 
     /**

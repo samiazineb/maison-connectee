@@ -600,3 +600,167 @@
 .createur-scenario {
     -fx-border-color: -violet;
 }
+
+/* ===== Règles (T6.4, T6.5) ===== */
+.barre-regles {
+    -fx-alignment: center-left;
+    -fx-spacing: 12px;
+}
+
+.colonnes-regles {
+    -fx-spacing: 16px;
+}
+
+.liste-regles {
+    -fx-spacing: 16px;
+}
+
+.carte-regle {
+    -fx-spacing: 14px;
+}
+
+/* Règle désactivée : on l'estompe, sans cacher son interrupteur */
+.carte-regle:desactivee .pastille,
+.carte-regle:desactivee .titre-carte,
+.carte-regle:desactivee .corps-regle {
+    -fx-opacity: 0.45;
+}
+
+/* Éclat bref quand la règle vient d'agir */
+.carte-regle:declenchee {
+    -fx-border-color: -vert;
+    -fx-effect: dropshadow(gaussian, rgba(52, 211, 153, 0.45), 22, 0.25, 0, 0);
+}
+
+/* Règle en attente d'un appareil réservé par une autre règle (T6.5) : passe avant l'éclat */
+.carte-regle:en-attente {
+    -fx-border-color: -orange;
+}
+
+.pastille-rose { -fx-background-color: linear-gradient(to bottom right, #db2777, #f472b6); }
+
+.badge-priorite {
+    -fx-background-radius: 10px;
+    -fx-padding: 3px 10px;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+}
+
+.priorite-haute {
+    -fx-text-fill: -rose;
+    -fx-background-color: rgba(244, 114, 182, 0.15);
+}
+
+.priorite-normale {
+    -fx-text-fill: -violet;
+    -fx-background-color: rgba(124, 92, 255, 0.15);
+}
+
+.priorite-basse {
+    -fx-text-fill: -cyan;
+    -fx-background-color: rgba(34, 211, 238, 0.13);
+}
+
+.corps-regle {
+    -fx-padding: 0 0 0 4px;
+}
+
+/* Mots-clés SI / ALORS en pastilles colorées */
+.mot-cle {
+    -fx-min-width: 58px;
+    -fx-alignment: center;
+    -fx-background-radius: 8px;
+    -fx-padding: 2px 8px;
+    -fx-font-size: 11.5px;
+    -fx-font-weight: bold;
+}
+
+.mot-cle-si {
+    -fx-text-fill: -cyan;
+    -fx-background-color: rgba(34, 211, 238, 0.15);
+}
+
+.mot-cle-alors {
+    -fx-text-fill: -vert;
+    -fx-background-color: rgba(52, 211, 153, 0.15);
+}
+
+.mot-cle-reglages {
+    -fx-text-fill: -violet;
+    -fx-background-color: rgba(124, 92, 255, 0.15);
+}
+
+.entete-section {
+    -fx-padding: 6px 0 0 0;
+}
+
+.pied-regle {
+    -fx-padding: 10px 0 0 0;
+    -fx-border-color: -bordure transparent transparent transparent;
+}
+
+.bandeau-attente {
+    -fx-text-fill: -orange;
+    -fx-background-color: rgba(251, 191, 36, 0.12);
+    -fx-background-radius: 10px;
+    -fx-padding: 6px 12px;
+    -fx-font-size: 12.5px;
+}
+
+.message-regle {
+    -fx-text-fill: -vert;
+    -fx-background-color: rgba(52, 211, 153, 0.12);
+    -fx-background-radius: 12px;
+    -fx-padding: 10px 14px;
+}
+
+.createur-regle {
+    -fx-border-color: -violet;
+}
+
+.apercu-regle {
+    -fx-text-fill: -texte;
+    -fx-background-color: -surface-2;
+    -fx-background-radius: 12px;
+    -fx-padding: 10px 14px;
+    -fx-font-size: 13px;
+}
+
+/* Journal de l'activité récente */
+.carte-journal {
+    -fx-spacing: 8px;
+}
+
+.journal-regles {
+    -fx-spacing: 8px;
+    -fx-padding: 6px 0 0 0;
+}
+
+.entree-journal {
+    -fx-padding: 8px 10px;
+    -fx-background-color: -surface;
+    -fx-background-radius: 12px;
+}
+
+.journal-heure {
+    -fx-text-fill: -texte-discret;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+}
+
+.journal-texte {
+    -fx-font-size: 12.5px;
+}
+
+.entree-attente .journal-texte {
+    -fx-text-fill: -orange;
+}
+
+.entree-erreur .journal-texte {
+    -fx-text-fill: -rose;
+}
+
+.root.clair .entree-journal,
+.root.clair .apercu-regle {
+    -fx-background-color: rgba(106, 76, 240, 0.08);
+}

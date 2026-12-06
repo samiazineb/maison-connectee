@@ -2,10 +2,13 @@ package ma.projet.maisonconnectee.scenario;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 
+import ma.projet.maisonconnectee.domain.Appareil;
 import ma.projet.maisonconnectee.domain.action.Action;
 
 /**
@@ -90,6 +93,16 @@ public class Scenario implements Action {
     @Override
     public String decrire() {
         return "Lancer le scénario « " + nom + " »";
+    }
+
+    /** Tous les appareils visés par les actions du scénario (phase 6). */
+    @Override
+    public Set<Appareil> getAppareilsVises() {
+        Set<Appareil> appareils = new LinkedHashSet<>();
+        for (Action action : List.copyOf(actions)) {
+            appareils.addAll(action.getAppareilsVises());
+        }
+        return Collections.unmodifiableSet(appareils);
     }
 
     /**

@@ -1,6 +1,7 @@
 package ma.projet.maisonconnectee.domain.action;
 
 import java.util.Objects;
+import java.util.Set;
 
 import ma.projet.maisonconnectee.domain.Appareil;
 import ma.projet.maisonconnectee.domain.capacite.Variable;
@@ -41,6 +42,11 @@ public class ReglerNiveauAction<A extends Appareil & Variable> implements Action
     @Override
     public String decrire() {
         return "Régler « " + appareil.getNom() + " » à " + niveau + " %";
+    }
+
+    @Override
+    public Set<Appareil> getAppareilsVises() {
+        return Set.of(appareil);
     }
 
     @Override

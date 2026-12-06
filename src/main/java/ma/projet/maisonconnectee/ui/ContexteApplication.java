@@ -4,6 +4,7 @@ import java.time.LocalDateTime;
 import java.util.Objects;
 
 import ma.projet.maisonconnectee.domain.Maison;
+import ma.projet.maisonconnectee.regle.MoteurRegles;
 import ma.projet.maisonconnectee.scenario.GestionnaireScenarios;
 import ma.projet.maisonconnectee.scenario.PlanificateurScenarios;
 import ma.projet.maisonconnectee.simulation.EventBus;
@@ -12,7 +13,8 @@ import ma.projet.maisonconnectee.simulation.MoteurSimulation;
 
 /**
  * Regroupe les objets partagés par tous les écrans de l'application (T3.1) :
- * la maison, le bus d'événements, l'horloge, le moteur de simulation et les scénarios (phase 5).
+ * la maison, le bus d'événements, l'horloge, le moteur de simulation, les scénarios (phase 5) et
+ * les règles (phase 6).
  *
  * <p>Plutôt que des variables globales ({@code static}), on crée <b>un seul</b> contexte au
  * démarrage et on le <b>transmet</b> à chaque contrôleur d'écran (injection de dépendances,
@@ -25,6 +27,7 @@ public class ContexteApplication {
     private final EventBus bus;
     private final Horloge horloge;
     private final GestionnaireScenarios scenarios;
+    private final MoteurRegles regles;
     private final GestionnaireTheme theme = new GestionnaireTheme();
 
     /**
@@ -43,6 +46,8 @@ public class ContexteApplication {
         // Les scénarios (T5.2) et leur planificateur, qui écoute lui aussi l'horloge (T5.4).
         this.scenarios = new GestionnaireScenarios(bus);
         new PlanificateurScenarios(scenarios, bus, debut);
+        // Les règles (T6.3) : abonnées après le moteur de simulation, elles voient des capteurs à jour.
+        this.regles = new MoteurRegles(bus);
         this.horloge = new Horloge(bus, debut, vitesse);
     }
 
@@ -80,6 +85,15 @@ public class ContexteApplication {
      */
     public GestionnaireScenarios getScenarios() {
         return scenarios;
+    }
+
+    /**
+     * Retourne le moteur des règles d'automatisation (phase 6).
+     *
+     * @return le moteur de règles
+     */
+    public MoteurRegles getRegles() {
+        return regles;
     }
 
     /**

@@ -1,6 +1,7 @@
 package ma.projet.maisonconnectee.domain.action;
 
 import java.util.Objects;
+import java.util.Set;
 
 import ma.projet.maisonconnectee.domain.Appareil;
 import ma.projet.maisonconnectee.domain.capacite.Reglable;
@@ -40,6 +41,11 @@ public class ReglerConsigneAction<A extends Appareil & Reglable> implements Acti
     @Override
     public String decrire() {
         return "Régler « " + appareil.getNom() + " » à " + consigne + " " + appareil.getUnite();
+    }
+
+    @Override
+    public Set<Appareil> getAppareilsVises() {
+        return Set.of(appareil);
     }
 
     @Override

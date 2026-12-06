@@ -1,6 +1,8 @@
 package ma.projet.maisonconnectee.domain.action;
 
+import java.util.Collections;
 import java.util.EnumSet;
+import java.util.LinkedHashSet;
 import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -40,11 +42,18 @@ public class ActionZone implements Action {
 
     @Override
     public void executer() {
-        for (Appareil appareil : zone.getAppareils()) {
-            if (types.contains(appareil.getType()) && operation.sAppliqueA(appareil)) {
-                operation.appliquer(appareil);
-            }
+        for (Appareil appareil : getAppareilsVises()) {
+            operation.appliquer(appareil);
         }
+    }
+
+    /** Les appareils compatibles de la zone, cherchés maintenant (une lampe ajoutée plus tard compte aussi). */
+    @Override
+    public Set<Appareil> getAppareilsVises() {
+        return zone.getAppareils().stream()
+                .filter(appareil -> types.contains(appareil.getType()) && operation.sAppliqueA(appareil))
+                .collect(Collectors.collectingAndThen(Collectors.toCollection(LinkedHashSet::new),
+                        Collections::unmodifiableSet));
     }
 
     @Override

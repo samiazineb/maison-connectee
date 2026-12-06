@@ -12,7 +12,7 @@ numérique** (plan 2D + maquette 3D interactifs), des **scénarios**, des **règ
 le suivi de la **consommation**, et un **agent IA** capable de piloter la maison. Le tout industrialisé
 avec du **DevOps**, et une couche **MLOps** en bonus.
 
-> 📍 **Où on en est :** Phases 0 → 4 ✅ terminées · **Prochaine étape : Phase 5 — Scénarios** (au tour de Samia)
+> 📍 **Où on en est :** Phases 0 → 6 ✅ terminées · **Phase 7 — Consommation & analyse** : au tour de Samia (commencer par **T7.1**)
 
 ---
 
@@ -183,19 +183,19 @@ langage** (événements + interfaces communes) : c'est ça, l'interopérabilité
 - [x] **T5.4** 🟡🧠 **Scénarios programmés** (déclenchés à une heure). `👤 Samia`
   *✅ Validation :* un scénario se lance à l'heure simulée prévue. (« Bonjour » à 7 h, « Bonne nuit » à 23 h ; fonctionne aussi à ×3600 et au passage de minuit ; un interrupteur suspend la programmation)
 
-## Phase 6 — Règles d'automatisation 🧠🤖
+## Phase 6 — Règles d'automatisation 🧠🤖 — ✅ TERMINÉE
 > But : la maison réagit toute seule (le vrai « connecté »).
 
-- [ ] **T6.1** 🟡🧠 Modèle **`Regle`** : `Condition → Action`, avec combinaisons **ET / OU**. `👤 ____`
-  *✅ Validation :* une règle « SI … ALORS … » est représentable en objet.
-- [ ] **T6.2** 🟡🧠 **Conditions** : seuil de capteur, heure, état d'appareil, mouvement (pattern *Strategy*). `👤 ____`
-  *✅ Validation :* chaque type de condition s'évalue correctement.
-- [ ] **T6.3** 🔴🤖 **Moteur de règles** branché sur l'EventBus (réaction automatique). `👤 ____`
-  *✅ Validation :* « SI mouvement la nuit ALORS lampe couloir » s'exécute **tout seul** pendant la simulation.
-- [ ] **T6.4** 🟡🎨 **UI Règles** : liste SI/ALORS + activer/désactiver + créateur. `👤 ____`
-  *✅ Validation :* on crée une règle depuis l'UI et on la voit agir.
-- [ ] **T6.5** 🟡🧠 **Conflits & anti-rebond** (priorités + cooldown). `👤 ____`
-  *✅ Validation :* pas de clignotement incohérent quand deux règles se contredisent.
+- [x] **T6.1** 🟡🧠 Modèle **`Regle`** : `Condition → Action`, avec combinaisons **ET / OU**. `👤 Ouijdane`
+  *✅ Validation :* une règle « SI … ALORS … » est représentable en objet. (classe `Regle` = une `Condition` + une `Action` de la phase 5 : un appareil, une pièce, toute la maison ou même un scénario ; combinaisons ET / OU / NON (pattern *Composite*) ; la règle agit quand sa condition **devient** vraie, pas en boucle)
+- [x] **T6.2** 🟡🧠 **Conditions** : seuil de capteur, heure, état d'appareil, mouvement (pattern *Strategy*). `👤 Ouijdane`
+  *✅ Validation :* chaque type de condition s'évalue correctement. (package `regle.condition` : seuil, plage horaire, état, détection mouvement/ouverture/fumée, et « depuis 10 min » (pattern *Décorateur*) ; 517 vérifications OK, dont 24 h de vraie simulation)
+- [x] **T6.3** 🔴🤖 **Moteur de règles** branché sur l'EventBus (réaction automatique). `👤 Ouijdane`
+  *✅ Validation :* « SI mouvement la nuit ALORS lampe couloir » s'exécute **tout seul** pendant la simulation. (`MoteurRegles` abonné à l'horloge juste après la simulation ; 5 règles d'exemple ; sur 48 h simulées, « Lumière de nuit » allume la lampe du couloir une quinzaine de fois, toujours la nuit et sur un mouvement, et « Extinction du couloir » l'éteint après 10 min sans personne ; 134 vérifications OK)
+- [x] **T6.4** 🟡🎨 **UI Règles** : liste SI/ALORS + activer/désactiver + créateur. `👤 Ouijdane`
+  *✅ Validation :* on crée une règle depuis l'UI et on la voit agir. (une carte par règle avec interrupteur et priorité ; créateur avec aperçu en direct ; journal de l'activité récente ; une règle créée agit tout de suite si sa condition est déjà vraie ; clics simulés : 49 vérifications OK)
+- [x] **T6.5** 🟡🧠 **Conflits & anti-rebond** (priorités + cooldown). `👤 Ouijdane`
+  *✅ Validation :* pas de clignotement incohérent quand deux règles se contredisent. (priorités Basse / Normale / Haute + délai d'anti-rebond : la règle qui agit réserve ses appareils pendant ce délai, et une règle aussi ou moins prioritaire attend (carte « en attente » en orange) ; lampe disputée pendant 1 h : 60 changements sans anti-rebond, 12 avec ; une règle « Haute » (sécurité) passe toujours)
 
 ## Phase 7 — Consommation & analyse 🎨🧠
 > But : visualiser et chiffrer la consommation.
@@ -291,7 +291,7 @@ langage** (événements + interfaces communes) : c'est ça, l'interopérabilité
 
 - [x] **Jalon 1 — Fondations** : Phases 0 + 1 (la maison existe en POO)
 - [x] **Jalon 2 — Maison vivante** : Phases 2 + 3 (simulation + on pilote depuis l'UI)
-- [ ] **Jalon 3 — Connectée & visuelle** : Phases 4 + 5 + 6 (jumeau + scénarios + règles auto) — *Phase 4 ✅, reste 5 et 6*
+- [x] **Jalon 3 — Connectée & visuelle** : Phases 4 + 5 + 6 (jumeau + scénarios + règles auto)
 - [ ] **Jalon 4 — Intelligente** : Phases 7 + 8 + 9 (conso + IA + agent)
 - [ ] **Jalon 5 — Pro / livrable** : Phases 10 + 11 (DevOps + finition)
 - [ ] **Jalon 6 — ⭐ MLOps** : Phase 12 (bonus, si le temps le permet)

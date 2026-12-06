@@ -15,6 +15,7 @@ import org.slf4j.LoggerFactory;
 import ma.projet.maisonconnectee.config.Configuration;
 import ma.projet.maisonconnectee.domain.Maison;
 import ma.projet.maisonconnectee.domain.MaisonDemo;
+import ma.projet.maisonconnectee.regle.ReglesDemo;
 import ma.projet.maisonconnectee.scenario.ScenariosDemo;
 import ma.projet.maisonconnectee.ui.ChargeurVue;
 import ma.projet.maisonconnectee.ui.ContexteApplication;
@@ -54,6 +55,8 @@ public class MainApp extends Application {
         contexte = new ContexteApplication(maison, LocalDateTime.of(LocalDate.now(), LocalTime.of(7, 0)), vitesse);
         // Scénarios d'exemple : Bonjour (7 h), Bonne nuit (23 h), Départ, Soirée cinéma (phase 5)
         ScenariosDemo.creer(maison).forEach(contexte.getScenarios()::ajouter);
+        // Règles d'exemple : lumière de nuit, extinction du couloir, alerte fumée, clim (phase 6)
+        ReglesDemo.creer(maison).forEach(contexte.getRegles()::ajouter);
 
         // Fenêtre principale : barre latérale + écrans (T3.1)
         Parent racine = ChargeurVue.charger("/ma/projet/maisonconnectee/ui/principale.fxml", contexte);
