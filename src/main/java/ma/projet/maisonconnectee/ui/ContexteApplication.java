@@ -1,8 +1,15 @@
 package ma.projet.maisonconnectee.ui;
 
 import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.util.List;
 import java.util.Objects;
 
+import ma.projet.maisonconnectee.config.Configuration;
+import ma.projet.maisonconnectee.consommation.HistoriqueConsommation;
+import ma.projet.maisonconnectee.consommation.Tarif;
+import ma.projet.maisonconnectee.consommation.TarifHeuresCreuses;
+import ma.projet.maisonconnectee.consommation.TarifUnique;
 import ma.projet.maisonconnectee.domain.Maison;
 import ma.projet.maisonconnectee.regle.MoteurRegles;
 import ma.projet.maisonconnectee.scenario.GestionnaireScenarios;
@@ -14,7 +21,7 @@ import ma.projet.maisonconnectee.simulation.MoteurSimulation;
 /**
  * Regroupe les objets partagés par tous les écrans de l'application (T3.1) :
  * la maison, le bus d'événements, l'horloge, le moteur de simulation, les scénarios (phase 5) et
- * les règles (phase 6).
+ * les règles (phase 6), l'historique de consommation et le tarif (phase 7).
  *
  * <p>Plutôt que des variables globales ({@code static}), on crée <b>un seul</b> contexte au
  * démarrage et on le <b>transmet</b> à chaque contrôleur d'écran (injection de dépendances,
@@ -28,6 +35,9 @@ public class ContexteApplication {
     private final Horloge horloge;
     private final GestionnaireScenarios scenarios;
     private final MoteurRegles regles;
+    private final HistoriqueConsommation historique;
+    private final List<Tarif> tarifs;
+    private volatile Tarif tarif;
     private final GestionnaireTheme theme = new GestionnaireTheme();
 
     /**
@@ -43,6 +53,15 @@ public class ContexteApplication {
         this.bus = new EventBus();
         // Le moteur s'abonne lui-même au bus : pas besoin de garder sa référence.
         new MoteurSimulation(maison, bus, debut);
+        // L'historique (T7.1) s'abonne juste après le moteur : il lit des compteurs à jour.
+        this.historique = new HistoriqueConsommation(maison, bus, debut);
+        // Les deux tarifs proposés (T7.4, T7.5), réglés dans application.properties.
+        this.tarifs = List.of(
+                new TarifUnique(Configuration.prixKwh()),
+                new TarifHeuresCreuses(Configuration.prixKwh(), Configuration.prixKwhCreuses(),
+                        LocalTime.of(Configuration.debutHeuresCreuses(), 0),
+                        LocalTime.of(Configuration.finHeuresCreuses(), 0)));
+        this.tarif = tarifs.get(0);
         // Les scénarios (T5.2) et leur planificateur, qui écoute lui aussi l'horloge (T5.4).
         this.scenarios = new GestionnaireScenarios(bus);
         new PlanificateurScenarios(scenarios, bus, debut);
@@ -76,6 +95,42 @@ public class ContexteApplication {
      */
     public Horloge getHorloge() {
         return horloge;
+    }
+
+    /**
+     * Retourne l'historique de consommation (T7.1).
+     *
+     * @return l'historique
+     */
+    public HistoriqueConsommation getHistorique() {
+        return historique;
+    }
+
+    /**
+     * Retourne les tarifs proposés : tarif unique, puis heures pleines / creuses (T7.5).
+     *
+     * @return une liste non modifiable
+     */
+    public List<Tarif> getTarifs() {
+        return tarifs;
+    }
+
+    /**
+     * Retourne le tarif choisi, utilisé par le tableau de bord et l'écran « Consommation ».
+     *
+     * @return le tarif actuel
+     */
+    public Tarif getTarif() {
+        return tarif;
+    }
+
+    /**
+     * Change le tarif utilisé pour calculer les coûts.
+     *
+     * @param tarif le nouveau tarif
+     */
+    public void setTarif(Tarif tarif) {
+        this.tarif = Objects.requireNonNull(tarif);
     }
 
     /**

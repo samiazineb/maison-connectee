@@ -15,7 +15,8 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 
-import ma.projet.maisonconnectee.config.Configuration;
+import ma.projet.maisonconnectee.consommation.BilanCout;
+import ma.projet.maisonconnectee.consommation.Tarif;
 import ma.projet.maisonconnectee.domain.Appareil;
 import ma.projet.maisonconnectee.domain.Piece;
 import ma.projet.maisonconnectee.simulation.TicTacEvenement;
@@ -37,7 +38,7 @@ public class ControleurTableauDeBord implements EcranRafraichissable {
 
     private final ContexteApplication contexte;
     private final IndicateursMaison indicateurs;
-    private final double prixKwh = Configuration.prixKwh();
+    // Le coût suit le tarif choisi dans l'écran « Consommation » (phase 7).
 
     private final CarteStatistique carteAllumes = new CarteStatistique("💡", "Appareils allumés", "violet");
     private final CarteStatistique carteConso = new CarteStatistique("⚡", "Consommation actuelle", "cyan");
@@ -92,7 +93,7 @@ public class ControleurTableauDeBord implements EcranRafraichissable {
 
         double watts = indicateurs.puissanceActuelle();
         carteConso.afficher(formaterPuissance(watts),
-                String.format(Locale.ROOT, "≈ %.2f MAD / heure", watts / 1000 * prixKwh));
+                String.format(Locale.ROOT, "≈ %.2f MAD / heure", watts / 1000 * contexte.getTarif().prixKwh(contexte.getHorloge().maintenant())));
 
         OptionalDouble temperature = indicateurs.temperatureMoyenne();
         if (temperature.isPresent()) {
@@ -102,8 +103,12 @@ public class ControleurTableauDeBord implements EcranRafraichissable {
             carteTemperature.afficher("—", "aucun capteur de température");
         }
 
-        carteCout.afficher(String.format(Locale.ROOT, "%.2f MAD", indicateurs.cout(prixKwh)),
-                String.format(Locale.ROOT, "%.3f kWh · %.2f MAD/kWh", indicateurs.energieConsommee(), prixKwh));
+        Tarif tarif = contexte.getTarif();
+        // Tout l'historique, jusqu'à maintenant compris
+        BilanCout bilan = contexte.getHistorique().bilan(contexte.getHistorique().getOrigine(),
+                contexte.getHorloge().maintenant().plusSeconds(1), tarif);
+        carteCout.afficher(String.format(Locale.ROOT, "%.2f MAD", bilan.cout()),
+                String.format(Locale.ROOT, "%.3f kWh · %s", bilan.energie(), tarif.getNom().toLowerCase(Locale.ROOT)));
     }
 
     private void afficherAllumes() {

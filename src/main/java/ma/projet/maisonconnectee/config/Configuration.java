@@ -68,6 +68,21 @@ public final class Configuration {
         return getDouble("energie.prix.kwh", 1.20);
     }
 
+    /** Prix du kWh en heures creuses (phase 7). */
+    public static double prixKwhCreuses() {
+        return getDouble("energie.prix.kwh.creuses", 0.80);
+    }
+
+    /** Heure de début des heures creuses, de 0 à 23 (phase 7). */
+    public static int debutHeuresCreuses() {
+        return getInt("energie.heures.creuses.debut", 22);
+    }
+
+    /** Heure de fin des heures creuses, de 0 à 23 (phase 7). */
+    public static int finHeuresCreuses() {
+        return getInt("energie.heures.creuses.fin", 6);
+    }
+
     public static int vitesseSimulation() {
         return getInt("simulation.vitesse", 60);
     }

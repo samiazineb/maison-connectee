@@ -1,14 +1,50 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<!-- Écran « Consommation » : squelette (T3.1). Contenu prévu en phase 7. -->
+<!-- Écran « Consommation » (phase 7) : période + tarif, 4 indicateurs, courbe, camembert par
+     pièce, barres par appareil et détail du coût. Les graphiques sont créés par
+     ControleurConsommation. -->
 
+<?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 
-<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" styleClass="vue">
-    <VBox styleClass="carte">
-        <Label text="Consommation" styleClass="titre-carte"/>
-        <Label text="Courbes, répartition par pièce et coût estimé." styleClass="texte-secondaire" wrapText="true"/>
-        <Label text="Arrive en phase 7" styleClass="etiquette-a-venir"/>
+<ScrollPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="ma.projet.maisonconnectee.ui.ControleurConsommation"
+            fitToWidth="true" hbarPolicy="NEVER" styleClass="defilement">
+    <VBox styleClass="vue">
+        <HBox styleClass="barre-consommation">
+            <HBox fx:id="boutonsPeriode" spacing="8"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Label text="Tarif" styleClass="texte-secondaire"/>
+            <ComboBox fx:id="choixTarif"/>
+        </HBox>
+
+        <HBox fx:id="statistiques" styleClass="rangee-statistiques"/>
+
+        <VBox styleClass="carte">
+            <Label text="Consommation dans le temps" styleClass="titre-carte"/>
+            <Label fx:id="sousTitreCourbe" styleClass="texte-secondaire"/>
+            <StackPane fx:id="zoneCourbe"/>
+        </VBox>
+
+        <HBox styleClass="rangee-cartes">
+            <VBox styleClass="carte" HBox.hgrow="ALWAYS" maxWidth="Infinity" prefWidth="400">
+                <Label text="Répartition par pièce" styleClass="titre-carte"/>
+                <StackPane fx:id="zoneCamembert"/>
+            </VBox>
+            <VBox styleClass="carte" HBox.hgrow="ALWAYS" maxWidth="Infinity" prefWidth="400">
+                <Label text="Appareils les plus gourmands" styleClass="titre-carte"/>
+                <StackPane fx:id="zoneBarres"/>
+            </VBox>
+        </HBox>
+
+        <VBox styleClass="carte">
+            <Label text="Détail du coût" styleClass="titre-carte"/>
+            <VBox fx:id="detailCout" styleClass="liste-consommation"/>
+        </VBox>
     </VBox>
-</VBox>
+</ScrollPane>

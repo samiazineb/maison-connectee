@@ -12,7 +12,7 @@ numérique** (plan 2D + maquette 3D interactifs), des **scénarios**, des **règ
 le suivi de la **consommation**, et un **agent IA** capable de piloter la maison. Le tout industrialisé
 avec du **DevOps**, et une couche **MLOps** en bonus.
 
-> 📍 **Où on en est :** Phases 0 → 6 ✅ terminées · **Phase 7 — Consommation & analyse** : au tour de Samia (commencer par **T7.1**)
+> 📍 **Où on en est :** Phases 0 → 7 ✅ terminées · **Phase 8 — IA analytique** : au tour de Ouijdane (commencer par **T8.1**)
 
 ---
 
@@ -197,19 +197,19 @@ langage** (événements + interfaces communes) : c'est ça, l'interopérabilité
 - [x] **T6.5** 🟡🧠 **Conflits & anti-rebond** (priorités + cooldown). `👤 Ouijdane`
   *✅ Validation :* pas de clignotement incohérent quand deux règles se contredisent. (priorités Basse / Normale / Haute + délai d'anti-rebond : la règle qui agit réserve ses appareils pendant ce délai, et une règle aussi ou moins prioritaire attend (carte « en attente » en orange) ; lampe disputée pendant 1 h : 60 changements sans anti-rebond, 12 avec ; une règle « Haute » (sécurité) passe toujours)
 
-## Phase 7 — Consommation & analyse 🎨🧠
+## Phase 7 — Consommation & analyse 🎨🧠 — ✅ TERMINÉE
 > But : visualiser et chiffrer la consommation.
 
-- [ ] **T7.1** 🟡🧠 **Historique de consommation** (enregistrements horodatés par appareil). `👤 ____`
-  *✅ Validation :* l'historique se remplit pendant la simulation.
-- [ ] **T7.2** 🟡🎨 **Graphique courbe** (conso dans le temps) — JavaFX LineChart. `👤 ____`
-  *✅ Validation :* la courbe s'affiche et évolue.
-- [ ] **T7.3** 🟡🎨 **Camembert par pièce** + **barres par appareil**. `👤 ____`
-  *✅ Validation :* les répartitions reflètent la réalité de la simulation.
-- [ ] **T7.4** 🟢🧠 **Sélecteur de période** + **coût estimé** (kWh × prix). `👤 ____`
-  *✅ Validation :* le coût affiché correspond au calcul.
-- [ ] **T7.5** 🟡🧠 **Tarif heures pleines / creuses** (le coût varie selon l'heure). `👤 ____`
-  *✅ Validation :* la même conso coûte plus cher en heures pleines.
+- [x] **T7.1** 🟡🧠 **Historique de consommation** (enregistrements horodatés par appareil). `👤 Samia`
+  *✅ Validation :* l'historique se remplit pendant la simulation. (`HistoriqueConsommation` abonné à l'horloge juste après le moteur : énergie de chaque appareil par créneau de 5 min ; à ×3600, l'heure écoulée est répartie sur ses 12 créneaux ; total de l'historique = compteurs du moteur)
+- [x] **T7.2** 🟡🎨 **Graphique courbe** (conso dans le temps) — JavaFX LineChart. `👤 Samia`
+  *✅ Validation :* la courbe s'affiche et évolue. (puissance moyenne en kW, 72 points au plus : pas de 5 min sur une heure, 30 min sur une journée, 3 h sur 7 jours ; mise à jour à chaque battement quand l'écran est affiché)
+- [x] **T7.3** 🟡🎨 **Camembert par pièce** + **barres par appareil**. `👤 Samia`
+  *✅ Validation :* les répartitions reflètent la réalité de la simulation. (chaque pièce = puissance réelle × durée, veille des capteurs comprise ; pièces sous 2 % regroupées dans « Autres » ; 8 appareils les plus gourmands, le premier en haut)
+- [x] **T7.4** 🟢🧠 **Sélecteur de période** + **coût estimé** (kWh × prix). `👤 Samia`
+  *✅ Validation :* le coût affiché correspond au calcul. (dernière heure, aujourd'hui, 24 h, 7 jours, depuis le début ; carte « Détail du coût » : kWh × prix = MAD, ligne par ligne ; le tableau de bord utilise le même calcul)
+- [x] **T7.5** 🟡🧠 **Tarif heures pleines / creuses** (le coût varie selon l'heure). `👤 Samia`
+  *✅ Validation :* la même conso coûte plus cher en heures pleines. (pattern *Strategy* : `TarifUnique` / `TarifHeuresCreuses`, réglés dans `application.properties` (1.20 / 0.80 MAD, creuses de 22 h à 6 h) ; même radiateur 1 h : 2.41 MAD à 14 h contre 1.61 MAD à 23 h)
 
 ## Phase 8 — IA analytique (locale, en Java) 🤖
 > But : de l'intelligence utile, exécutée dans l'app (interfaces prêtes à être industrialisées en MLOps plus tard).
