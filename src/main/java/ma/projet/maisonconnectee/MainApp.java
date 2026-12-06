@@ -1,10 +1,12 @@
 package ma.projet.maisonconnectee;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+
 import javafx.application.Application;
-import javafx.geometry.Pos;
+import javafx.scene.Parent;
 import javafx.scene.Scene;
-import javafx.scene.control.Label;
-import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
 import org.slf4j.Logger;
@@ -13,6 +15,8 @@ import org.slf4j.LoggerFactory;
 import ma.projet.maisonconnectee.config.Configuration;
 import ma.projet.maisonconnectee.domain.Maison;
 import ma.projet.maisonconnectee.domain.MaisonDemo;
+import ma.projet.maisonconnectee.ui.ChargeurVue;
+import ma.projet.maisonconnectee.ui.ContexteApplication;
 
 /**
  * Point de départ de l'interface JavaFX.
@@ -23,6 +27,11 @@ public class MainApp extends Application {
 
     // Le "logger" sert à afficher des messages de diagnostic (T0.3)
     private static final Logger log = LoggerFactory.getLogger(MainApp.class);
+
+    /** Feuille de style de l'application (T3.1), dans src/main/resources. */
+    public static final String FEUILLE_DE_STYLE = "/ma/projet/maisonconnectee/ui/style.css";
+
+    private ContexteApplication contexte;
 
     @Override
     public void start(Stage fenetre) {
@@ -39,26 +48,30 @@ public class MainApp extends Application {
         Maison maison = MaisonDemo.creer();
         log.info("Maison chargée -> {}", maison);
 
-        // 1) Le titre
-        Label titre = new Label("🏠 Maison Connectée");
-        titre.setStyle("-fx-font-size: 28px; -fx-font-weight: bold;");
+        // Contexte partagé par tous les écrans : maison + simulation (T3.1).
+        // La simulation démarre aujourd'hui à 7 h, à l'arrêt (bouton ▶ en T3.4).
+        contexte = new ContexteApplication(maison, LocalDateTime.of(LocalDate.now(), LocalTime.of(7, 0)), vitesse);
 
-        // 2) Une ligne d'infos qui PROUVE que la config est bien lue
-        Label infos = new Label("Prix du kWh : " + prixKwh + " MAD    |    Langue : " + langue);
-        infos.setStyle("-fx-font-size: 14px; -fx-text-fill: #666;");
+        // Fenêtre principale : barre latérale + écrans (T3.1)
+        Parent racine = ChargeurVue.charger("/ma/projet/maisonconnectee/ui/principale.fxml", contexte);
+        Scene scene = new Scene(racine, 1200, 760);
+        scene.getStylesheets().add(MainApp.class.getResource(FEUILLE_DE_STYLE).toExternalForm());
 
-        // 3) On empile le tout verticalement, centré
-        VBox racine = new VBox(12, titre, infos);
-        racine.setAlignment(Pos.CENTER);
-
-        // 4) La scène (contenu de la fenêtre) en 900 x 600 pixels
-        Scene scene = new Scene(racine, 900, 600);
-
-        // 5) On configure et on affiche la fenêtre
         fenetre.setTitle("Maison Connectée");
+        fenetre.setMinWidth(980);
+        fenetre.setMinHeight(640);
         fenetre.setScene(scene);
         fenetre.show();
 
         log.info("Fenêtre affichée avec succès.");
+    }
+
+    /** Appelée par JavaFX à la fermeture de la fenêtre : on arrête proprement l'horloge. */
+    @Override
+    public void stop() {
+        if (contexte != null) {
+            contexte.arreter();
+        }
+        log.info("Application fermée.");
     }
 }

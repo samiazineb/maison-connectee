@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!-- Écran « Règles » : squelette (T3.1). Contenu prévu en phase 6. -->
+
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" styleClass="vue">
+    <VBox styleClass="carte">
+        <Label text="Règles" styleClass="titre-carte"/>
+        <Label text="Règles SI … ALORS … exécutées automatiquement pendant la simulation." styleClass="texte-secondaire" wrapText="true"/>
+        <Label text="Arrive en phase 6" styleClass="etiquette-a-venir"/>
+    </VBox>
+</VBox>

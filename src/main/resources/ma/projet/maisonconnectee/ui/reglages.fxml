@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!-- Écran « Réglages » : squelette (T3.1). Contenu prévu en T3.5 et phase 11. -->
+
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" styleClass="vue">
+    <VBox styleClass="carte">
+        <Label text="Réglages" styleClass="titre-carte"/>
+        <Label text="Thème clair / sombre, langue, prix du kWh." styleClass="texte-secondaire" wrapText="true"/>
+        <Label text="Arrive en T3.5 et phase 11" styleClass="etiquette-a-venir"/>
+    </VBox>
+</VBox>

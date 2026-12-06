@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!-- Écran « Tableau de bord » : squelette (T3.1). Contenu prévu en T3.3. -->
+
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" styleClass="vue">
+    <VBox styleClass="carte">
+        <Label text="Tableau de bord" styleClass="titre-carte"/>
+        <Label text="Indicateurs en direct : appareils allumés, consommation, température moyenne, heure simulée." styleClass="texte-secondaire" wrapText="true"/>
+        <Label text="Arrive en T3.3" styleClass="etiquette-a-venir"/>
+    </VBox>
+</VBox>

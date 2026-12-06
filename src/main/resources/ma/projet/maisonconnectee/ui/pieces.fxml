@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!-- Écran « Pièces & Appareils » : squelette (T3.1). Contenu prévu en T3.2. -->
+
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" styleClass="vue">
+    <VBox styleClass="carte">
+        <Label text="Pièces &amp; Appareils" styleClass="titre-carte"/>
+        <Label text="Une carte par appareil, avec interrupteur et réglages (intensité, consigne)." styleClass="texte-secondaire" wrapText="true"/>
+        <Label text="Arrive en T3.2" styleClass="etiquette-a-venir"/>
+    </VBox>
+</VBox>

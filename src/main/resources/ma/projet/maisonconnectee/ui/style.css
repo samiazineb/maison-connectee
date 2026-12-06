@@ -1,0 +1,129 @@
+/*
+ * Thème de l'application (T3.1), repris de la maquette design/maquette-dashboard.html :
+ * fond sombre bleu nuit, cartes translucides, accents violet -> cyan.
+ */
+
+.root {
+    /* Palette de la maquette */
+    -fond-1: #0e1020;
+    -fond-2: #141733;
+    -surface: rgba(255, 255, 255, 0.045);
+    -surface-2: rgba(255, 255, 255, 0.07);
+    -bordure: rgba(255, 255, 255, 0.09);
+    -texte: #eef0fa;
+    -texte-discret: #9aa0bf;
+    -violet: #7c5cff;
+    -cyan: #22d3ee;
+    -vert: #34d399;
+    -orange: #fbbf24;
+    -rose: #f472b6;
+
+    -fx-font-family: "Segoe UI", "Arial", sans-serif;
+    -fx-font-size: 14px;
+}
+
+/* ===== Fond général ===== */
+.racine {
+    -fx-background-color:
+        radial-gradient(center 85% -10%, radius 70%, rgba(124, 92, 255, 0.22), transparent),
+        radial-gradient(center -10% 110%, radius 65%, rgba(34, 211, 238, 0.16), transparent),
+        linear-gradient(from 0% 0% to 100% 100%, -fond-1, -fond-2);
+}
+
+.label {
+    -fx-text-fill: -texte;
+}
+
+/* ===== Barre latérale ===== */
+.barre-laterale {
+    -fx-pref-width: 250px;
+    -fx-padding: 26px 18px;
+    -fx-spacing: 6px;
+    -fx-background-color: rgba(255, 255, 255, 0.02);
+    -fx-border-color: transparent -bordure transparent transparent;
+}
+
+.logo {
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+    -fx-text-fill: linear-gradient(to right, -violet, -cyan);
+    -fx-padding: 6px 10px 22px 10px;
+}
+
+.menu {
+    -fx-spacing: 6px;
+}
+
+.bouton-menu {
+    -fx-alignment: center-left;
+    -fx-padding: 12px 14px;
+    -fx-background-color: transparent;
+    -fx-background-radius: 14px;
+    -fx-text-fill: -texte-discret;
+    -fx-font-size: 14.5px;
+    -fx-cursor: hand;
+}
+
+.bouton-menu:hover {
+    -fx-background-color: -surface;
+    -fx-text-fill: -texte;
+}
+
+.bouton-menu:selected {
+    -fx-background-color: linear-gradient(to right, rgba(124, 92, 255, 0.9), rgba(34, 211, 238, 0.75));
+    -fx-text-fill: white;
+    -fx-effect: dropshadow(gaussian, rgba(124, 92, 255, 0.35), 24, 0, 0, 10);
+}
+
+.pied-menu {
+    -fx-text-fill: -texte-discret;
+    -fx-font-size: 12px;
+    -fx-padding: 0 10px;
+}
+
+/* ===== Zone principale ===== */
+.zone-principale {
+    -fx-padding: 28px 34px;
+    -fx-spacing: 26px;
+}
+
+.titre-vue {
+    -fx-font-size: 24px;
+    -fx-font-weight: bold;
+}
+
+.sous-titre-vue {
+    -fx-text-fill: -texte-discret;
+    -fx-font-size: 13.5px;
+}
+
+/* ===== Écrans et cartes ===== */
+.vue {
+    -fx-spacing: 18px;
+}
+
+.carte {
+    -fx-background-color: -surface;
+    -fx-background-radius: 20px;
+    -fx-border-color: -bordure;
+    -fx-border-radius: 20px;
+    -fx-padding: 22px;
+    -fx-spacing: 10px;
+}
+
+.titre-carte {
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+}
+
+.texte-secondaire {
+    -fx-text-fill: -texte-discret;
+}
+
+.etiquette-a-venir {
+    -fx-text-fill: -cyan;
+    -fx-background-color: rgba(34, 211, 238, 0.12);
+    -fx-background-radius: 999px;
+    -fx-padding: 4px 12px;
+    -fx-font-size: 12px;
+}
