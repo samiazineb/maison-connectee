@@ -12,7 +12,7 @@ numérique** (plan 2D + maquette 3D interactifs), des **scénarios**, des **règ
 le suivi de la **consommation**, et un **agent IA** capable de piloter la maison. Le tout industrialisé
 avec du **DevOps**, et une couche **MLOps** en bonus.
 
-> 📍 **Où on en est :** Phases 0 → 8 ✅ terminées · **Phase 9 — Agent IA conversationnel** : au tour de Samia (commencer par **T9.1**)
+> 📍 **Où on en est :** Phases 0 → 9 ✅ terminées · **Phase 10 — Industrialisation DevOps** : au tour de Ouijdane (commencer par **T10.1**)
 
 ---
 
@@ -225,19 +225,19 @@ langage** (événements + interfaces communes) : c'est ça, l'interopérabilité
 - [x] **T8.5** 🔴🤖 **Suggestion de règles** à partir des habitudes observées. `👤 Ouijdane`
   *✅ Validation :* l'app propose au moins une règle pertinente à créer. (`JournalActivite` retient qui a changé chaque appareil (à la main, par une règle ou par un scénario) et les mouvements dans chaque pièce ; 3 stratégies : un geste refait à la main à la même heure au moins 2 jours → « Routine 19:00 — Allumer Lampe de bureau » ; une lampe allumée en plein jour → l'éteindre chaque matin à 9 h ; un appareil qui tourne dans une pièce vide → l'éteindre après 15 min sans mouvement ; « Créer la règle » l'ajoute au moteur, elle n'est plus suggérée, et on la voit agir : la lampe de bureau s'allume toute seule à 19 h ; clics simulés sur l'écran : 46 vérifications OK)
 
-## Phase 9 — Agent IA conversationnel 🤖🎨
+## Phase 9 — Agent IA conversationnel 🤖🎨 — ✅ TERMINÉE
 > But : piloter la maison en langage naturel.
 
-- [ ] **T9.1** 🟡🤖 **Catalogue d'actions** que l'agent peut invoquer (allumer, activer scénario, interroger la conso…). `👤 ____`
-  *✅ Validation :* chaque action est appelable par code via un identifiant.
-- [ ] **T9.2** 🟡🤖 **Parseur d'intentions local** (hors-ligne, par mots-clés) — le *fallback*. `👤 ____`
-  *✅ Validation :* « allume le salon » exécute réellement l'action.
-- [ ] **T9.3** 🔴🤖 *(option)* **Intégration d'un LLM** (API Claude) avec *function calling*. `👤 ____`
-  *✅ Validation :* une phrase libre (« il fait sombre ici ») déclenche la bonne action.
-- [ ] **T9.4** 🟡🎨 **UI Chat** : zone de conversation + historique des échanges. `👤 ____`
-  *✅ Validation :* on dialogue et la maison réagit visiblement.
-- [ ] **T9.5** 🔴🤖 **Agent multi-étapes** : « prépare la maison pour la nuit » → enchaîne plusieurs actions. `👤 ____`
-  *✅ Validation :* une seule phrase déclenche une séquence d'actions cohérente.
+- [x] **T9.1** 🟡🤖 **Catalogue d'actions** que l'agent peut invoquer (allumer, activer scénario, interroger la conso…). `👤 Samia`
+  *✅ Validation :* chaque action est appelable par code via un identifiant. (package `agent` : `CatalogueActions` (pattern *Registre*) range 14 outils `OutilAgent` sous un identifiant (`allumer`, `eteindre`, `ouvrir`, `fermer`, `verrouiller`, `deverrouiller`, `regler_niveau`, `regler_temperature`, `activer_scenario`, `lister_scenarios`, `etat_maison`, `lire_capteurs`, `consommation`, `conseils_economie`) ; `catalogue.executer("allumer", Map.of("piece", "Salon"))` agit vraiment, en réutilisant les commandes de la phase 5 (`ActionAppareil`…) ; chaque outil décrit ses paramètres (texte, choix, nombre min/max) ; un identifiant inconnu ou un argument faux donne un échec expliqué, jamais une exception)
+- [x] **T9.2** 🟡🤖 **Parseur d'intentions local** (hors-ligne, par mots-clés) — le *fallback*. `👤 Samia`
+  *✅ Validation :* « allume le salon » exécute réellement l'action. (`InterpreteurLocal` : sans accents ni majuscules, verbes (allume, éteins, ferme, règle, monte…), pièces, appareils, familles et nombres (« à 40 % », « 22 degrés ») ; plusieurs ordres dans une phrase (« éteins le salon et ferme les volets ») ; ressentis (« il fait sombre », « j'ai froid ») ; mémoire de la pièce et questions de précision (« Dans quelle pièce ? » → « dans le bureau ») ; résultat = interface scellée `Comprehension` (Plan, Question, Reponse, Incompris) ; l'assistant local sert aussi de repli quand Claude ne répond pas ; 51 vérifications OK)
+- [x] **T9.3** 🔴🤖 *(option)* **Intégration d'un LLM** (API Claude) avec *function calling*. `👤 Samia`
+  *✅ Validation :* une phrase libre (« il fait sombre ici ») déclenche la bonne action. (`AgentClaude` avec le SDK Java officiel d'Anthropic (modèle `claude-opus-5-5`) : les 14 outils du catalogue sont décrits à Claude en schéma JSON, Claude choisit l'outil, l'app l'exécute et lui renvoie le résultat (erreur comprise) ; mémoire de la conversation ; la clé vient de la variable `ANTHROPIC_API_KEY`, jamais du code ; patterns *Strategy* (`Agent` : local ou Claude), *Décorateur* (`AgentAvecRepli` : si Claude est injoignable, l'assistant local répond) et *Façade* (`Assistant`, 3 modes : automatique, local, Claude) ; testé sur un faux serveur qui imite l'API : « il fait sombre dans le bureau » → `allumer(piece = Bureau)` et la lampe s'allume ; 18 vérifications OK)
+- [x] **T9.4** 🟡🎨 **UI Chat** : zone de conversation + historique des échanges. `👤 Samia`
+  *✅ Validation :* on dialogue et la maison réagit visiblement. (écran « Assistant IA » : bulles de discussion, liste des actions faites (✓ réussie, ✗ impossible), badge du moteur (Claude ou local), 6 suggestions en un clic, choix du moteur, « Nouvelle conversation » ; la réponse est calculée sur un fil séparé, donc l'interface ne se fige pas ; « Allume le salon » allume le plafonnier et le lampadaire, et le tableau de bord le montre ; clics simulés : 20 vérifications OK)
+- [x] **T9.5** 🔴🤖 **Agent multi-étapes** : « prépare la maison pour la nuit » → enchaîne plusieurs actions. `👤 Samia`
+  *✅ Validation :* une seule phrase déclenche une séquence d'actions cohérente. (enum `Routine` (nuit, départ, retour, réveil) : chaque routine regarde l'état de la maison puis planifie ses étapes ; « prépare la maison pour la nuit » → 10 étapes : lumières éteintes, clim, prises et ventilation éteintes (pas le frigo), volets fermés, porte verrouillée, alarme, thermostat à 19 °C, avec un avertissement si une fenêtre est ouverte ; avec Claude, la même phrase donne une boucle d'outils : il lit l'état de la maison, puis lance plusieurs actions d'un coup)
 
 ## Phase 10 — Industrialisation DevOps 🔧
 > But : livrer comme un pro (tests, qualité, installeur, releases).
@@ -292,7 +292,7 @@ langage** (événements + interfaces communes) : c'est ça, l'interopérabilité
 - [x] **Jalon 1 — Fondations** : Phases 0 + 1 (la maison existe en POO)
 - [x] **Jalon 2 — Maison vivante** : Phases 2 + 3 (simulation + on pilote depuis l'UI)
 - [x] **Jalon 3 — Connectée & visuelle** : Phases 4 + 5 + 6 (jumeau + scénarios + règles auto)
-- [ ] **Jalon 4 — Intelligente** : Phases 7 + 8 + 9 (conso + IA + agent)
+- [x] **Jalon 4 — Intelligente** : Phases 7 + 8 + 9 (conso + IA + agent)
 - [ ] **Jalon 5 — Pro / livrable** : Phases 10 + 11 (DevOps + finition)
 - [ ] **Jalon 6 — ⭐ MLOps** : Phase 12 (bonus, si le temps le permet)
 

@@ -39,6 +39,13 @@ public class MainApp extends Application {
     public void start(Stage fenetre) {
         log.info("Démarrage de l'application Maison Connectée...");
 
+        // Assistant IA (T9.3) : sous Windows, Java vérifie les certificats HTTPS avec ceux de
+        // Windows. Sinon, un antivirus ou un réseau qui inspecte HTTPS empêche de joindre Claude.
+        if (System.getProperty("os.name", "").startsWith("Windows")
+                && System.getProperty("javax.net.ssl.trustStoreType") == null) {
+            System.setProperty("javax.net.ssl.trustStoreType", "Windows-ROOT");
+        }
+
         // Lecture des réglages depuis application.properties (T0.4)
         double prixKwh = Configuration.prixKwh();
         int vitesse = Configuration.vitesseSimulation();

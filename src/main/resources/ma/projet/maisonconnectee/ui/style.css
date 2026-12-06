@@ -1078,3 +1078,164 @@
 .root.clair .corps-suggestion {
     -fx-background-color: rgba(255, 255, 255, 0.9);
 }
+
+/* ===== Assistant IA : discussion avec la maison (phase 9) ===== */
+.barre-assistant {
+    -fx-spacing: 10px;
+    -fx-alignment: center-left;
+}
+
+.etat-moteur {
+    -fx-background-radius: 999px;
+    -fx-padding: 4px 12px;
+    -fx-font-size: 12.5px;
+}
+
+.etat-moteur.en-ligne {
+    -fx-background-color: rgba(52, 211, 153, 0.15);
+    -fx-text-fill: -vert;
+}
+
+.etat-moteur.hors-ligne {
+    -fx-background-color: rgba(251, 191, 36, 0.15);
+    -fx-text-fill: -orange;
+}
+
+.carte-discussion {
+    -fx-padding: 0;
+    -fx-spacing: 0;
+    -fx-min-height: 360px;
+}
+
+.fil-discussion {
+    -fx-padding: 20px 22px;
+    -fx-spacing: 14px;
+}
+
+.bulle-utilisateur {
+    -fx-background-color: linear-gradient(to right, -violet, #8b5cf6);
+    -fx-background-radius: 18px 18px 4px 18px;
+    -fx-text-fill: white;
+    -fx-padding: 10px 14px;
+    -fx-font-size: 14.5px;
+}
+
+.bulle-assistant {
+    -fx-background-color: -surface-2;
+    -fx-background-radius: 18px 18px 18px 4px;
+    -fx-border-color: -bordure;
+    -fx-border-radius: 18px 18px 18px 4px;
+    -fx-padding: 12px 16px;
+}
+
+.root.clair .bulle-assistant {
+    -fx-background-color: #f1f2fb;
+}
+
+.texte-reponse {
+    -fx-font-size: 14.5px;
+    -fx-line-spacing: 2px;
+}
+
+.bulle-attente {
+    -fx-text-fill: -texte-discret;
+    -fx-font-style: italic;
+}
+
+.liste-etapes {
+    -fx-padding: 8px 0 0 0;
+    -fx-border-color: -bordure transparent transparent transparent;
+}
+
+.icone-etape {
+    -fx-font-weight: bold;
+    -fx-font-size: 12px;
+    -fx-min-width: 20px;
+    -fx-pref-width: 20px;
+    -fx-pref-height: 20px;
+    -fx-alignment: center;
+    -fx-background-radius: 999px;
+}
+
+.etape-action {
+    -fx-background-color: rgba(52, 211, 153, 0.18);
+    -fx-text-fill: -vert;
+}
+
+.etape-info {
+    -fx-background-color: rgba(34, 211, 238, 0.16);
+    -fx-text-fill: -cyan;
+}
+
+.etape-echec {
+    -fx-background-color: rgba(244, 114, 182, 0.18);
+    -fx-text-fill: -rose;
+}
+
+.appel-etape {
+    -fx-font-family: "Consolas", "Courier New", monospace;
+    -fx-font-size: 12.5px;
+    -fx-text-fill: -texte-discret;
+}
+
+.detail-etape {
+    -fx-font-size: 13px;
+}
+
+.badge-moteur {
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-padding: 2px 9px;
+    -fx-background-radius: 999px;
+}
+
+.badge-claude {
+    -fx-background-color: rgba(124, 92, 255, 0.18);
+    -fx-text-fill: -violet;
+}
+
+.badge-local {
+    -fx-background-color: rgba(34, 211, 238, 0.14);
+    -fx-text-fill: -cyan;
+}
+
+.remarque-moteur {
+    -fx-font-size: 12px;
+    -fx-text-fill: -orange;
+}
+
+.suggestions {
+    -fx-hgap: 8px;
+    -fx-vgap: 8px;
+    -fx-padding: 4px 18px 10px 18px;
+}
+
+.suggestion {
+    -fx-background-color: -surface;
+    -fx-background-radius: 999px;
+    -fx-border-color: -bordure;
+    -fx-border-radius: 999px;
+    -fx-text-fill: -texte-discret;
+    -fx-font-size: 12.5px;
+    -fx-padding: 5px 12px;
+    -fx-cursor: hand;
+}
+
+.suggestion:hover {
+    -fx-text-fill: -texte;
+    -fx-border-color: -violet;
+}
+
+.zone-saisie {
+    -fx-spacing: 10px;
+    -fx-alignment: center;
+    -fx-padding: 14px 16px;
+    -fx-border-color: -bordure transparent transparent transparent;
+}
+
+.champ-message {
+    -fx-background-radius: 14px;
+    -fx-border-radius: 14px;
+    -fx-padding: 10px 14px;
+    -fx-font-size: 14.5px;
+}

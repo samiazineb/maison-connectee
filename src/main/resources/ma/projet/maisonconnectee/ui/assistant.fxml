@@ -1,14 +1,40 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<!-- Écran « Assistant IA » : squelette (T3.1). Contenu prévu en phase 9. -->
+<!-- Écran « Assistant IA » (T9.4) : choix du moteur, fil de la conversation, suggestions et zone
+     de saisie. Les bulles de messages sont créées par ControleurAssistant. -->
 
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.FlowPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
 
-<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" styleClass="vue">
-    <VBox styleClass="carte">
-        <Label text="Assistant IA" styleClass="titre-carte"/>
-        <Label text="Discuter avec la maison : « allume le salon », « prépare la nuit »…" styleClass="texte-secondaire" wrapText="true"/>
-        <Label text="Arrive en phase 9" styleClass="etiquette-a-venir"/>
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="ma.projet.maisonconnectee.ui.ControleurAssistant" styleClass="vue">
+    <HBox styleClass="barre-assistant">
+        <Label text="Moteur" styleClass="texte-secondaire"/>
+        <ComboBox fx:id="choixMode"/>
+        <Label fx:id="etatMoteur" styleClass="etat-moteur"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Button fx:id="boutonNouvelle" text="Nouvelle conversation" styleClass="bouton-secondaire"
+                onAction="#nouvelleConversation"/>
+    </HBox>
+
+    <VBox styleClass="carte, carte-discussion" VBox.vgrow="ALWAYS">
+        <ScrollPane fx:id="defilement" fitToWidth="true" hbarPolicy="NEVER" styleClass="defilement"
+                    VBox.vgrow="ALWAYS">
+            <VBox fx:id="fil" styleClass="fil-discussion"/>
+        </ScrollPane>
+        <FlowPane fx:id="suggestions" styleClass="suggestions"/>
+        <HBox styleClass="zone-saisie">
+            <TextField fx:id="champ" styleClass="champ-message" HBox.hgrow="ALWAYS" onAction="#envoyer"
+                       promptText="Écrivez à la maison… par exemple « il fait sombre dans le bureau »"/>
+            <Button fx:id="boutonEnvoyer" text="Envoyer" styleClass="bouton-principal" onAction="#envoyer"
+                    defaultButton="false"/>
+        </HBox>
     </VBox>
 </VBox>

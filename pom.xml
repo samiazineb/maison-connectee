@@ -50,6 +50,14 @@
             </exclusions>
         </dependency>
 
+        <!-- SDK officiel d'Anthropic (T9.3) : l'assistant peut utiliser Claude, avec ses
+             « outils » (function calling), pour comprendre des phrases libres. -->
+        <dependency>
+            <groupId>com.anthropic</groupId>
+            <artifactId>anthropic-java</artifactId>
+            <version>3.17.0</version>
+        </dependency>
+
         <!-- Logging (T0.3) : afficher des messages de diagnostic proprement -->
         <dependency>
             <groupId>org.slf4j</groupId>

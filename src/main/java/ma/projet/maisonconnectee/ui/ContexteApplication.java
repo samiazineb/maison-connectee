@@ -5,6 +5,8 @@ import java.time.LocalTime;
 import java.util.List;
 import java.util.Objects;
 
+import ma.projet.maisonconnectee.agent.Assistant;
+import ma.projet.maisonconnectee.agent.EnvironnementAgent;
 import ma.projet.maisonconnectee.config.Configuration;
 import ma.projet.maisonconnectee.consommation.HistoriqueConsommation;
 import ma.projet.maisonconnectee.consommation.Tarif;
@@ -23,7 +25,8 @@ import ma.projet.maisonconnectee.simulation.MoteurSimulation;
 /**
  * Regroupe les objets partagés par tous les écrans de l'application (T3.1) :
  * la maison, le bus d'événements, l'horloge, le moteur de simulation, les scénarios (phase 5) et
- * les règles (phase 6), l'historique de consommation et le tarif (phase 7), l'IA analytique (phase 8).
+ * les règles (phase 6), l'historique de consommation et le tarif (phase 7), l'IA analytique (phase 8) et
+ * l'assistant conversationnel (phase 9).
  *
  * <p>Plutôt que des variables globales ({@code static}), on crée <b>un seul</b> contexte au
  * démarrage et on le <b>transmet</b> à chaque contrôleur d'écran (injection de dépendances,
@@ -41,6 +44,7 @@ public class ContexteApplication {
     private final List<Tarif> tarifs;
     private volatile Tarif tarif;
     private final ServiceIA ia;
+    private final Assistant assistant;
     private final GestionnaireTheme theme = new GestionnaireTheme();
 
     /**
@@ -76,6 +80,11 @@ public class ContexteApplication {
         // L'IA analytique (phase 8) : prévision, anomalies, conseils et règles suggérées.
         this.ia = new ServiceIA(maison, historique, journal, regles, tarifs);
         this.horloge = new Horloge(bus, debut, vitesse);
+        // L'assistant (phase 9) : il pilote la maison avec les mêmes objets que les écrans.
+        EnvironnementAgent environnement = new EnvironnementAgent(maison, scenarios, historique,
+                this::getTarif, horloge::maintenant, ia);
+        this.assistant = new Assistant(environnement, Configuration.modeleClaude(), Configuration.effortClaude(),
+                Assistant.Mode.depuis(Configuration.modeAssistant()));
     }
 
     /**
@@ -166,6 +175,15 @@ public class ContexteApplication {
      */
     public ServiceIA getIA() {
         return ia;
+    }
+
+    /**
+     * Retourne l'assistant conversationnel, qui pilote la maison en langage naturel (phase 9).
+     *
+     * @return l'assistant
+     */
+    public Assistant getAssistant() {
+        return assistant;
     }
 
     /**

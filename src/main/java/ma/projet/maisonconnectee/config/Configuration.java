@@ -90,4 +90,21 @@ public final class Configuration {
     public static String langue() {
         return get("app.langue", "fr");
     }
+
+    // ----- Assistant IA (phase 9) -----
+
+    /** @return le mode de l'assistant au démarrage : automatique, local ou claude */
+    public static String modeAssistant() {
+        return get("agent.mode", "automatique");
+    }
+
+    /** @return le modèle Claude utilisé par l'assistant */
+    public static String modeleClaude() {
+        return get("agent.claude.modele", "claude-opus-5-5");
+    }
+
+    /** @return l'effort de réflexion de Claude : low, medium, high, xhigh ou max */
+    public static String effortClaude() {
+        return get("agent.claude.effort", "low");
+    }
 }
