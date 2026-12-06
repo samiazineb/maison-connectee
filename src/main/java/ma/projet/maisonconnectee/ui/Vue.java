@@ -11,6 +11,7 @@ public enum Vue {
 
     TABLEAU_DE_BORD("Tableau de bord", "Voici l'état de votre maison", "tableau-de-bord.fxml"),
     PIECES("Pièces & Appareils", "Pilotez chaque appareil, pièce par pièce", "pieces.fxml"),
+    PLAN("Plan de la maison", "Jumeau numérique : votre maison en direct", "plan.fxml"),
     SCENARIOS("Scénarios", "Lancez plusieurs actions en un clic", "scenarios.fxml"),
     REGLES("Règles", "La maison réagit toute seule", "regles.fxml"),
     CONSOMMATION("Consommation", "Suivez votre consommation et son coût", "consommation.fxml"),

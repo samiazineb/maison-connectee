@@ -445,3 +445,65 @@
 .root.clair .carte-appareil:allume .icone-appareil {
     -fx-background-color: linear-gradient(to bottom right, -violet, -cyan);
 }
+
+/* ===== Jumeau numérique : plan 2D et maquette 3D (Phase 4) =====
+ * Le plan lui-même (sols, murs, meubles) garde ses couleurs réalistes dans les deux thèmes ;
+ * seuls la barre d'outils, le cadre et la légende suivent la palette. */
+.vue-plan {
+    -fx-spacing: 14px;
+}
+
+.barre-plan {
+    -fx-spacing: 10px;
+    -fx-alignment: center-left;
+}
+
+.bouton-plan {
+    -fx-background-color: -surface-2;
+    -fx-background-radius: 12px;
+    -fx-border-color: -bordure;
+    -fx-border-radius: 12px;
+    -fx-text-fill: -texte;
+    -fx-font-size: 13px;
+    -fx-padding: 8px 16px;
+    -fx-cursor: hand;
+}
+
+.bouton-plan:hover {
+    -fx-border-color: -violet;
+}
+
+.bouton-plan:selected {
+    -fx-background-color: linear-gradient(to right, -violet, -cyan);
+    -fx-border-color: transparent;
+    -fx-text-fill: white;
+    -fx-effect: dropshadow(gaussian, rgba(124, 92, 255, 0.35), 14, 0, 0, 4);
+}
+
+.aide-plan {
+    -fx-text-fill: -texte-discret;
+    -fx-font-size: 12px;
+}
+
+.zone-plan {
+    -fx-background-color: -surface;
+    -fx-background-radius: 20px;
+    -fx-border-color: -bordure;
+    -fx-border-radius: 20px;
+}
+
+.legende-plan {
+    -fx-spacing: 18px;
+    -fx-alignment: center-left;
+    -fx-padding: 0 0 0 4px;
+}
+
+.legende-item {
+    -fx-spacing: 6px;
+    -fx-alignment: center-left;
+}
+
+.legende-item .label {
+    -fx-text-fill: -texte-discret;
+    -fx-font-size: 12px;
+}

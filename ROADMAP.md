@@ -157,17 +157,17 @@ langage** (événements + interfaces communes) : c'est ça, l'interopérabilité
 - [x] **T3.5** 🟡🎨 **UI moderne** (bibliothèque AtlantaFX) + **thème clair/sombre**. `👤 Samia`
   *✅ Validation :* on bascule entre thème clair et sombre. (bouton de la barre du haut + écran Réglages)
 
-## Phase 4 — Jumeau numérique (plan 2D interactif) 🎨🤖
+## Phase 4 — Jumeau numérique (plan 2D + maquette 3D interactifs) 🎨🤖 ✅ TERMINÉE
 > But : une carte vivante de la maison.
 
-- [ ] **T4.1** 🟡🎨 **Plan 2D** de la maison (Canvas) avec les pièces dessinées. `👤 ____`
-  *✅ Validation :* le plan s'affiche avec les pièces nommées.
-- [ ] **T4.2** 🟡🎨 **Appareils positionnés** sur le plan avec icônes. `👤 ____`
-  *✅ Validation :* chaque appareil apparaît à sa place dans sa pièce.
-- [ ] **T4.3** 🔴🎨 **Interactivité + retour live** : cliquer un appareil le pilote ; son état se reflète (couleur/animation). `👤 ____`
-  *✅ Validation :* allumer une lampe → son icône s'illumine sur le plan en direct.
-- [ ] **T4.4** 🟡🎨 **Visualisation des capteurs** (zone chaude/froide, mouvement détecté). `👤 ____`
-  *✅ Validation :* le plan réagit visuellement aux mesures de la simulation.
+- [x] **T4.1** 🟡🎨 **Plan 2D** de la maison avec les pièces dessinées. `👤 Ouijdane`
+  *✅ Validation :* le plan s'affiche avec les pièces nommées. (plan d'architecte : murs, portes, fenêtres, sols, meubles ; + maquette 3D qu'on fait pivoter à la souris)
+- [x] **T4.2** 🟡🎨 **Appareils positionnés** sur le plan avec icônes. `👤 Ouijdane`
+  *✅ Validation :* chaque appareil apparaît à sa place dans sa pièce. (37 appareils, en 2D comme en 3D)
+- [x] **T4.3** 🔴🎨 **Interactivité + retour live** : cliquer un appareil le pilote ; son état se reflète (couleur/animation). `👤 Ouijdane`
+  *✅ Validation :* allumer une lampe → son icône s'illumine sur le plan en direct. (la lampe éclaire aussi le sol de sa pièce ; le volet descend ; la serrure passe au rouge)
+- [x] **T4.4** 🟡🎨 **Visualisation des capteurs** (zone chaude/froide, mouvement détecté). `👤 Ouijdane`
+  *✅ Validation :* le plan réagit visuellement aux mesures de la simulation. (calque thermique, présence qui pulse, alerte fumée, jour/nuit selon l'heure simulée)
 
 ## Phase 5 — Scénarios 🧠🎨
 > But : grouper des actions et les lancer en un clic.

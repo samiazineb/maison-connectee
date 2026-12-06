@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!-- Écran « Plan de la maison » : le jumeau numérique (Phase 4).
+     Le plan 2D et la maquette 3D sont construits par ControleurPlan (package ui.plan). -->
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ToggleButton?>
+<?import javafx.scene.control.ToggleGroup?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.shape.Circle?>
+
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="ma.projet.maisonconnectee.ui.ControleurPlan" styleClass="vue-plan">
+
+    <fx:define>
+        <ToggleGroup fx:id="groupeVues"/>
+    </fx:define>
+
+    <HBox styleClass="barre-plan">
+        <ToggleButton text="Plan 2D" toggleGroup="$groupeVues" selected="true" styleClass="bouton-plan"/>
+        <ToggleButton fx:id="bouton3D" text="Vue 3D" toggleGroup="$groupeVues" styleClass="bouton-plan"/>
+        <ToggleButton fx:id="boutonThermique" text="🌡 Calque thermique" styleClass="bouton-plan"/>
+        <Button text="Recentrer" onAction="#recentrer" styleClass="bouton-plan"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Label fx:id="aide" styleClass="aide-plan"/>
+    </HBox>
+
+    <StackPane fx:id="zonePlan" styleClass="zone-plan" VBox.vgrow="ALWAYS"/>
+
+    <HBox styleClass="legende-plan">
+        <HBox styleClass="legende-item">
+            <Circle radius="6" fill="#f59e0b"/>
+            <Label text="Lumière allumée"/>
+        </HBox>
+        <HBox styleClass="legende-item">
+            <Circle radius="6" fill="#7c5cff"/>
+            <Label text="Appareil en marche"/>
+        </HBox>
+        <HBox styleClass="legende-item">
+            <Circle radius="6" fill="#2e3244" stroke="white" strokeWidth="1.5"/>
+            <Label text="Éteint"/>
+        </HBox>
+        <HBox styleClass="legende-item">
+            <Circle radius="6" fill="white" stroke="#06b6d4" strokeWidth="2"/>
+            <Label text="Capteur"/>
+        </HBox>
+        <HBox styleClass="legende-item">
+            <Circle radius="6" fill="#10b981"/>
+            <Label text="Verrouillé"/>
+        </HBox>
+        <HBox styleClass="legende-item">
+            <Circle radius="6" fill="#ef4444"/>
+            <Label text="Déverrouillé / alerte"/>
+        </HBox>
+        <HBox styleClass="legende-item">
+            <Circle radius="6" fill="#fff7ed" stroke="#f97316" strokeWidth="2"/>
+            <Label text="Présence détectée"/>
+        </HBox>
+    </HBox>
+</VBox>
