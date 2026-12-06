@@ -1,14 +1,43 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<!-- Écran « Réglages » : squelette (T3.1). Contenu prévu en T3.5 et phase 11. -->
+<!-- Écran « Réglages » (T3.5) : thème clair / sombre et rappel de la configuration (T0.4). -->
 
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
 
-<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" styleClass="vue">
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="ma.projet.maisonconnectee.ui.ControleurReglages" styleClass="vue">
+
     <VBox styleClass="carte">
-        <Label text="Réglages" styleClass="titre-carte"/>
-        <Label text="Thème clair / sombre, langue, prix du kWh." styleClass="texte-secondaire" wrapText="true"/>
-        <Label text="Arrive en T3.5 et phase 11" styleClass="etiquette-a-venir"/>
+        <Label text="Apparence" styleClass="titre-carte"/>
+        <HBox fx:id="ligneTheme" styleClass="ligne-reglage">
+            <VBox HBox.hgrow="ALWAYS">
+                <Label text="Thème sombre" styleClass="nom-appareil"/>
+                <Label text="Désactivez pour passer au thème clair." styleClass="texte-secondaire"/>
+            </VBox>
+        </HBox>
+    </VBox>
+
+    <VBox styleClass="carte">
+        <Label text="Configuration" styleClass="titre-carte"/>
+        <Label text="Valeurs lues au démarrage dans application.properties." styleClass="texte-secondaire"/>
+        <HBox styleClass="ligne-reglage">
+            <Label text="Prix du kWh"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Label fx:id="prixKwh" styleClass="valeur-reglage"/>
+        </HBox>
+        <HBox styleClass="ligne-reglage">
+            <Label text="Vitesse de simulation au démarrage"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Label fx:id="vitesse" styleClass="valeur-reglage"/>
+        </HBox>
+        <HBox styleClass="ligne-reglage">
+            <Label text="Langue"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Label fx:id="langue" styleClass="valeur-reglage"/>
+        </HBox>
+        <Label text="Langues FR / EN / AR : phase 11." styleClass="etiquette-a-venir"/>
     </VBox>
 </VBox>

@@ -18,6 +18,9 @@ import javafx.scene.Parent;
  */
 public final class ChargeurVue {
 
+    // Clé sous laquelle le contrôleur d'un écran est rangé dans les propriétés de sa racine.
+    private static final String CLE_CONTROLEUR = "maison-connectee.controleur";
+
     private ChargeurVue() {
         // Classe utilitaire.
     }
@@ -39,10 +42,25 @@ public final class ChargeurVue {
         FXMLLoader chargeur = new FXMLLoader(url);
         chargeur.setControllerFactory(classe -> creerControleur(classe, contexte));
         try {
-            return chargeur.load();
+            Parent racine = chargeur.load();
+            // On mémorise le contrôleur sur la racine, pour le retrouver plus tard (T3.3).
+            if (chargeur.getController() != null) {
+                racine.getProperties().put(CLE_CONTROLEUR, chargeur.getController());
+            }
+            return racine;
         } catch (IOException e) {
             throw new UncheckedIOException("Impossible de charger " + cheminFxml, e);
         }
+    }
+
+    /**
+     * Retrouve le contrôleur d'un écran chargé par {@link #charger(String, ContexteApplication)}.
+     *
+     * @param racine la racine de l'écran
+     * @return le contrôleur, ou {@code null} si l'écran n'en a pas
+     */
+    public static Object controleurDe(Parent racine) {
+        return racine.getProperties().get(CLE_CONTROLEUR);
     }
 
     // Utilise le constructeur (ContexteApplication) s'il existe, sinon le constructeur vide.

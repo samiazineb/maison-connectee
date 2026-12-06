@@ -3,13 +3,19 @@ package ma.projet.maisonconnectee.ui;
 import java.util.EnumMap;
 import java.util.Map;
 
+import javafx.beans.binding.Bindings;
 import javafx.fxml.FXML;
 import javafx.scene.Parent;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ToggleButton;
 import javafx.scene.control.ToggleGroup;
+import javafx.scene.control.Tooltip;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+
+import ma.projet.maisonconnectee.ui.composant.ControleTemps;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -41,6 +47,10 @@ public class ControleurPrincipal {
     private Label sousTitreVue;
     @FXML
     private Label nomMaison;
+    @FXML
+    private HBox zoneDroite;
+
+    private ControleTemps controleTemps;
 
     /**
      * Appelé par {@link ChargeurVue}, qui fournit le contexte.
@@ -71,6 +81,18 @@ public class ControleurPrincipal {
             }
         });
         nomMaison.setText(contexte.getMaison().getNom());
+
+        // Barre du haut : contrôle du temps (T3.4) + bascule clair / sombre (T3.5).
+        controleTemps = new ControleTemps(contexte.getHorloge(), contexte.getBus());
+        Button boutonTheme = new Button();
+        boutonTheme.getStyleClass().addAll("bouton-temps", "bouton-theme");
+        boutonTheme.setOnAction(e -> contexte.getTheme().basculer());
+        boutonTheme.textProperty().bind(Bindings.createStringBinding(
+                () -> contexte.getTheme().getTheme() == Theme.SOMBRE ? "☀" : "☾",
+                contexte.getTheme().themeProperty()));
+        boutonTheme.setTooltip(new Tooltip("Basculer entre thème clair et sombre"));
+        zoneDroite.getChildren().addAll(controleTemps, boutonTheme);
+
         afficher(Vue.TABLEAU_DE_BORD);
     }
 
@@ -83,9 +105,22 @@ public class ControleurPrincipal {
         Parent ecran = ecransCharges.computeIfAbsent(vue,
                 v -> ChargeurVue.charger(v.getCheminFxml(), contexte));
         contenu.getChildren().setAll(ecran);
+        // L'écran se remet à jour s'il le sait (polymorphisme via l'interface EcranRafraichissable).
+        if (ChargeurVue.controleurDe(ecran) instanceof EcranRafraichissable rafraichissable) {
+            rafraichissable.rafraichir();
+        }
         titreVue.setText(vue.getLibelle());
         sousTitreVue.setText(vue.getSousTitre());
         boutons.get(vue).setSelected(true);
         log.debug("Écran affiché : {}", vue.getLibelle());
+    }
+
+    /**
+     * Retourne le contrôle du temps de la barre du haut (utile pour les tests).
+     *
+     * @return le contrôle du temps
+     */
+    public ControleTemps getControleTemps() {
+        return controleTemps;
     }
 }

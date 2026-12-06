@@ -35,6 +35,21 @@
             <classifier>${javafx.platform}</classifier>
         </dependency>
 
+        <!-- AtlantaFX (T3.5) : thèmes modernes clair / sombre pour JavaFX.
+             Version 2.1.0 : compatible Java 21 (la 3.x demande Java 25). -->
+        <dependency>
+            <groupId>io.github.mkpaz</groupId>
+            <artifactId>atlantafx-base</artifactId>
+            <version>2.1.0</version>
+            <!-- AtlantaFX amène JavaFX 23 : on l'exclut pour garder la version du projet. -->
+            <exclusions>
+                <exclusion>
+                    <groupId>org.openjfx</groupId>
+                    <artifactId>*</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+
         <!-- Logging (T0.3) : afficher des messages de diagnostic proprement -->
         <dependency>
             <groupId>org.slf4j</groupId>

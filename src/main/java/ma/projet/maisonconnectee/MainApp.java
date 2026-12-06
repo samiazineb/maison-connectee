@@ -56,6 +56,8 @@ public class MainApp extends Application {
         Parent racine = ChargeurVue.charger("/ma/projet/maisonconnectee/ui/principale.fxml", contexte);
         Scene scene = new Scene(racine, 1200, 760);
         scene.getStylesheets().add(MainApp.class.getResource(FEUILLE_DE_STYLE).toExternalForm());
+        // Thème AtlantaFX + palette claire / sombre (T3.5)
+        contexte.getTheme().attacher(scene);
 
         fenetre.setTitle("Maison Connectée");
         fenetre.setMinWidth(980);

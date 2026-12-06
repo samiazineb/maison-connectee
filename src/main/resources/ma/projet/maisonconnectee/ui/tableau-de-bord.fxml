@@ -1,14 +1,28 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<!-- Écran « Tableau de bord » : squelette (T3.1). Contenu prévu en T3.3. -->
+<!-- Tableau de bord (T3.3) : 4 indicateurs en direct, appareils allumés, consommation par pièce.
+     Les cartes et les lignes sont créées par ControleurTableauDeBord. -->
 
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 
-<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" styleClass="vue">
-    <VBox styleClass="carte">
-        <Label text="Tableau de bord" styleClass="titre-carte"/>
-        <Label text="Indicateurs en direct : appareils allumés, consommation, température moyenne, heure simulée." styleClass="texte-secondaire" wrapText="true"/>
-        <Label text="Arrive en T3.3" styleClass="etiquette-a-venir"/>
+<ScrollPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="ma.projet.maisonconnectee.ui.ControleurTableauDeBord"
+            fitToWidth="true" hbarPolicy="NEVER" styleClass="defilement">
+    <VBox styleClass="vue">
+        <HBox fx:id="statistiques" styleClass="rangee-statistiques"/>
+
+        <HBox styleClass="rangee-cartes">
+            <VBox styleClass="carte" HBox.hgrow="ALWAYS" maxWidth="Infinity">
+                <Label text="Appareils allumés" styleClass="titre-carte"/>
+                <VBox fx:id="listeAllumes" styleClass="liste-appareils"/>
+            </VBox>
+            <VBox styleClass="carte" HBox.hgrow="ALWAYS" maxWidth="Infinity">
+                <Label text="Consommation par pièce" styleClass="titre-carte"/>
+                <VBox fx:id="listeConsommation" styleClass="liste-consommation"/>
+            </VBox>
+        </HBox>
     </VBox>
-</VBox>
+</ScrollPane>

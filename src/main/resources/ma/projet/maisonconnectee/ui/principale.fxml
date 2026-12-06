@@ -31,6 +31,8 @@
                     <Label fx:id="sousTitreVue" styleClass="sous-titre-vue"/>
                 </VBox>
                 <Region HBox.hgrow="ALWAYS"/>
+                <!-- Contrôle du temps (T3.4) et bouton de thème (T3.5), ajoutés par le contrôleur -->
+                <HBox fx:id="zoneDroite" styleClass="zone-droite"/>
             </HBox>
             <StackPane fx:id="contenu" VBox.vgrow="ALWAYS"/>
         </VBox>

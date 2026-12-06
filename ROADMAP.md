@@ -143,19 +143,19 @@ langage** (événements + interfaces communes) : c'est ça, l'interopérabilité
 - [x] **T2.5** 🟡🧠 **Accumulation de consommation** (kWh = puissance × durée allumée). `👤 Ouijdane`
   *✅ Validation :* une lampe laissée allumée voit sa conso augmenter régulièrement.
 
-## Phase 3 — Interface : tableau de bord + contrôle 🎨
+## Phase 3 — Interface : tableau de bord + contrôle 🎨 — ✅ TERMINÉE
 > But : voir et piloter la maison (allumer / éteindre / régler).
 
-- [ ] **T3.1** 🟡🎨 **Navigation** (barre latérale) + squelette des vues FXML. `👤 ____`
-  *✅ Validation :* on navigue entre les onglets (Tableau de bord, Pièces, Scénarios…).
-- [ ] **T3.2** 🟡🎨 **Vue Pièces & Appareils** : cartes avec interrupteur + sliders (intensité, °C). `👤 ____`
-  *✅ Validation :* cliquer sur l'interrupteur **allume/éteint réellement** l'appareil (binding JavaFX).
-- [ ] **T3.3** 🟡🎨 **Tableau de bord** : indicateurs live (appareils allumés, conso W, temp. moyenne, heure). `👤 ____`
-  *✅ Validation :* les chiffres se mettent à jour automatiquement pendant la simulation.
-- [ ] **T3.4** 🟢🎨 **Contrôle du temps** dans l'UI (▶️ ⏸️ ⏩). `👤 ____`
-  *✅ Validation :* les boutons pilotent l'horloge simulée.
-- [ ] **T3.5** 🟡🎨 **UI moderne** (bibliothèque AtlantaFX) + **thème clair/sombre**. `👤 ____`
-  *✅ Validation :* on bascule entre thème clair et sombre.
+- [x] **T3.1** 🟡🎨 **Navigation** (barre latérale) + squelette des vues FXML. `👤 Samia`
+  *✅ Validation :* on navigue entre les onglets (Tableau de bord, Pièces, Scénarios…). (7 écrans, 25 vérifications OK)
+- [x] **T3.2** 🟡🎨 **Vue Pièces & Appareils** : cartes avec interrupteur + sliders (intensité, °C). `👤 Samia`
+  *✅ Validation :* cliquer sur l'interrupteur **allume/éteint réellement** l'appareil (binding JavaFX). (clics simulés, 13 vérifications OK)
+- [x] **T3.3** 🟡🎨 **Tableau de bord** : indicateurs live (appareils allumés, conso W, temp. moyenne, heure). `👤 Samia`
+  *✅ Validation :* les chiffres se mettent à jour automatiquement pendant la simulation. (coût, conso, allumés, température en direct)
+- [x] **T3.4** 🟢🎨 **Contrôle du temps** dans l'UI (▶️ ⏸️ ⏩). `👤 Samia`
+  *✅ Validation :* les boutons pilotent l'horloge simulée. (▶ ⏸ et vitesse ×1 / ×60 / ×600 / ×3600)
+- [x] **T3.5** 🟡🎨 **UI moderne** (bibliothèque AtlantaFX) + **thème clair/sombre**. `👤 Samia`
+  *✅ Validation :* on bascule entre thème clair et sombre. (bouton de la barre du haut + écran Réglages)
 
 ## Phase 4 — Jumeau numérique (plan 2D interactif) 🎨🤖
 > But : une carte vivante de la maison.
@@ -288,7 +288,7 @@ langage** (événements + interfaces communes) : c'est ça, l'interopérabilité
 ## 📈 Suivi des jalons (milestones)
 
 - [x] **Jalon 1 — Fondations** : Phases 0 + 1 (la maison existe en POO)
-- [ ] **Jalon 2 — Maison vivante** : Phases 2 + 3 (simulation + on pilote depuis l'UI)
+- [x] **Jalon 2 — Maison vivante** : Phases 2 + 3 (simulation + on pilote depuis l'UI)
 - [ ] **Jalon 3 — Connectée & visuelle** : Phases 4 + 5 + 6 (jumeau + scénarios + règles auto)
 - [ ] **Jalon 4 — Intelligente** : Phases 7 + 8 + 9 (conso + IA + agent)
 - [ ] **Jalon 5 — Pro / livrable** : Phases 10 + 11 (DevOps + finition)

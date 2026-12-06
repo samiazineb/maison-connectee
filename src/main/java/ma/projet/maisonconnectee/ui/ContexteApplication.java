@@ -22,6 +22,7 @@ public class ContexteApplication {
     private final Maison maison;
     private final EventBus bus;
     private final Horloge horloge;
+    private final GestionnaireTheme theme = new GestionnaireTheme();
 
     /**
      * Crée le contexte et branche la simulation (phase 2) sur la maison.
@@ -64,6 +65,15 @@ public class ContexteApplication {
      */
     public Horloge getHorloge() {
         return horloge;
+    }
+
+    /**
+     * Retourne le gestionnaire du thème clair / sombre (T3.5).
+     *
+     * @return le gestionnaire de thème
+     */
+    public GestionnaireTheme getTheme() {
+        return theme;
     }
 
     /** Arrête proprement la simulation ; à appeler à la fermeture de l'application. */

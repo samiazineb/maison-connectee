@@ -31,7 +31,7 @@ import ma.projet.maisonconnectee.ui.modele.AppareilVM;
  * (phase 2) pour rafraîchir les cartes pendant la simulation : les mesures des capteurs
  * évoluent sous les yeux de l'utilisateur.
  */
-public class ControleurPieces {
+public class ControleurPieces implements EcranRafraichissable {
 
     private final ContexteApplication contexte;
     private final List<AppareilVM> viewModels = new ArrayList<>();
@@ -88,7 +88,8 @@ public class ControleurPieces {
         return section;
     }
 
-    /** Relit tous les appareils (après un battement de la simulation). */
+    /** Relit tous les appareils (après un battement, ou quand on revient sur l'écran). */
+    @Override
     public void rafraichir() {
         viewModels.forEach(AppareilVM::rafraichir);
         rafraichirResumes();
