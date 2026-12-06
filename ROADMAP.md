@@ -8,9 +8,11 @@
 
 Une maison connectée **simulée** : des appareils **interopérables** (capteurs + actionneurs) qui
 communiquent entre eux, un **moteur de simulation** qui fait « vivre » la maison, un **jumeau
-numérique** (plan 2D interactif), des **scénarios**, des **règles d'automatisation**, le suivi de la
-**consommation**, et un **agent IA** capable de piloter la maison. Le tout industrialisé avec du
-**DevOps**, et une couche **MLOps** en bonus.
+numérique** (plan 2D + maquette 3D interactifs), des **scénarios**, des **règles d'automatisation**,
+le suivi de la **consommation**, et un **agent IA** capable de piloter la maison. Le tout industrialisé
+avec du **DevOps**, et une couche **MLOps** en bonus.
+
+> 📍 **Où on en est :** Phases 0 → 4 ✅ terminées · **Prochaine étape : Phase 5 — Scénarios** (au tour de Samia)
 
 ---
 
@@ -157,17 +159,17 @@ langage** (événements + interfaces communes) : c'est ça, l'interopérabilité
 - [x] **T3.5** 🟡🎨 **UI moderne** (bibliothèque AtlantaFX) + **thème clair/sombre**. `👤 Samia`
   *✅ Validation :* on bascule entre thème clair et sombre. (bouton de la barre du haut + écran Réglages)
 
-## Phase 4 — Jumeau numérique (plan 2D + maquette 3D interactifs) 🎨🤖 ✅ TERMINÉE
+## Phase 4 — Jumeau numérique (plan 2D + maquette 3D interactifs) 🎨🤖 — ✅ TERMINÉE
 > But : une carte vivante de la maison.
 
 - [x] **T4.1** 🟡🎨 **Plan 2D** de la maison avec les pièces dessinées. `👤 Ouijdane`
-  *✅ Validation :* le plan s'affiche avec les pièces nommées. (plan d'architecte : murs, portes, fenêtres, sols, meubles ; + maquette 3D qu'on fait pivoter à la souris)
+  *✅ Validation :* le plan s'affiche avec les pièces nommées. (plan d'architecte : murs, portes, fenêtres, sols, meubles, 8 pièces avec surface et °C ; + maquette 3D qu'on fait pivoter à la souris)
 - [x] **T4.2** 🟡🎨 **Appareils positionnés** sur le plan avec icônes. `👤 Ouijdane`
-  *✅ Validation :* chaque appareil apparaît à sa place dans sa pièce. (37 appareils, en 2D comme en 3D)
+  *✅ Validation :* chaque appareil apparaît à sa place dans sa pièce. (37 appareils sur 37, en 2D comme en 3D)
 - [x] **T4.3** 🔴🎨 **Interactivité + retour live** : cliquer un appareil le pilote ; son état se reflète (couleur/animation). `👤 Ouijdane`
-  *✅ Validation :* allumer une lampe → son icône s'illumine sur le plan en direct. (la lampe éclaire aussi le sol de sa pièce ; le volet descend ; la serrure passe au rouge)
+  *✅ Validation :* allumer une lampe → son icône s'illumine sur le plan en direct. (clics simulés sur les 25 appareils pilotables, en 2D et en 3D, + synchro 3D → 2D : 219 vérifications OK ; la lampe éclaire aussi le sol de sa pièce, le volet descend, la serrure passe au rouge)
 - [x] **T4.4** 🟡🎨 **Visualisation des capteurs** (zone chaude/froide, mouvement détecté). `👤 Ouijdane`
-  *✅ Validation :* le plan réagit visuellement aux mesures de la simulation. (calque thermique, présence qui pulse, alerte fumée, jour/nuit selon l'heure simulée)
+  *✅ Validation :* le plan réagit visuellement aux mesures de la simulation. (présence et fumée signalées en 2D et en 3D : 8 vérifications OK ; calque thermique chaud/froid et jour/nuit vérifiés sur captures d'écran)
 
 ## Phase 5 — Scénarios 🧠🎨
 > But : grouper des actions et les lancer en un clic.
@@ -289,7 +291,7 @@ langage** (événements + interfaces communes) : c'est ça, l'interopérabilité
 
 - [x] **Jalon 1 — Fondations** : Phases 0 + 1 (la maison existe en POO)
 - [x] **Jalon 2 — Maison vivante** : Phases 2 + 3 (simulation + on pilote depuis l'UI)
-- [ ] **Jalon 3 — Connectée & visuelle** : Phases 4 + 5 + 6 (jumeau + scénarios + règles auto)
+- [ ] **Jalon 3 — Connectée & visuelle** : Phases 4 + 5 + 6 (jumeau + scénarios + règles auto) — *Phase 4 ✅, reste 5 et 6*
 - [ ] **Jalon 4 — Intelligente** : Phases 7 + 8 + 9 (conso + IA + agent)
 - [ ] **Jalon 5 — Pro / livrable** : Phases 10 + 11 (DevOps + finition)
 - [ ] **Jalon 6 — ⭐ MLOps** : Phase 12 (bonus, si le temps le permet)
