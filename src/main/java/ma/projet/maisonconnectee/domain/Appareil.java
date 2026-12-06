@@ -179,6 +179,20 @@ public abstract class Appareil implements ElementMaison {
         return energieConsommee;
     }
 
+    /**
+     * Ajoute de l'énergie au compteur de l'appareil. Appelé par la simulation (T2.5) à chaque
+     * pas de temps : énergie (kWh) = puissance actuelle (W) × durée (h) / 1000.
+     *
+     * @param energieKwh l'énergie à ajouter, en kWh (positive ou nulle)
+     * @throws IllegalArgumentException si la valeur est négative
+     */
+    public void ajouterEnergie(double energieKwh) {
+        if (energieKwh < 0) {
+            throw new IllegalArgumentException("L'énergie ajoutée ne peut pas être négative : " + energieKwh);
+        }
+        this.energieConsommee += energieKwh;
+    }
+
     // ----- Méthodes héritées de Object -----
 
     /**

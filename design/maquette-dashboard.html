@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<!--
+  ============================================================
+   MAQUETTE DE DESIGN (aperçu visuel uniquement)
+   Ceci N'EST PAS l'application. C'est une image pour voir
+   à quoi ressemblera le tableau de bord. La vraie app sera
+   en JavaFX et reproduira ce style (couleurs, cartes,
+   animations, thème sombre).
+   Pour voir : double-clique sur ce fichier -> il s'ouvre
+   dans ton navigateur.
+  ============================================================
+-->
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Maison Connectée — Maquette</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  :root{
+    --bg1:#0e1020; --bg2:#141733;
+    --surface: rgba(255,255,255,0.045);
+    --surface-2: rgba(255,255,255,0.07);
+    --border: rgba(255,255,255,0.09);
+    --text:#eef0fa; --muted:#9aa0bf;
+    --violet:#7c5cff; --cyan:#22d3ee; --green:#34d399;
+    --orange:#fbbf24; --pink:#f472b6;
+  }
+  body{
+    font-family:"Segoe UI",system-ui,Arial,sans-serif;
+    color:var(--text); min-height:100vh;
+    background:
+      radial-gradient(1000px 600px at 80% -10%, rgba(124,92,255,.22), transparent 60%),
+      radial-gradient(900px 600px at -10% 110%, rgba(34,211,238,.16), transparent 55%),
+      linear-gradient(160deg,var(--bg1),var(--bg2));
+    display:grid; grid-template-columns:250px 1fr;
+  }
+
+  /* ===== SIDEBAR ===== */
+  .sidebar{
+    padding:26px 18px; border-right:1px solid var(--border);
+    background:rgba(255,255,255,0.02); backdrop-filter: blur(10px);
+    display:flex; flex-direction:column; gap:6px;
+  }
+  .logo{ font-size:20px; font-weight:800; display:flex; align-items:center;
+         gap:10px; padding:6px 10px 22px; }
+  .logo span{ background:linear-gradient(90deg,var(--violet),var(--cyan));
+              -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .nav{ display:flex; align-items:center; gap:12px; padding:12px 14px;
+        border-radius:14px; color:var(--muted); font-size:14.5px; cursor:pointer;
+        transition:all .22s ease; }
+  .nav:hover{ background:var(--surface); color:var(--text); transform:translateX(3px); }
+  .nav.active{ color:#fff; background:linear-gradient(90deg,rgba(124,92,255,.9),rgba(34,211,238,.75));
+               box-shadow:0 10px 24px rgba(124,92,255,.35); }
+  .nav .ic{ font-size:18px; }
+
+  /* ===== MAIN ===== */
+  .main{ padding:28px 34px; overflow:auto; }
+  .topbar{ display:flex; justify-content:space-between; align-items:center; margin-bottom:26px; }
+  .hello{ font-size:24px; font-weight:800; }
+  .sub{ color:var(--muted); font-size:13.5px; margin-top:3px; }
+  .clock{ text-align:right; }
+  .clock .h{ font-size:22px; font-weight:800; }
+  .clock .d{ color:var(--muted); font-size:12.5px; }
+
+  /* ===== STAT CARDS ===== */
+  .stats{ display:grid; grid-template-columns:repeat(4,1fr); gap:18px; margin-bottom:26px; }
+  .card{ background:var(--surface); border:1px solid var(--border); border-radius:20px;
+         padding:18px; transition:transform .25s ease, box-shadow .25s ease;
+         animation:fadeUp .6s ease both; }
+  .card:hover{ transform:translateY(-5px); box-shadow:0 18px 40px rgba(0,0,0,.35); }
+  .stat .top{ display:flex; justify-content:space-between; align-items:center; }
+  .badge{ width:44px; height:44px; border-radius:13px; display:grid; place-items:center;
+          font-size:20px; }
+  .b-violet{ background:rgba(124,92,255,.18); }
+  .b-cyan{ background:rgba(34,211,238,.16); }
+  .b-green{ background:rgba(52,211,153,.16); }
+  .b-orange{ background:rgba(251,191,36,.16); }
+  .stat .num{ font-size:28px; font-weight:800; margin-top:14px; }
+  .stat .lbl{ color:var(--muted); font-size:13px; margin-top:2px; }
+  .trend{ font-size:12px; margin-top:8px; }
+  .up{ color:var(--green); } .down{ color:var(--pink); }
+
+  /* ===== GRID BAS ===== */
+  .grid2{ display:grid; grid-template-columns:1.4fr 1fr; gap:18px; }
+  .section-title{ font-size:16px; font-weight:700; margin-bottom:14px; display:flex;
+                  justify-content:space-between; align-items:center; }
+  .section-title a{ color:var(--cyan); font-size:12.5px; text-decoration:none; }
+
+  /* Appareils */
+  .devices{ display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  .dev{ background:var(--surface-2); border:1px solid var(--border); border-radius:16px;
+        padding:16px; display:flex; justify-content:space-between; align-items:center;
+        transition:transform .22s ease, box-shadow .22s ease; }
+  .dev:hover{ transform:translateY(-4px); box-shadow:0 14px 30px rgba(0,0,0,.3); }
+  .dev .info{ display:flex; gap:12px; align-items:center; }
+  .dev .ic{ width:42px; height:42px; border-radius:12px; display:grid; place-items:center;
+            font-size:20px; background:rgba(255,255,255,.05); transition:.3s; }
+  .dev.on .ic{ background:linear-gradient(135deg,var(--violet),var(--cyan));
+               box-shadow:0 0 22px rgba(124,92,255,.6); }
+  .dev .nm{ font-weight:600; font-size:14.5px; }
+  .dev .rm{ color:var(--muted); font-size:12px; margin-top:2px; }
+
+  /* Interrupteur style iPhone */
+  .switch{ position:relative; width:48px; height:27px; flex:none; }
+  .switch input{ opacity:0; width:0; height:0; }
+  .slider{ position:absolute; inset:0; background:#394059; border-radius:999px;
+           transition:.3s; cursor:pointer; }
+  .slider::before{ content:""; position:absolute; height:21px; width:21px; left:3px; top:3px;
+                   background:#fff; border-radius:50%; transition:.3s;
+                   box-shadow:0 2px 6px rgba(0,0,0,.4); }
+  input:checked + .slider{ background:linear-gradient(90deg,var(--violet),var(--cyan)); }
+  input:checked + .slider::before{ transform:translateX(21px); }
+
+  /* Graphique conso (barres CSS) */
+  .chart{ display:flex; align-items:flex-end; gap:12px; height:170px; padding-top:10px; }
+  .bar{ flex:1; border-radius:8px 8px 0 0;
+        background:linear-gradient(180deg,var(--violet),rgba(34,211,238,.5));
+        animation:grow 1s ease both; }
+  .bar span{ display:block; text-align:center; color:var(--muted); font-size:11px;
+             margin-top:8px; transform:translateY(100%); }
+
+  @keyframes fadeUp{ from{opacity:0; transform:translateY(16px);} to{opacity:1; transform:translateY(0);} }
+  @keyframes grow{ from{height:0;} }
+  .card:nth-child(1){animation-delay:.05s}.card:nth-child(2){animation-delay:.12s}
+  .card:nth-child(3){animation-delay:.19s}.card:nth-child(4){animation-delay:.26s}
+</style>
+</head>
+<body>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="logo">🏠 <span>Maison Connectée</span></div>
+    <div class="nav active"><span class="ic">📊</span> Tableau de bord</div>
+    <div class="nav"><span class="ic">🔌</span> Pièces & Appareils</div>
+    <div class="nav"><span class="ic">🎬</span> Scénarios</div>
+    <div class="nav"><span class="ic">⚙️</span> Règles</div>
+    <div class="nav"><span class="ic">📈</span> Consommation</div>
+    <div class="nav"><span class="ic">🤖</span> Assistant IA</div>
+    <div class="nav"><span class="ic">🛠️</span> Réglages</div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+    <div class="topbar">
+      <div>
+        <div class="hello">Bonjour 👋</div>
+        <div class="sub">Voici l'état de votre maison aujourd'hui</div>
+      </div>
+      <div class="clock">
+        <div class="h" id="clock">21:30</div>
+        <div class="d" id="date">Vendredi 5 décembre</div>
+      </div>
+    </div>
+
+    <!-- STAT CARDS -->
+    <div class="stats">
+      <div class="card stat">
+        <div class="top"><div class="badge b-violet">💡</div></div>
+        <div class="num">8</div><div class="lbl">Appareils allumés</div>
+        <div class="trend up">▲ 2 depuis ce matin</div>
+      </div>
+      <div class="card stat">
+        <div class="top"><div class="badge b-cyan">⚡</div></div>
+        <div class="num">1.2 kW</div><div class="lbl">Consommation actuelle</div>
+        <div class="trend down">▼ 5% vs hier</div>
+      </div>
+      <div class="card stat">
+        <div class="top"><div class="badge b-green">🌡️</div></div>
+        <div class="num">22°C</div><div class="lbl">Température moyenne</div>
+        <div class="trend up">▲ confort optimal</div>
+      </div>
+      <div class="card stat">
+        <div class="top"><div class="badge b-orange">💰</div></div>
+        <div class="num">14 MAD</div><div class="lbl">Coût du jour</div>
+        <div class="trend up">≈ 1.2 MAD/kWh</div>
+      </div>
+    </div>
+
+    <!-- BAS -->
+    <div class="grid2">
+      <!-- APPAREILS -->
+      <div class="card">
+        <div class="section-title">Mes appareils <a href="#">Tout voir →</a></div>
+        <div class="devices">
+          <div class="dev on">
+            <div class="info"><div class="ic">💡</div>
+              <div><div class="nm">Lampe principale</div><div class="rm">Salon</div></div></div>
+            <label class="switch"><input type="checkbox" checked><span class="slider"></span></label>
+          </div>
+          <div class="dev on">
+            <div class="info"><div class="ic">❄️</div>
+              <div><div class="nm">Climatiseur</div><div class="rm">Chambre</div></div></div>
+            <label class="switch"><input type="checkbox" checked><span class="slider"></span></label>
+          </div>
+          <div class="dev">
+            <div class="info"><div class="ic">🪟</div>
+              <div><div class="nm">Volet roulant</div><div class="rm">Cuisine</div></div></div>
+            <label class="switch"><input type="checkbox"><span class="slider"></span></label>
+          </div>
+          <div class="dev on">
+            <div class="info"><div class="ic">📺</div>
+              <div><div class="nm">Télévision</div><div class="rm">Salon</div></div></div>
+            <label class="switch"><input type="checkbox" checked><span class="slider"></span></label>
+          </div>
+        </div>
+      </div>
+
+      <!-- CONSO -->
+      <div class="card">
+        <div class="section-title">Consommation (7 jours)</div>
+        <div class="chart">
+          <div class="bar" style="height:55%"><span>L</span></div>
+          <div class="bar" style="height:72%"><span>M</span></div>
+          <div class="bar" style="height:48%"><span>M</span></div>
+          <div class="bar" style="height:85%"><span>J</span></div>
+          <div class="bar" style="height:63%"><span>V</span></div>
+          <div class="bar" style="height:40%"><span>S</span></div>
+          <div class="bar" style="height:58%"><span>D</span></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+<script>
+  // Petite horloge pour rendre la maquette "vivante"
+  function tick(){
+    const d = new Date();
+    document.getElementById('clock').textContent =
+      String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+  }
+  tick(); setInterval(tick, 1000);
+</script>
+</body>
+</html>

@@ -129,18 +129,18 @@ langage** (événements + interfaces communes) : c'est ça, l'interopérabilité
 - [x] **T1.7** 🟢🧠 **Maison de démonstration** (salon, chambre, cuisine… pré-remplie d'appareils). `👤 Samia`
   *✅ Validation :* au démarrage, une maison réaliste existe en mémoire (8 pièces, 37 appareils, les 17 types).
 
-## Phase 2 — Moteur de simulation 🧠🤖
+## Phase 2 — Moteur de simulation 🧠🤖 — ✅ TERMINÉE
 > But : faire « vivre » la maison (temps, capteurs, consommation).
 
-- [ ] **T2.1** 🟡🧠 **Horloge simulée** (temps virtuel, play/pause, vitesse ×1…×1000). `👤 ____`
+- [x] **T2.1** 🟡🧠 **Horloge simulée** (temps virtuel, play/pause, vitesse ×1…×1000). `👤 Ouijdane`
   *✅ Validation :* l'heure simulée avance et peut être mise en pause.
-- [ ] **T2.2** 🟡🧠 **EventBus** (publier/s'abonner) — cœur de l'interopérabilité (*Observer*). `👤 ____`
+- [x] **T2.2** 🟡🧠 **EventBus** (publier/s'abonner) — cœur de l'interopérabilité (*Observer*). `👤 Ouijdane`
   *✅ Validation :* un événement publié est bien reçu par un abonné.
-- [ ] **T2.3** 🟡🤖 **Boucle de simulation** : à chaque tick, les capteurs produisent des mesures. `👤 ____`
+- [x] **T2.3** 🟡🤖 **Boucle de simulation** : à chaque tick, les capteurs produisent des mesures. `👤 Ouijdane`
   *✅ Validation :* les mesures des capteurs évoluent au fil du temps.
-- [ ] **T2.4** 🔴🤖 **Modèle réaliste** : température extérieure en courbe jour/nuit, présence selon horaires. `👤 ____`
+- [x] **T2.4** 🔴🤖 **Modèle réaliste** : température extérieure en courbe jour/nuit, présence selon horaires. `👤 Ouijdane`
   *✅ Validation :* sur 24 h simulées, les valeurs sont plausibles (nuit froide, après-midi chaud…).
-- [ ] **T2.5** 🟡🧠 **Accumulation de consommation** (kWh = puissance × durée allumée). `👤 ____`
+- [x] **T2.5** 🟡🧠 **Accumulation de consommation** (kWh = puissance × durée allumée). `👤 Ouijdane`
   *✅ Validation :* une lampe laissée allumée voit sa conso augmenter régulièrement.
 
 ## Phase 3 — Interface : tableau de bord + contrôle 🎨
