@@ -75,6 +75,20 @@ public abstract class Appareil implements ElementMaison {
         return "";
     }
 
+    /**
+     * Donne les détails propres à cet appareil, par exemple {@code "intensité 50 %"} ou
+     * {@code "21.5 °C"}. Utilisé par l'interface graphique (T3.2) pour afficher l'état de
+     * chaque appareil sans connaître sa classe exacte.
+     *
+     * <p>Méthode {@code final} : les classes filles personnalisent {@link #details()}, mais
+     * pas cette méthode d'accès.
+     *
+     * @return un texte court, ou une chaîne vide
+     */
+    public final String getDetails() {
+        return details();
+    }
+
     // ----- Accesseurs (getters / setters) -----
 
     /**

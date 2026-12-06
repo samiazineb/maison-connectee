@@ -1,14 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<!-- Écran « Pièces & Appareils » : squelette (T3.1). Contenu prévu en T3.2. -->
+<!-- Écran « Pièces & Appareils » (T3.2) : une section par pièce, une carte par appareil.
+     Les sections et les cartes sont créées par ControleurPieces à partir de la maison. -->
 
-<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.layout.VBox?>
 
-<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" styleClass="vue">
-    <VBox styleClass="carte">
-        <Label text="Pièces &amp; Appareils" styleClass="titre-carte"/>
-        <Label text="Une carte par appareil, avec interrupteur et réglages (intensité, consigne)." styleClass="texte-secondaire" wrapText="true"/>
-        <Label text="Arrive en T3.2" styleClass="etiquette-a-venir"/>
-    </VBox>
-</VBox>
+<ScrollPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="ma.projet.maisonconnectee.ui.ControleurPieces"
+            fitToWidth="true" hbarPolicy="NEVER" styleClass="defilement">
+    <VBox fx:id="listePieces" styleClass="vue"/>
+</ScrollPane>

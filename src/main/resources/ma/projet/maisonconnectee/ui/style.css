@@ -123,7 +123,156 @@
 .etiquette-a-venir {
     -fx-text-fill: -cyan;
     -fx-background-color: rgba(34, 211, 238, 0.12);
-    -fx-background-radius: 999px;
+    -fx-background-radius: 12px;
     -fx-padding: 4px 12px;
     -fx-font-size: 12px;
+}
+
+/* ===== Défilement (T3.2) ===== */
+.defilement,
+.defilement > .viewport {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}
+
+.scroll-bar:vertical {
+    -fx-background-color: transparent;
+    -fx-pref-width: 10px;
+}
+
+.scroll-bar .thumb {
+    -fx-background-color: -surface-2;
+    -fx-background-radius: 5px;
+}
+
+.scroll-bar .increment-button,
+.scroll-bar .decrement-button,
+.scroll-bar .increment-arrow,
+.scroll-bar .decrement-arrow {
+    -fx-padding: 0;
+    -fx-shape: "";
+}
+
+/* ===== Écran Pièces & Appareils (T3.2) ===== */
+.section-piece {
+    -fx-padding: 0 12px 14px 0;
+}
+
+.titre-piece {
+    -fx-font-size: 17px;
+    -fx-font-weight: bold;
+}
+
+.resume-piece {
+    -fx-text-fill: -texte-discret;
+    -fx-font-size: 12.5px;
+}
+
+.grille-cartes {
+    -fx-hgap: 14px;
+    -fx-vgap: 14px;
+}
+
+.carte-appareil {
+    -fx-pref-width: 270px;
+    -fx-spacing: 12px;
+    -fx-padding: 16px;
+    -fx-background-color: -surface;
+    -fx-background-radius: 16px;
+    -fx-border-color: -bordure;
+    -fx-border-radius: 16px;
+}
+
+.carte-appareil:hover {
+    -fx-background-color: -surface-2;
+}
+
+/* Carte d'un appareil allumé : bordure et lueur violettes, comme « .dev.on » de la maquette */
+.carte-appareil:allume {
+    -fx-background-color: rgba(124, 92, 255, 0.10);
+    -fx-border-color: rgba(124, 92, 255, 0.55);
+    -fx-effect: dropshadow(gaussian, rgba(124, 92, 255, 0.25), 18, 0, 0, 4);
+}
+
+.icone-appareil {
+    -fx-min-width: 40px;
+    -fx-min-height: 40px;
+    -fx-alignment: center;
+    -fx-font-size: 18px;
+    -fx-background-color: -surface-2;
+    -fx-background-radius: 12px;
+}
+
+.carte-appareil:allume .icone-appareil {
+    -fx-background-color: linear-gradient(to bottom right, -violet, -cyan);
+}
+
+.nom-appareil {
+    -fx-font-weight: bold;
+    -fx-font-size: 14px;
+}
+
+.details-appareil,
+.libelle-reglage,
+.puissance-appareil {
+    -fx-text-fill: -texte-discret;
+    -fx-font-size: 12px;
+}
+
+.valeur-reglage {
+    -fx-font-size: 12px;
+    -fx-min-width: 56px;
+    -fx-alignment: center-right;
+}
+
+.mesure-capteur {
+    -fx-font-size: 22px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -cyan;
+}
+
+/* ===== Interrupteur (T3.2) ===== */
+.interrupteur {
+    -fx-pref-width: 44px;
+    -fx-pref-height: 24px;
+    -fx-cursor: hand;
+}
+
+.interrupteur .piste {
+    -fx-background-color: rgba(255, 255, 255, 0.14);
+    -fx-background-radius: 12px;
+}
+
+.interrupteur:selected .piste {
+    -fx-background-color: linear-gradient(to right, -violet, -cyan);
+}
+
+.interrupteur .bouton {
+    -fx-fill: white;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.35), 4, 0, 0, 1);
+}
+
+.interrupteur:focused .piste {
+    -fx-border-color: rgba(34, 211, 238, 0.7);
+    -fx-border-radius: 12px;
+}
+
+/* ===== Curseurs (T3.2) ===== */
+.slider .track {
+    -fx-background-color: rgba(255, 255, 255, 0.12);
+    -fx-background-radius: 3px;
+    -fx-pref-height: 5px;
+}
+
+.slider .thumb {
+    -fx-background-color: white;
+    -fx-background-radius: 8px;
+    -fx-padding: 7px;
+    -fx-effect: dropshadow(gaussian, rgba(124, 92, 255, 0.6), 8, 0, 0, 0);
+}
+
+.tooltip {
+    -fx-background-color: -fond-2;
+    -fx-text-fill: -texte;
 }
