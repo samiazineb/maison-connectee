@@ -45,7 +45,8 @@ public class HistoriqueConsommation {
     private static final int POINTS_MAX = 72;
 
     private final Maison maison;
-    private final LocalDateTime origine;
+    // « volatile » : peut reculer quand on recharge un historique sauvegardé (T11.1).
+    private volatile LocalDateTime origine;
     private LocalDateTime dernierInstant;
     private final Map<Appareil, Double> derniersCompteurs = new HashMap<>();
     // Début du créneau → énergie de chaque appareil pendant ce créneau
@@ -88,6 +89,39 @@ public class HistoriqueConsommation {
             }
         }
         dernierInstant = maintenant;
+    }
+
+    /**
+     * Recharge un historique sauvegardé (T11.1) : ses créneaux s'ajoutent à ceux déjà connus
+     * et l'origine recule si besoin. Les compteurs des appareils ne sont pas touchés : l'énergie
+     * importée ne sera pas comptée une seconde fois au prochain battement.
+     *
+     * @param origineSauvegardee l'origine de l'historique sauvegardé
+     * @param enregistrements    l'énergie de chaque appareil, créneau par créneau
+     */
+    public synchronized void importer(LocalDateTime origineSauvegardee, List<Enregistrement> enregistrements) {
+        Objects.requireNonNull(origineSauvegardee, "L'origine est obligatoire");
+        if (origineSauvegardee.isBefore(origine)) {
+            origine = origineSauvegardee;
+        }
+        for (Enregistrement e : enregistrements) {
+            if (e.energieKwh() > 0) {
+                creneaux.computeIfAbsent(debutCreneau(e.creneau()), k -> new HashMap<>())
+                        .merge(e.appareil(), e.energieKwh(), Double::sum);
+            }
+        }
+    }
+
+    /**
+     * Retourne tout l'historique, créneau par créneau (pour la sauvegarde, T11.1).
+     *
+     * @return une copie de tous les enregistrements, du plus ancien au plus récent
+     */
+    public synchronized List<Enregistrement> tousLesEnregistrements() {
+        List<Enregistrement> liste = new ArrayList<>();
+        creneaux.forEach((c, parAppareil) ->
+                parAppareil.forEach((a, kwh) -> liste.add(new Enregistrement(c, a, kwh))));
+        return liste;
     }
 
     // Partage l'énergie entre les créneaux couverts par l'intervalle [debut, fin], au prorata.

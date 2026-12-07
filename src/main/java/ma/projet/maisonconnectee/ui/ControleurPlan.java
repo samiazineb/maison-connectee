@@ -13,6 +13,7 @@ import javafx.scene.control.ToggleGroup;
 import javafx.scene.control.Tooltip;
 import javafx.scene.layout.StackPane;
 
+import ma.projet.maisonconnectee.i18n.Messages;
 import ma.projet.maisonconnectee.domain.Appareil;
 import ma.projet.maisonconnectee.simulation.TicTacEvenement;
 import ma.projet.maisonconnectee.ui.modele.AppareilVM;
@@ -34,8 +35,8 @@ import ma.projet.maisonconnectee.ui.plan.Vue3D;
  */
 public class ControleurPlan implements EcranRafraichissable {
 
-    private static final String AIDE_2D = "Molette : zoom  ·  Glisser : déplacer  ·  Clic sur un appareil : le piloter";
-    private static final String AIDE_3D = "Glisser : faire pivoter  ·  Molette : zoom  ·  Clic sur un appareil : le piloter";
+    private static final String AIDE_2D = "plan.aide.2d";
+    private static final String AIDE_3D = "plan.aide.3d";
 
     private final ContexteApplication contexte;
     private final PlanMaison plan = PlanMaison.demo();
@@ -71,11 +72,11 @@ public class ControleurPlan implements EcranRafraichissable {
         }
         vue2D = new Vue2D(plan, viewModels, this::rafraichir);
         zonePlan.getChildren().add(vue2D);
-        aide.setText(AIDE_2D);
+        aide.setText(Messages.t(AIDE_2D));
 
         if (!Platform.isSupported(ConditionalFeature.SCENE3D)) {
             bouton3D.setDisable(true);
-            bouton3D.setTooltip(new Tooltip("La 3D n'est pas prise en charge sur cet ordinateur"));
+            bouton3D.setTooltip(new Tooltip(Messages.t("plan.sans3d")));
         }
         groupeVues.selectedToggleProperty().addListener((obs, ancien, nouveau) -> {
             if (nouveau == null) {
@@ -89,7 +90,7 @@ public class ControleurPlan implements EcranRafraichissable {
         rafraichir();
         // L'horloge publie depuis son propre fil ; Platform.runLater ramène la mise à jour
         // sur le fil de JavaFX (seul autorisé à modifier l'écran).
-        contexte.getBus().abonner(TicTacEvenement.class, e -> Platform.runLater(this::rafraichir));
+        contexte.getBusEcrans().abonner(TicTacEvenement.class, e -> Platform.runLater(this::rafraichir));
     }
 
     private void afficherVue(boolean en3D) {
@@ -101,7 +102,7 @@ public class ControleurPlan implements EcranRafraichissable {
         if (vue3D != null) {
             vue3D.setVisible(en3D);
         }
-        aide.setText(en3D ? AIDE_3D : AIDE_2D);
+        aide.setText(Messages.t(en3D ? AIDE_3D : AIDE_2D));
         rafraichir();
     }
 

@@ -48,6 +48,24 @@ public class ReglerConsigneAction<A extends Appareil & Reglable> implements Acti
         return Set.of(appareil);
     }
 
+    /**
+     * Retourne l'appareil réglé (utile pour la sauvegarde, T11.1).
+     *
+     * @return l'appareil
+     */
+    public A getAppareil() {
+        return appareil;
+    }
+
+    /**
+     * Retourne la consigne appliquée.
+     *
+     * @return la consigne, dans l'unité de l'appareil
+     */
+    public double getConsigne() {
+        return consigne;
+    }
+
     @Override
     public String toString() {
         return decrire();

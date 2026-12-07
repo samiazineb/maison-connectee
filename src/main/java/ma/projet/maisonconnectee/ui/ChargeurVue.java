@@ -8,6 +8,8 @@ import java.net.URL;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 
+import ma.projet.maisonconnectee.i18n.Messages;
+
 /**
  * Charge un fichier FXML et donne le {@link ContexteApplication} à son contrôleur (T3.1).
  *
@@ -39,7 +41,8 @@ public final class ChargeurVue {
         if (url == null) {
             throw new UncheckedIOException(new IOException("Fichier FXML introuvable : " + cheminFxml));
         }
-        FXMLLoader chargeur = new FXMLLoader(url);
+        // Les textes « %cle » du FXML sont pris dans la langue choisie (T11.2).
+        FXMLLoader chargeur = new FXMLLoader(url, Messages.bundle());
         chargeur.setControllerFactory(classe -> creerControleur(classe, contexte));
         try {
             Parent racine = chargeur.load();

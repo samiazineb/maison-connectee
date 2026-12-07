@@ -1,6 +1,5 @@
 package ma.projet.maisonconnectee.ui.composant;
 
-import java.util.Locale;
 import java.util.function.Consumer;
 
 import javafx.geometry.Pos;
@@ -11,6 +10,8 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 
+import ma.projet.maisonconnectee.ui.Libelles;
+import ma.projet.maisonconnectee.i18n.Messages;
 import ma.projet.maisonconnectee.ia.habitude.SuggestionRegle;
 import ma.projet.maisonconnectee.regle.Regle;
 
@@ -29,8 +30,8 @@ public class CarteSuggestion extends VBox {
     private final Label condition = new Label();
     private final Label action = new Label();
     private final Label nomRegle = new Label();
-    private final Button boutonCreer = new Button("Créer la règle");
-    private final Button boutonIgnorer = new Button("Ignorer");
+    private final Button boutonCreer = new Button(Messages.t("suggestion.creer"));
+    private final Button boutonIgnorer = new Button(Messages.t("suggestion.ignorer"));
     private SuggestionRegle suggestion;
 
     /**
@@ -56,7 +57,8 @@ public class CarteSuggestion extends VBox {
         entete.setAlignment(Pos.TOP_LEFT);
 
         // La règle proposée, présentée comme dans l'écran « Règles »
-        VBox regle = new VBox(6, ligne("SI", "mot-cle-si", condition), ligne("ALORS", "mot-cle-alors", action));
+        VBox regle = new VBox(6, ligne(Messages.t("regle.si"), "mot-cle-si", condition),
+                ligne(Messages.t("regle.alors"), "mot-cle-alors", action));
         regle.getStyleClass().add("corps-suggestion");
 
         nomRegle.getStyleClass().add("texte-secondaire");
@@ -100,10 +102,10 @@ public class CarteSuggestion extends VBox {
         Regle regle = suggestion.regle();
         titre.setText(suggestion.titre());
         justification.setText(suggestion.justification());
-        condition.setText(regle.getCondition().decrire());
-        action.setText(regle.getAction().decrire());
-        nomRegle.setText("Nom : « " + regle.getNom() + " » · priorité "
-                + regle.getPriorite().getLibelle().toLowerCase(Locale.ROOT));
+        condition.setText(Libelles.condition(regle.getCondition()));
+        action.setText(Libelles.action(regle.getAction()));
+        nomRegle.setText(Messages.t("suggestion.nom", Libelles.cite(regle.getNom()),
+                Libelles.priorite(regle.getPriorite()).toLowerCase(Messages.locale())));
     }
 
     // ----- Accès pour les tests -----

@@ -15,7 +15,9 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 
+import ma.projet.maisonconnectee.i18n.Messages;
 import ma.projet.maisonconnectee.ui.composant.ControleTemps;
+import ma.projet.maisonconnectee.ui.composant.Notificateur;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -49,8 +51,11 @@ public class ControleurPrincipal {
     private Label nomMaison;
     @FXML
     private HBox zoneDroite;
+    @FXML
+    private VBox notifications;
 
     private ControleTemps controleTemps;
+    private Notificateur notificateur;
 
     /**
      * Appelé par {@link ChargeurVue}, qui fournit le contexte.
@@ -83,15 +88,18 @@ public class ControleurPrincipal {
         nomMaison.setText(contexte.getMaison().getNom());
 
         // Barre du haut : contrôle du temps (T3.4) + bascule clair / sombre (T3.5).
-        controleTemps = new ControleTemps(contexte.getHorloge(), contexte.getBus());
+        controleTemps = new ControleTemps(contexte.getHorloge(), contexte.getBusEcrans());
         Button boutonTheme = new Button();
         boutonTheme.getStyleClass().addAll("bouton-temps", "bouton-theme");
         boutonTheme.setOnAction(e -> contexte.getTheme().basculer());
         boutonTheme.textProperty().bind(Bindings.createStringBinding(
                 () -> contexte.getTheme().getTheme() == Theme.SOMBRE ? "☀" : "☾",
                 contexte.getTheme().themeProperty()));
-        boutonTheme.setTooltip(new Tooltip("Basculer entre thème clair et sombre"));
+        boutonTheme.setTooltip(new Tooltip(Messages.t("theme.basculer")));
         zoneDroite.getChildren().addAll(controleTemps, boutonTheme);
+
+        // Notifications en bas de la fenêtre (T11.3) ; un clic ouvre l'écran concerné.
+        notificateur = new Notificateur(notifications, contexte.getBusEcrans(), this::afficher);
 
         afficher(Vue.TABLEAU_DE_BORD);
     }
@@ -122,5 +130,14 @@ public class ControleurPrincipal {
      */
     public ControleTemps getControleTemps() {
         return controleTemps;
+    }
+
+    /**
+     * Retourne le notificateur, qui affiche les notifications de la fenêtre (T11.3).
+     *
+     * @return le notificateur
+     */
+    public Notificateur getNotificateur() {
+        return notificateur;
     }
 }

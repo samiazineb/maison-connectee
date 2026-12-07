@@ -16,11 +16,11 @@
 
         <HBox styleClass="rangee-cartes">
             <VBox styleClass="carte" HBox.hgrow="ALWAYS" maxWidth="Infinity">
-                <Label text="Appareils allumés" styleClass="titre-carte"/>
+                <Label text="%tableau.allumes" styleClass="titre-carte"/>
                 <VBox fx:id="listeAllumes" styleClass="liste-appareils"/>
             </VBox>
             <VBox styleClass="carte" HBox.hgrow="ALWAYS" maxWidth="Infinity">
-                <Label text="Consommation par pièce" styleClass="titre-carte"/>
+                <Label text="%tableau.parPiece" styleClass="titre-carte"/>
                 <VBox fx:id="listeConsommation" styleClass="liste-consommation"/>
             </VBox>
         </HBox>

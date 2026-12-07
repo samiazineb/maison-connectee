@@ -21,44 +21,45 @@
     </fx:define>
 
     <HBox styleClass="barre-plan">
-        <ToggleButton text="Plan 2D" toggleGroup="$groupeVues" selected="true" styleClass="bouton-plan"/>
-        <ToggleButton fx:id="bouton3D" text="Vue 3D" toggleGroup="$groupeVues" styleClass="bouton-plan"/>
-        <ToggleButton fx:id="boutonThermique" text="🌡 Calque thermique" styleClass="bouton-plan"/>
-        <Button text="Recentrer" onAction="#recentrer" styleClass="bouton-plan"/>
+        <ToggleButton text="%plan.2d" toggleGroup="$groupeVues" selected="true" styleClass="bouton-plan"/>
+        <ToggleButton fx:id="bouton3D" text="%plan.3d" toggleGroup="$groupeVues" styleClass="bouton-plan"/>
+        <ToggleButton fx:id="boutonThermique" text="%plan.thermique" styleClass="bouton-plan"/>
+        <Button text="%plan.recentrer" onAction="#recentrer" styleClass="bouton-plan"/>
         <Region HBox.hgrow="ALWAYS"/>
         <Label fx:id="aide" styleClass="aide-plan"/>
     </HBox>
 
-    <StackPane fx:id="zonePlan" styleClass="zone-plan" VBox.vgrow="ALWAYS"/>
+    <!-- Le plan reste dans le même sens en arabe : une maison ne se retourne pas en miroir (T11.2) -->
+    <StackPane fx:id="zonePlan" styleClass="zone-plan" VBox.vgrow="ALWAYS" nodeOrientation="LEFT_TO_RIGHT"/>
 
     <HBox styleClass="legende-plan">
         <HBox styleClass="legende-item">
             <Circle radius="6" fill="#f59e0b"/>
-            <Label text="Lumière allumée"/>
+            <Label text="%plan.legende.lumiere"/>
         </HBox>
         <HBox styleClass="legende-item">
             <Circle radius="6" fill="#7c5cff"/>
-            <Label text="Appareil en marche"/>
+            <Label text="%plan.legende.marche"/>
         </HBox>
         <HBox styleClass="legende-item">
             <Circle radius="6" fill="#2e3244" stroke="white" strokeWidth="1.5"/>
-            <Label text="Éteint"/>
+            <Label text="%plan.legende.eteint"/>
         </HBox>
         <HBox styleClass="legende-item">
             <Circle radius="6" fill="white" stroke="#06b6d4" strokeWidth="2"/>
-            <Label text="Capteur"/>
+            <Label text="%plan.legende.capteur"/>
         </HBox>
         <HBox styleClass="legende-item">
             <Circle radius="6" fill="#10b981"/>
-            <Label text="Verrouillé"/>
+            <Label text="%plan.legende.verrouille"/>
         </HBox>
         <HBox styleClass="legende-item">
             <Circle radius="6" fill="#ef4444"/>
-            <Label text="Déverrouillé / alerte"/>
+            <Label text="%plan.legende.alerte"/>
         </HBox>
         <HBox styleClass="legende-item">
             <Circle radius="6" fill="#fff7ed" stroke="#f97316" strokeWidth="2"/>
-            <Label text="Présence détectée"/>
+            <Label text="%plan.legende.presence"/>
         </HBox>
     </HBox>
 </VBox>

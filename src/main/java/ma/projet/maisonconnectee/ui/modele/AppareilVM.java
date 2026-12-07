@@ -10,6 +10,7 @@ import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.beans.property.SimpleBooleanProperty;
 import javafx.beans.property.SimpleDoubleProperty;
 
+import ma.projet.maisonconnectee.ui.Libelles;
 import ma.projet.maisonconnectee.domain.Appareil;
 import ma.projet.maisonconnectee.domain.actionneur.Serrure;
 import ma.projet.maisonconnectee.domain.capacite.Allumable;
@@ -102,7 +103,7 @@ public class AppareilVM {
             if (appareil instanceof Serrure s) {
                 verrouille.set(s.estVerrouillee());
             }
-            details.set(appareil.getDetails());
+            details.set(Libelles.details(appareil));
             puissance.set(formaterWatts(appareil.getPuissanceActuelle()));
         } finally {
             rafraichissementEnCours = false;

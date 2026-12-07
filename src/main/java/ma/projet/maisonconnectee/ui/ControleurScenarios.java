@@ -12,6 +12,7 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.VBox;
 
+import ma.projet.maisonconnectee.i18n.Messages;
 import ma.projet.maisonconnectee.scenario.GestionnaireScenarios;
 import ma.projet.maisonconnectee.scenario.Scenario;
 import ma.projet.maisonconnectee.scenario.ScenarioExecuteEvenement;
@@ -67,7 +68,7 @@ public class ControleurScenarios implements EcranRafraichissable {
         message.setVisible(false);
 
         // Un scénario programmé est lancé par le fil de l'horloge : on revient sur le fil JavaFX.
-        contexte.getBus().abonner(ScenarioExecuteEvenement.class, e -> Platform.runLater(() -> surExecution(e)));
+        contexte.getBusEcrans().abonner(ScenarioExecuteEvenement.class, e -> Platform.runLater(() -> surExecution(e)));
         rafraichir();
     }
 
@@ -78,7 +79,7 @@ public class ControleurScenarios implements EcranRafraichissable {
         listeScenarios.getChildren().clear();
         List<Scenario> scenarios = gestionnaire.getScenarios();
         if (scenarios.isEmpty()) {
-            Label vide = new Label("Aucun scénario. Cliquez sur « + Nouveau scénario » pour en créer un.");
+            Label vide = new Label(Messages.t("scenarios.vide"));
             vide.getStyleClass().add("texte-secondaire");
             listeScenarios.getChildren().add(vide);
         }
@@ -110,8 +111,7 @@ public class ControleurScenarios implements EcranRafraichissable {
         gestionnaire.ajouter(scenario);
         afficherCreateur(false);
         rafraichir();
-        afficherMessage("Scénario « " + scenario.getNom() + " » créé avec "
-                + scenario.getActions().size() + " action(s).");
+        afficherMessage(Messages.t("scenarios.cree", Libelles.cite(scenario.getNom()), scenario.getActions().size()));
     }
 
     private void surExecution(ScenarioExecuteEvenement evenement) {
@@ -121,16 +121,16 @@ public class ControleurScenarios implements EcranRafraichissable {
             carte.afficherExecution(evenement);
         }
         int erreurs = evenement.resultat().erreurs().size();
-        afficherMessage((evenement.automatique() ? "⏰  " : "✓  ") + "« " + evenement.scenario().getNom() + " » "
-                + (evenement.automatique() ? "lancé automatiquement" : "activé") + " à "
-                + evenement.instant().format(HEURE) + " : " + evenement.resultat().reussies() + " action(s) exécutée(s)"
-                + (erreurs > 0 ? ", " + erreurs + " erreur(s)" : "") + ".");
+        afficherMessage((evenement.automatique() ? "⏰  " : "✓  ") + Messages.t(evenement.automatique()
+                        ? "scenarios.lanceAuto" : "scenarios.active", Libelles.cite(evenement.scenario().getNom()),
+                evenement.instant().format(HEURE), evenement.resultat().reussies())
+                + (erreurs > 0 ? Messages.t("scenarios.erreurs", erreurs) : "") + ".");
     }
 
     private void afficherCreateur(boolean visible) {
         zoneCreateur.setVisible(visible);
         zoneCreateur.setManaged(visible);
-        boutonNouveau.setText(visible ? "Fermer" : "+  Nouveau scénario");
+        boutonNouveau.setText(visible ? Messages.t("commun.fermer") : Messages.t("scenarios.nouveau"));
     }
 
     private void afficherMessage(String texte) {

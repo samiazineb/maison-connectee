@@ -2,7 +2,6 @@ package ma.projet.maisonconnectee.ui.composant;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.Locale;
 
 import javafx.application.Platform;
 import javafx.css.PseudoClass;
@@ -13,6 +12,8 @@ import javafx.scene.control.Tooltip;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 
+import ma.projet.maisonconnectee.i18n.Messages;
+import ma.projet.maisonconnectee.simulation.Abonnable;
 import ma.projet.maisonconnectee.simulation.EventBus;
 import ma.projet.maisonconnectee.simulation.Horloge;
 import ma.projet.maisonconnectee.simulation.TicTacEvenement;
@@ -31,7 +32,8 @@ public class ControleTemps extends HBox {
 
     private static final PseudoClass EN_MARCHE = PseudoClass.getPseudoClass("en-marche");
     private static final DateTimeFormatter FORMAT_HEURE = DateTimeFormatter.ofPattern("HH:mm");
-    private static final DateTimeFormatter FORMAT_DATE = DateTimeFormatter.ofPattern("EEEE d MMMM", Locale.FRENCH);
+    // Le format de la date suit la langue choisie (T11.2) : « Lundi 7 décembre », « Monday 7 December »…
+    private final DateTimeFormatter formatDate = DateTimeFormatter.ofPattern("EEEE d MMMM", Messages.locale());
 
     private final Horloge horloge;
     private final Label heure = new Label();
@@ -46,7 +48,7 @@ public class ControleTemps extends HBox {
      * @param horloge l'horloge de simulation à piloter
      * @param bus     le bus sur lequel l'horloge publie ses battements
      */
-    public ControleTemps(Horloge horloge, EventBus bus) {
+    public ControleTemps(Horloge horloge, Abonnable bus) {
         this.horloge = horloge;
         getStyleClass().add("controle-temps");
         setAlignment(Pos.CENTER_RIGHT);
@@ -59,7 +61,7 @@ public class ControleTemps extends HBox {
         boutonLecture.getStyleClass().addAll("bouton-temps", "bouton-lecture");
         boutonLecture.setOnAction(e -> basculerLecture());
         boutonVitesse.getStyleClass().addAll("bouton-temps", "bouton-vitesse");
-        boutonVitesse.setTooltip(new Tooltip("Changer la vitesse de la simulation"));
+        boutonVitesse.setTooltip(new Tooltip(Messages.t("temps.vitesse")));
         boutonVitesse.setOnAction(e -> vitesseSuivante());
 
         getChildren().addAll(horlogeTexte, boutonLecture, boutonVitesse);
@@ -97,13 +99,13 @@ public class ControleTemps extends HBox {
 
     private void afficherHeure(LocalDateTime instant) {
         heure.setText(instant.format(FORMAT_HEURE));
-        String jour = instant.format(FORMAT_DATE);
-        date.setText(Character.toUpperCase(jour.charAt(0)) + jour.substring(1));
+        String jour = instant.format(formatDate);
+        date.setText(jour.substring(0, 1).toUpperCase(Messages.locale()) + jour.substring(1));
     }
 
     private void mettreAJourBoutons() {
         boutonLecture.setText(enMarche ? "⏸" : "▶");
-        boutonLecture.setTooltip(new Tooltip(enMarche ? "Mettre la simulation en pause" : "Démarrer la simulation"));
+        boutonLecture.setTooltip(new Tooltip(Messages.t(enMarche ? "temps.pause" : "temps.demarrer")));
         boutonVitesse.setText("⏩ ×" + horloge.getVitesse());
         pseudoClassStateChanged(EN_MARCHE, enMarche);
     }

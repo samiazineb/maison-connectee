@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.OptionalDouble;
 
+import ma.projet.maisonconnectee.i18n.Messages;
 import ma.projet.maisonconnectee.domain.Appareil;
 import ma.projet.maisonconnectee.domain.Maison;
 import ma.projet.maisonconnectee.domain.Piece;
@@ -121,11 +122,11 @@ public class IndicateursMaison {
      */
     public static String confort(double temperature) {
         if (temperature < 18) {
-            return "un peu frais";
+            return Messages.t("confort.frais");
         }
         if (temperature > 24) {
-            return "un peu chaud";
+            return Messages.t("confort.chaud");
         }
-        return "confort optimal";
+        return Messages.t("confort.optimal");
     }
 }

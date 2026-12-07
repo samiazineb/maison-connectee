@@ -16,6 +16,7 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 
+import ma.projet.maisonconnectee.i18n.Messages;
 import ma.projet.maisonconnectee.domain.Appareil;
 import ma.projet.maisonconnectee.domain.Piece;
 import ma.projet.maisonconnectee.domain.capacite.Allumable;
@@ -59,7 +60,7 @@ public class ControleurPieces implements EcranRafraichissable {
 
         // L'horloge publie depuis son propre fil d'exécution ; JavaFX n'autorise à modifier
         // l'écran que depuis son fil à lui : Platform.runLater() y transfère le travail.
-        contexte.getBus().abonner(TicTacEvenement.class, e -> Platform.runLater(this::rafraichir));
+        contexte.getBusEcrans().abonner(TicTacEvenement.class, e -> Platform.runLater(this::rafraichir));
     }
 
     private VBox creerSection(Piece piece) {
@@ -98,8 +99,8 @@ public class ControleurPieces implements EcranRafraichissable {
     private void rafraichirResumes() {
         resumesPieces.forEach((piece, label) -> {
             long allumes = piece.getAppareils(Allumable.class).stream().filter(Allumable::estAllume).count();
-            label.setText(String.format(Locale.ROOT, "%d appareil(s) · %d allumé(s) · %.0f W",
-                    piece.getAppareils().size(), allumes, piece.getPuissanceActuelle()));
+            label.setText(Messages.t("pieces.resume", piece.getAppareils().size(), allumes,
+                    String.format(Locale.ROOT, "%.0f", piece.getPuissanceActuelle())));
         });
     }
 

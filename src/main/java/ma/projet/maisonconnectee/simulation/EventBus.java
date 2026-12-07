@@ -22,7 +22,7 @@ import org.slf4j.LoggerFactory;
  * Cette classe est sûre en multi-thread (l'horloge publie depuis son propre
  * fil d'exécution).
  */
-public class EventBus {
+public class EventBus implements Abonnable {
 
     private static final Logger log = LoggerFactory.getLogger(EventBus.class);
 
@@ -35,10 +35,14 @@ public class EventBus {
      * @param type   la classe de l'événement (ex. {@code TicTacEvenement.class})
      * @param abonne l'action à exécuter quand cet événement se produit
      * @param <E>    le type d'événement
+     * @return de quoi se désabonner plus tard (phase 11 : quand un écran est reconstruit)
      */
-    public <E extends Evenement> void abonner(Class<E> type, AbonneEvenement<E> abonne) {
-        abonnes.computeIfAbsent(type, cle -> new CopyOnWriteArrayList<>()).add(abonne);
+    @Override
+    public <E extends Evenement> Abonnement abonner(Class<E> type, AbonneEvenement<E> abonne) {
+        List<AbonneEvenement<?>> liste = abonnes.computeIfAbsent(type, cle -> new CopyOnWriteArrayList<>());
+        liste.add(abonne);
         log.debug("Nouvel abonné pour l'événement {}", type.getSimpleName());
+        return () -> liste.remove(abonne);
     }
 
     /**

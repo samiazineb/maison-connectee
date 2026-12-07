@@ -1,24 +1,14 @@
 package ma.projet.maisonconnectee;
 
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.time.LocalTime;
-
 import javafx.application.Application;
-import javafx.scene.Parent;
-import javafx.scene.Scene;
 import javafx.stage.Stage;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import ma.projet.maisonconnectee.config.Configuration;
-import ma.projet.maisonconnectee.domain.Maison;
-import ma.projet.maisonconnectee.domain.MaisonDemo;
-import ma.projet.maisonconnectee.regle.ReglesDemo;
-import ma.projet.maisonconnectee.scenario.ScenariosDemo;
-import ma.projet.maisonconnectee.ui.ChargeurVue;
-import ma.projet.maisonconnectee.ui.ContexteApplication;
+import ma.projet.maisonconnectee.persistance.DepotJson;
+import ma.projet.maisonconnectee.ui.FenetrePrincipale;
 
 /**
  * Point de départ de l'interface JavaFX.
@@ -33,7 +23,7 @@ public class MainApp extends Application {
     /** Feuille de style de l'application (T3.1), dans src/main/resources. */
     public static final String FEUILLE_DE_STYLE = "/ma/projet/maisonconnectee/ui/style.css";
 
-    private ContexteApplication contexte;
+    private FenetrePrincipale fenetrePrincipale;
 
     @Override
     public void start(Stage fenetre) {
@@ -53,39 +43,24 @@ public class MainApp extends Application {
         log.info("Réglages chargés -> prix kWh = {} MAD | vitesse simulation = x{} | langue = {}",
                 prixKwh, vitesse, langue);
 
-        // Maison de démonstration pré-remplie d'appareils (T1.7)
-        Maison maison = MaisonDemo.creer();
-        log.info("Maison chargée -> {}", maison);
-
-        // Contexte partagé par tous les écrans : maison + simulation (T3.1).
-        // La simulation démarre aujourd'hui à 7 h, à l'arrêt (bouton ▶ en T3.4).
-        contexte = new ContexteApplication(maison, LocalDateTime.of(LocalDate.now(), LocalTime.of(7, 0)), vitesse);
-        // Scénarios d'exemple : Bonjour (7 h), Bonne nuit (23 h), Départ, Soirée cinéma (phase 5)
-        ScenariosDemo.creer(maison).forEach(contexte.getScenarios()::ajouter);
-        // Règles d'exemple : lumière de nuit, extinction du couloir, alerte fumée, clim (phase 6)
-        ReglesDemo.creer(maison).forEach(contexte.getRegles()::ajouter);
-
-        // Fenêtre principale : barre latérale + écrans (T3.1)
-        Parent racine = ChargeurVue.charger("/ma/projet/maisonconnectee/ui/principale.fxml", contexte);
-        Scene scene = new Scene(racine, 1200, 760);
-        scene.getStylesheets().add(MainApp.class.getResource(FEUILLE_DE_STYLE).toExternalForm());
-        // Thème AtlantaFX + palette claire / sombre (T3.5)
-        contexte.getTheme().attacher(scene);
-
-        fenetre.setTitle("Maison Connectée");
-        fenetre.setMinWidth(980);
-        fenetre.setMinHeight(640);
-        fenetre.setScene(scene);
-        fenetre.show();
+        // Fenêtre principale (T3.1). Phase 11 : elle relit la sauvegarde (maison, scénarios,
+        // règles, historique, préférences) ou, au premier lancement, crée la maison de
+        // démonstration (T1.7) avec ses scénarios (phase 5) et ses règles (phase 6). Elle
+        // sauvegarde ensuite toute seule, et se reconstruit quand on change de langue.
+        DepotJson depot = new DepotJson(Configuration.fichierSauvegarde());
+        log.info("Fichier de sauvegarde : {}", depot.emplacement());
+        fenetrePrincipale = new FenetrePrincipale(depot,
+                MainApp.class.getResource(FEUILLE_DE_STYLE).toExternalForm());
+        fenetrePrincipale.ouvrir(fenetre);
 
         log.info("Fenêtre affichée avec succès.");
     }
 
-    /** Appelée par JavaFX à la fermeture de la fenêtre : on arrête proprement l'horloge. */
+    /** Appelée par JavaFX à la fermeture de la fenêtre : on sauvegarde puis on arrête l'horloge. */
     @Override
     public void stop() {
-        if (contexte != null) {
-            contexte.arreter();
+        if (fenetrePrincipale != null) {
+            fenetrePrincipale.fermer();
         }
         log.info("Application fermée.");
     }

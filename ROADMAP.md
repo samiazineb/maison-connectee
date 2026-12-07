@@ -12,7 +12,7 @@ numérique** (plan 2D + maquette 3D interactifs), des **scénarios**, des **règ
 le suivi de la **consommation**, et un **agent IA** capable de piloter la maison. Le tout industrialisé
 avec du **DevOps**, et une couche **MLOps** en bonus.
 
-> 📍 **Où on en est :** Phases 0 → 10 ✅ terminées · **Phase 11 — Finition** : au tour de Samia (commencer par **T11.1**)
+> 📍 **Où on en est :** Phases 0 → 11 ✅ terminées · **Phase 12 — MLOps (bonus)** : au tour de Ouijdane (commencer par **T12.1**)
 
 ---
 
@@ -255,17 +255,17 @@ langage** (événements + interfaces communes) : c'est ça, l'interopérabilité
 - [x] **T10.6** 🟡🔧 **Release versionnée** (tag `v1.0.0` → GitHub Release avec l'installeur). `👤 Ouijdane`
   *✅ Validation :* une release téléchargeable existe sur GitHub. (`.github/workflows/release.yml` : pousser le tag `v1.0.0` lance, sous Windows, les tests, la fabrication du `.msi` puis la création de la **Release « Maison Connectée v1.0.0 »** avec l'installeur attaché et les notes générées ; version du projet passée à `1.0.0` ; pour une version suivante : `git tag v1.1.0` puis `git push origin v1.1.0`)
 
-## Phase 11 — Finition 🎨🧠
+## Phase 11 — Finition 🎨🧠 — ✅ TERMINÉE
 > But : persistance, langues, confort, documentation.
 
-- [ ] **T11.1** 🟡🧠 **Persistance** (JSON ou SQLite) : sauvegarde/chargement de tout l'état (*Repository*). `👤 ____`
-  *✅ Validation :* fermer puis rouvrir l'app conserve appareils, scénarios, règles, historique.
-- [ ] **T11.2** 🟡🎨 **Internationalisation (i18n)** FR / EN / AR. `👤 ____`
-  *✅ Validation :* changer la langue traduit toute l'interface.
-- [ ] **T11.3** 🟢🎨 **Notifications / toasts** (anomalie détectée, règle déclenchée). `👤 ____`
-  *✅ Validation :* un toast s'affiche lors d'un événement important.
-- [ ] **T11.4** 🟢🔧 **README** complet + captures d'écran + guide d'utilisation + schéma d'architecture. `👤 ____`
-  *✅ Validation :* un nouveau venu comprend et lance le projet grâce au README.
+- [x] **T11.1** 🟡🧠 **Persistance** (JSON ou SQLite) : sauvegarde/chargement de tout l'état (*Repository*). `👤 Samia`
+  *✅ Validation :* fermer puis rouvrir l'app conserve appareils, scénarios, règles, historique. (package `persistance` : interface `DepotEtat` (pattern *Dépôt*) avec `DepotJson` (Jackson, fichier `~/.maison-connectee/sauvegarde.json`) et `DepotMemoire` (tests) ; l'état est copié dans des *records* `EtatSauvegarde` (DTO) par `ConvertisseurEtat`, et les actions et conditions par des interfaces scellées (`ActionSauvee`, `ConditionSauvee`) dont le `switch` est vérifié complet par le compilateur ; sont sauvegardés : pièces et appareils (état, niveau, consigne, verrou, mesures, énergie), scénarios (et programmation), règles (priorité, anti-rebond, activée, statistiques), historique de consommation, heure simulée et préférences (thème, langue, tarif, vitesse, mode de l'assistant) ; sauvegarde automatique toutes les 2 min et à la fermeture, écriture atomique (fichier temporaire puis renommage) ; un fichier abîmé est gardé en `.illisible` et l'app repart de la démo ; rechargement tolérant (une action impossible donne un avertissement, pas un échec) ; carte « Sauvegarde » dans les Réglages (fichier, dernière sauvegarde, « Sauvegarder maintenant », « Recommencer » avec confirmation) ; `PersistanceTest` : 10 tests ; dans la vraie fenêtre : fermer puis rouvrir garde les 37 appareils, les scénarios (dont un ajouté), les règles, 624 créneaux d'historique, l'heure et la langue)
+- [x] **T11.2** 🟡🎨 **Internationalisation (i18n)** FR / EN / AR. `👤 Samia`
+  *✅ Validation :* changer la langue traduit toute l'interface. (package `i18n` : `Langue` (fr, en, ar) et `Messages` ; 374 textes par langue dans `i18n/messages.properties` (français, référence), `messages_en.properties` et `messages_ar.properties` ; les FXML utilisent `%clé` ; `Libelles` traduit les objets du domaine (types, opérations, conditions, actions, règles, tarifs, périodes…) ; choisir une langue dans les Réglages reconstruit toute l'interface sans toucher à la maison, et les anciens écrans arrêtent d'écouter le bus (`Abonnement`, `GroupeAbonnements`) ; l'**arabe** retourne l'interface de droite à gauche, sauf le plan de la maison ; la langue est sauvegardée ; `MessagesTest` vérifie que EN et AR ont exactement les mêmes clés et les mêmes `{0}` que le français (il a trouvé une clé oubliée) ; restent en français, par choix : les noms donnés par l'utilisateur et les phrases produites par le domaine (explications de l'IA, réponses de l'assistant local))
+- [x] **T11.3** 🟢🎨 **Notifications / toasts** (anomalie détectée, règle déclenchée). `👤 Samia`
+  *✅ Validation :* un toast s'affiche lors d'un événement important. (`Notificateur` (abonné au bus, pattern *Observateur*) : toasts en bas à droite pour une **règle déclenchée** (ou en échec), un **scénario programmé** lancé tout seul et une **anomalie de consommation** (`SurveillanceAnomalies` analyse chaque heure simulée et publie `AnomalieDetecteeEvenement` une seule fois par anomalie) ; aussi au démarrage (maison rechargée, sauvegarde illisible) ; 4 genres (info, succès, alerte, erreur), 4 au maximum à l'écran, disparition après 6 s sauf si la souris est dessus, un clic ouvre l'écran concerné ; `SurveillanceAnomaliesTest` (Mockito) et vérifications dans la vraie fenêtre)
+- [x] **T11.4** 🟢🔧 **README** complet + captures d'écran + guide d'utilisation + schéma d'architecture. `👤 Samia`
+  *✅ Validation :* un nouveau venu comprend et lance le projet grâce au README. (`README.md` : présentation, fonctionnalités par phase, 13 captures (`docs/captures/`, dont anglais et arabe), installation et lancement (`mvnw javafx:run`, IntelliJ, installeur), guide d'utilisation écran par écran, schéma d'architecture (Mermaid), rôle des packages, concepts POO et patrons, tests et CI, configuration, limites connues, équipe)
 
 ---
 
@@ -293,7 +293,7 @@ langage** (événements + interfaces communes) : c'est ça, l'interopérabilité
 - [x] **Jalon 2 — Maison vivante** : Phases 2 + 3 (simulation + on pilote depuis l'UI)
 - [x] **Jalon 3 — Connectée & visuelle** : Phases 4 + 5 + 6 (jumeau + scénarios + règles auto)
 - [x] **Jalon 4 — Intelligente** : Phases 7 + 8 + 9 (conso + IA + agent)
-- [ ] **Jalon 5 — Pro / livrable** : Phases 10 + 11 (DevOps + finition)
+- [x] **Jalon 5 — Pro / livrable** : Phases 10 + 11 (DevOps + finition)
 - [ ] **Jalon 6 — ⭐ MLOps** : Phase 12 (bonus, si le temps le permet)
 
 ---

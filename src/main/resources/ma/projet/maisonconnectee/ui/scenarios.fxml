@@ -16,8 +16,8 @@
     <VBox styleClass="vue">
         <HBox styleClass="barre-scenarios">
             <VBox spacing="2">
-                <Label text="Mes scénarios" styleClass="titre-carte"/>
-                <Label text="Un clic sur « Activer » lance toutes les actions du scénario." styleClass="texte-secondaire"/>
+                <Label text="%scenarios.titre" styleClass="titre-carte"/>
+                <Label text="%scenarios.aide" styleClass="texte-secondaire"/>
             </VBox>
             <Region HBox.hgrow="ALWAYS"/>
             <Button fx:id="boutonNouveau" styleClass="bouton-principal"/>

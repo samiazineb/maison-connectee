@@ -16,11 +16,12 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 
+import ma.projet.maisonconnectee.i18n.Messages;
 import ma.projet.maisonconnectee.regle.MoteurRegles;
 import ma.projet.maisonconnectee.regle.Regle;
 import ma.projet.maisonconnectee.regle.RegleBloqueeEvenement;
 import ma.projet.maisonconnectee.regle.RegleDeclencheeEvenement;
-import ma.projet.maisonconnectee.simulation.EventBus;
+import ma.projet.maisonconnectee.simulation.Abonnable;
 import ma.projet.maisonconnectee.simulation.TicTacEvenement;
 import ma.projet.maisonconnectee.ui.composant.CarteRegle;
 import ma.projet.maisonconnectee.ui.composant.CreateurRegle;
@@ -83,7 +84,7 @@ public class ControleurRegles implements EcranRafraichissable {
         message.setVisible(false);
 
         // Les règles agissent sur le fil de l'horloge : on revient sur le fil JavaFX pour afficher.
-        EventBus bus = contexte.getBus();
+        Abonnable bus = contexte.getBusEcrans();
         bus.abonner(RegleDeclencheeEvenement.class, e -> Platform.runLater(() -> surDeclenchement(e)));
         bus.abonner(RegleBloqueeEvenement.class, e -> Platform.runLater(() -> surAttente(e)));
         // À chaque battement, les cartes relisent l'état des règles (une attente a pu se terminer).
@@ -99,7 +100,7 @@ public class ControleurRegles implements EcranRafraichissable {
         listeRegles.getChildren().clear();
         List<Regle> regles = moteur.getRegles();
         if (regles.isEmpty()) {
-            Label vide = new Label("Aucune règle. Cliquez sur « + Nouvelle règle » pour en créer une.");
+            Label vide = new Label(Messages.t("regles.vide"));
             vide.getStyleClass().add("texte-secondaire");
             listeRegles.getChildren().add(vide);
         }
@@ -120,8 +121,7 @@ public class ControleurRegles implements EcranRafraichissable {
         List<Regle> regles = moteur.getRegles();
         long actives = regles.stream().filter(Regle::isActive).count();
         int declenchements = regles.stream().mapToInt(Regle::getNombreDeclenchements).sum();
-        resume.setText(regles.size() + " règle(s) · " + actives + " active(s) · "
-                + declenchements + " déclenchement(s) depuis le démarrage");
+        resume.setText(Messages.t("regles.resume", regles.size(), actives, declenchements));
     }
 
     private void supprimer(Regle regle) {
@@ -134,7 +134,7 @@ public class ControleurRegles implements EcranRafraichissable {
         moteur.ajouter(regle);
         afficherCreateur(false);
         rafraichir();
-        afficherMessage("✓  Règle « " + regle.getNom() + " » créée : " + regle.decrire());
+        afficherMessage("✓  " + Messages.t("regles.creee", Libelles.cite(regle.getNom()), Libelles.regle(regle)));
         // Elle agit tout de suite si sa condition est déjà vraie, même simulation en pause.
         moteur.evaluer(contexte.getHorloge().maintenant());
     }
@@ -147,12 +147,15 @@ public class ControleurRegles implements EcranRafraichissable {
         }
         String heure = evenement.instant().format(HEURE);
         if (evenement.reussie()) {
-            ajouterAuJournal(new Entree(heure, "⚡ « " + regle.getNom() + " » : " + regle.getAction().decrire(),
+            ajouterAuJournal(new Entree(heure, "⚡ " + Libelles.cite(regle.getNom()) + " : " + Libelles.action(regle.getAction()),
                     "entree-declenchee"));
-            afficherMessage("⚡  " + heure + " · « " + regle.getNom() + " » a agi : " + regle.getAction().decrire());
+            afficherMessage("⚡  " + heure + " · " + Messages.t("regles.aAgi", Libelles.cite(regle.getNom()),
+                    Libelles.action(regle.getAction())));
         } else {
-            ajouterAuJournal(new Entree(heure, "⚠ « " + regle.getNom() + " » : " + evenement.erreur(), "entree-erreur"));
-            afficherMessage("⚠  " + heure + " · « " + regle.getNom() + " » n'a pas pu agir : " + evenement.erreur());
+            ajouterAuJournal(new Entree(heure, "⚠ " + Libelles.cite(regle.getNom()) + " : " + evenement.erreur(),
+                    "entree-erreur"));
+            afficherMessage("⚠  " + heure + " · " + Messages.t("regles.echec", Libelles.cite(regle.getNom()),
+                    evenement.erreur()));
         }
         mettreAJourResume();
     }
@@ -162,9 +165,9 @@ public class ControleurRegles implements EcranRafraichissable {
         if (carte != null) {
             carte.mettreAJour();
         }
-        ajouterAuJournal(new Entree(evenement.instant().format(HEURE), "⏳ « " + evenement.regle().getNom()
-                + " » attend : « " + evenement.appareil().getNom() + " » est commandé par « "
-                + evenement.bloquante().getNom() + " »", "entree-attente"));
+        ajouterAuJournal(new Entree(evenement.instant().format(HEURE),
+                "⏳ " + Messages.t("regles.attend", Libelles.cite(evenement.regle().getNom()),
+                Libelles.cite(evenement.appareil().getNom()), Libelles.cite(evenement.bloquante().getNom())), "entree-attente"));
     }
 
     private void ajouterAuJournal(Entree entree) {
@@ -179,7 +182,7 @@ public class ControleurRegles implements EcranRafraichissable {
     private void afficherJournal() {
         journal.getChildren().clear();
         if (entrees.isEmpty()) {
-            Label vide = new Label("Rien pour l'instant. Démarrez la simulation (▶) : les règles agiront toutes seules.");
+            Label vide = new Label(Messages.t("regles.journalVide"));
             vide.getStyleClass().add("texte-secondaire");
             vide.setWrapText(true);
             journal.getChildren().add(vide);
@@ -206,7 +209,7 @@ public class ControleurRegles implements EcranRafraichissable {
         }
         zoneCreateur.setVisible(visible);
         zoneCreateur.setManaged(visible);
-        boutonNouvelle.setText(visible ? "Fermer" : "+  Nouvelle règle");
+        boutonNouvelle.setText(visible ? Messages.t("commun.fermer") : Messages.t("regles.nouvelle"));
     }
 
     private void afficherMessage(String texte) {

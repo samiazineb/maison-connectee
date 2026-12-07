@@ -37,10 +37,15 @@ public class GestionnaireTheme {
 
     private void appliquer() {
         Theme courant = theme.get();
+        // Rien à faire tant qu'aucune fenêtre n'est attachée (par exemple quand on recharge
+        // une sauvegarde avant d'ouvrir la fenêtre, phase 11) : attacher() appliquera le thème.
+        if (scene == null) {
+            return;
+        }
         // 1) Thème AtlantaFX : s'applique à toute l'application.
         Application.setUserAgentStylesheet(courant.getFeuilleAtlantaFx());
         // 2) Notre palette : classe CSS sur la racine de la fenêtre.
-        if (scene != null && scene.getRoot() != null) {
+        if (scene.getRoot() != null) {
             for (Theme t : Theme.values()) {
                 if (t.getClasseCss() != null) {
                     scene.getRoot().getStyleClass().remove(t.getClasseCss());

@@ -49,6 +49,24 @@ public class ReglerNiveauAction<A extends Appareil & Variable> implements Action
         return Set.of(appareil);
     }
 
+    /**
+     * Retourne l'appareil réglé (utile pour la sauvegarde, T11.1).
+     *
+     * @return l'appareil
+     */
+    public A getAppareil() {
+        return appareil;
+    }
+
+    /**
+     * Retourne le niveau appliqué.
+     *
+     * @return le niveau, de 0 à 100
+     */
+    public int getNiveau() {
+        return niveau;
+    }
+
     @Override
     public String toString() {
         return decrire();

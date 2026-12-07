@@ -14,6 +14,8 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 
+import ma.projet.maisonconnectee.ui.Libelles;
+import ma.projet.maisonconnectee.i18n.Messages;
 import ma.projet.maisonconnectee.domain.action.Operation;
 import ma.projet.maisonconnectee.ia.Formats;
 import ma.projet.maisonconnectee.ia.Recommandation;
@@ -83,12 +85,12 @@ public class CarteConseil extends HBox {
         getStyleClass().removeIf(c -> c.startsWith("conseil-"));
         getStyleClass().add("conseil-" + conseil.categorie().name().toLowerCase(Locale.ROOT).replace('_', '-'));
         pastille.setText(conseil.categorie().getSymbole());
-        theme.setText(conseil.categorie().getLibelle().toUpperCase(Locale.ROOT));
+        theme.setText(Messages.t("categorie." + conseil.categorie().name()).toUpperCase(Messages.locale()));
         titre.setText(conseil.titre());
         detail.setText(conseil.detail());
 
         boolean chiffree = conseil.economieMadMois() >= 0.005;
-        economie.setText(chiffree ? "≈ " + Formats.mad(conseil.economieMadMois()) + " / mois" : "");
+        economie.setText(chiffree ? "≈ " + Messages.t("conseil.parMois", Formats.mad(conseil.economieMadMois())) : "");
         montrer(economie, chiffree);
 
         String libelle = libelleGeste(conseil.geste());
@@ -107,17 +109,18 @@ public class CarteConseil extends HBox {
         // Interface scellée : le compilateur vérifie que les trois gestes sont traités.
         return switch (geste) {
             case Geste.Aucun aucun -> "";
-            case Geste.Agir(Operation operation, List<String> appareils) -> operation.getVerbe();
-            case Geste.ChoisirTarif choix -> "Choisir ce tarif";
+            case Geste.Agir(Operation operation, List<String> appareils) -> Libelles.operation(operation);
+            case Geste.ChoisirTarif choix -> Messages.t("conseil.choisirTarif");
         };
     }
 
     private static String aideGeste(Geste geste) {
         return switch (geste) {
             case Geste.Aucun aucun -> "";
-            case Geste.Agir(Operation operation, List<String> appareils) -> operation.getVerbe() + " "
-                    + appareils.stream().map(n -> "« " + n + " »").collect(Collectors.joining(", ")) + " maintenant";
-            case Geste.ChoisirTarif(String tarif) -> "Calculer désormais les coûts avec le tarif « " + tarif + " »";
+            case Geste.Agir(Operation operation, List<String> appareils) -> Messages.t("conseil.maintenant",
+                    Libelles.operation(operation),
+                    appareils.stream().map(Libelles::cite).collect(Collectors.joining(", ")));
+            case Geste.ChoisirTarif(String tarif) -> Messages.t("conseil.calculerAvec", Libelles.cite(tarif));
         };
     }
 

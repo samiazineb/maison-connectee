@@ -13,6 +13,8 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 
+import ma.projet.maisonconnectee.ui.Libelles;
+import ma.projet.maisonconnectee.i18n.Messages;
 import ma.projet.maisonconnectee.domain.Appareil;
 import ma.projet.maisonconnectee.domain.TypeAppareil;
 import ma.projet.maisonconnectee.domain.capacite.Reglable;
@@ -56,13 +58,13 @@ public class CarteAppareil extends VBox {
         Label nom = new Label(appareil.getNom());
         nom.getStyleClass().add("nom-appareil");
         // Nom complet au survol, utile quand il est trop long pour la carte.
-        nom.setTooltip(new Tooltip(appareil.getNom() + " — " + appareil.getType().getLibelle()));
+        nom.setTooltip(new Tooltip(appareil.getNom() + " — " + Libelles.type(appareil.getType())));
         // Sous le nom : les détails (« intensité 50 % »), ou le type pour un capteur, dont la
         // mesure est affichée en grand plus bas.
         Label details = new Label();
         details.getStyleClass().add("details-appareil");
         if (vm.estCapteur()) {
-            details.setText(appareil.getType().getLibelle());
+            details.setText(Libelles.type(appareil.getType()));
         } else {
             details.textProperty().bind(vm.detailsProperty());
         }
@@ -125,7 +127,7 @@ public class CarteAppareil extends VBox {
         valeur.textProperty().bind(Bindings.createStringBinding(
                 () -> String.format(Locale.ROOT, "%.1f %s", vm.consigneProperty().get(), reglable.getUnite()),
                 vm.consigneProperty()));
-        return ligneReglage("Consigne", curseur, valeur);
+        return ligneReglage(Messages.t("appareil.consigne"), curseur, valeur);
     }
 
     private static HBox ligneReglage(String libelle, Slider curseur, Label valeur) {
@@ -146,9 +148,9 @@ public class CarteAppareil extends VBox {
 
     private static String libelleNiveau(TypeAppareil type) {
         return switch (type) {
-            case VENTILATEUR -> "Vitesse";
-            case VOLET -> "Ouverture";
-            default -> "Intensité";
+            case VENTILATEUR -> Messages.t("appareil.vitesse");
+            case VOLET -> Messages.t("appareil.ouverture");
+            default -> Messages.t("appareil.intensite");
         };
     }
 

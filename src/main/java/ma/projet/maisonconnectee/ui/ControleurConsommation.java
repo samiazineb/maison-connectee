@@ -33,6 +33,7 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.util.StringConverter;
 
+import ma.projet.maisonconnectee.i18n.Messages;
 import ma.projet.maisonconnectee.consommation.BilanCout;
 import ma.projet.maisonconnectee.consommation.HistoriqueConsommation;
 import ma.projet.maisonconnectee.consommation.Periode;
@@ -57,7 +58,7 @@ public class ControleurConsommation implements EcranRafraichissable {
 
     private static final int NOMBRE_BARRES = 8;
     private static final double PART_MINIMALE = 0.02; // en dessous de 2 %, une pièce va dans « Autres »
-    private static final String AUTRES = "Autres";
+    private final String libelleAutres = Messages.t("conso.autres");
     private static final DateTimeFormatter HEURE = DateTimeFormatter.ofPattern("HH:mm");
     private static final DateTimeFormatter JOUR_HEURE = DateTimeFormatter.ofPattern("dd/MM HH'h'");
 
@@ -65,10 +66,10 @@ public class ControleurConsommation implements EcranRafraichissable {
     private final HistoriqueConsommation historique;
     private Periode periode = Periode.AUJOURDHUI;
 
-    private final CarteStatistique carteEnergie = new CarteStatistique("⚡", "Énergie consommée", "cyan");
-    private final CarteStatistique carteCout = new CarteStatistique("💰", "Coût estimé", "orange");
-    private final CarteStatistique cartePuissance = new CarteStatistique("📈", "Puissance moyenne", "violet");
-    private final CarteStatistique carteCreuses = new CarteStatistique("🌙", "En heures creuses", "vert");
+    private final CarteStatistique carteEnergie = new CarteStatistique("⚡", Messages.t("conso.energie"), "cyan");
+    private final CarteStatistique carteCout = new CarteStatistique("💰", Messages.t("conso.cout"), "orange");
+    private final CarteStatistique cartePuissance = new CarteStatistique("📈", Messages.t("conso.puissance"), "violet");
+    private final CarteStatistique carteCreuses = new CarteStatistique("🌙", Messages.t("conso.creuses"), "vert");
 
     private final NumberAxis axeTemps = new NumberAxis();
     private final NumberAxis axePuissance = new NumberAxis();
@@ -82,7 +83,7 @@ public class ControleurConsommation implements EcranRafraichissable {
     private final Map<Periode, ToggleButton> boutons = new EnumMap<>(Periode.class);
     // Une part du camembert par pièce, dans l'ordre d'affichage
     private final Map<String, PieChart.Data> partsCamembert = new LinkedHashMap<>();
-    private final Label messageVide = new Label("Lancez la simulation (▶) pour remplir l'historique de consommation.");
+    private final Label messageVide = new Label(Messages.t("conso.vide"));
 
     // Pour convertir l'axe des X (minutes depuis le début de la période) en heure lisible
     private LocalDateTime debutAxe;
@@ -120,6 +121,7 @@ public class ControleurConsommation implements EcranRafraichissable {
     private void initialize() {
         creerSelecteurPeriode();
         choixTarif.getItems().setAll(contexte.getTarifs());
+        choixTarif.setConverter(Libelles.convertisseur(Libelles::tarif));
         choixTarif.setValue(contexte.getTarif());
         choixTarif.valueProperty().addListener((obs, ancien, tarif) -> {
             if (tarif != null) {
@@ -135,7 +137,7 @@ public class ControleurConsommation implements EcranRafraichissable {
         }
         creerGraphiques();
         rafraichir();
-        contexte.getBus().abonner(TicTacEvenement.class, e -> Platform.runLater(() -> {
+        contexte.getBusEcrans().abonner(TicTacEvenement.class, e -> Platform.runLater(() -> {
             if (zoneCourbe.getScene() != null) { // écran affiché
                 rafraichir();
             }
@@ -146,7 +148,7 @@ public class ControleurConsommation implements EcranRafraichissable {
     private void creerSelecteurPeriode() {
         ToggleGroup groupe = new ToggleGroup();
         for (Periode p : Periode.values()) {
-            ToggleButton bouton = new ToggleButton(p.getLibelle());
+            ToggleButton bouton = new ToggleButton(Libelles.periode(p));
             bouton.getStyleClass().add("bouton-periode");
             bouton.setToggleGroup(groupe);
             bouton.setUserData(p);
@@ -243,16 +245,16 @@ public class ControleurConsommation implements EcranRafraichissable {
     private void afficherIndicateurs(BilanCout bilan, Tarif tarif, LocalDateTime debut, LocalDateTime fin) {
         double heures = Duration.between(debut, fin).toSeconds() / 3600.0;
         carteEnergie.afficher(String.format(Locale.ROOT, "%.3f kWh", bilan.energie()),
-                periode.getLibelle() + " (depuis " + debut.format(debut.toLocalDate().equals(fin.toLocalDate())
-                        ? HEURE : JOUR_HEURE) + ")");
-        carteCout.afficher(String.format(Locale.ROOT, "%.2f MAD", bilan.cout()), tarif.getNom());
+                Messages.t("conso.depuis", Libelles.periode(periode), debut.format(debut.toLocalDate().equals(fin.toLocalDate())
+                        ? HEURE : JOUR_HEURE)));
+        carteCout.afficher(String.format(Locale.ROOT, "%.2f MAD", bilan.cout()), Libelles.tarif(tarif));
         cartePuissance.afficher(formaterPuissance(heures > 0 ? bilan.energie() / heures * 1000 : 0),
-                String.format(Locale.ROOT, "sur %.1f h simulée(s)", heures));
+                Messages.t("conso.surHeures", String.format(Locale.ROOT, "%.1f", heures)));
         if (tarif instanceof TarifHeuresCreuses) {
             carteCreuses.afficher(String.format(Locale.ROOT, "%.0f %%", bilan.partCreuses() * 100),
-                    "de l'énergie, au prix réduit");
+                    Messages.t("conso.prixReduit"));
         } else {
-            carteCreuses.afficher("—", "tarif unique : pas d'heures creuses");
+            carteCreuses.afficher("—", Messages.t("conso.pasDeCreuses"));
         }
     }
 
@@ -272,7 +274,7 @@ public class ControleurConsommation implements EcranRafraichissable {
         axeTemps.setLowerBound(0);
         axeTemps.setUpperBound(minutes);
         axeTemps.setTickUnit(graduation(minutes));
-        sousTitreCourbe.setText("Puissance moyenne par tranche de " + formaterDuree(pas));
+        sousTitreCourbe.setText(Messages.t("conso.parTranche", formaterDuree(pas)));
         boolean vide = points.values().stream().allMatch(kw -> kw == 0);
         messageVide.setVisible(vide);
     }
@@ -301,7 +303,7 @@ public class ControleurConsommation implements EcranRafraichissable {
             }
         }
         if (autres > 0) {
-            parPiece.put(AUTRES, autres);
+            parPiece.put(libelleAutres, autres);
         }
         if (!partsCamembert.keySet().equals(parPiece.keySet())) {
             partsCamembert.clear();
@@ -343,17 +345,17 @@ public class ControleurConsommation implements EcranRafraichissable {
         detailCout.getChildren().clear();
         if (tarif instanceof TarifHeuresCreuses hc) {
             detailCout.getChildren().addAll(
-                    ligneCout("☀  Heures pleines", bilan.energiePleines(), hc.prixPleines(), bilan.coutPleines()),
-                    ligneCout("🌙  Heures creuses (" + hc.debutCreuses().getHour() + "h → " + hc.finCreuses().getHour()
-                            + "h)", bilan.energieCreuses(), hc.prixCreuses(), bilan.coutCreuses()));
+                    ligneCout("☀  " + Messages.t("conso.pleines"), bilan.energiePleines(), hc.prixPleines(), bilan.coutPleines()),
+                    ligneCout("🌙  " + Messages.t("conso.creusesDe", hc.debutCreuses().getHour(), hc.finCreuses().getHour()),
+                            bilan.energieCreuses(), hc.prixCreuses(), bilan.coutCreuses()));
             double economie = bilan.energieCreuses() * (hc.prixPleines() - hc.prixCreuses());
-            detailCout.getChildren().add(ligneTotal(bilan.cout(), String.format(Locale.ROOT,
-                    "Économie grâce aux heures creuses : %.2f MAD", economie)));
+            detailCout.getChildren().add(ligneTotal(bilan.cout(), Messages.t("conso.economie",
+                    String.format(Locale.ROOT, "%.2f", economie))));
         } else {
             double prix = tarif.prixKwh(contexte.getHorloge().maintenant());
             detailCout.getChildren().addAll(
-                    ligneCout("⚡  Toute la période", bilan.energie(), prix, bilan.cout()),
-                    ligneTotal(bilan.cout(), "Passez au tarif heures pleines / creuses pour comparer."));
+                    ligneCout("⚡  " + Messages.t("conso.toutePeriode"), bilan.energie(), prix, bilan.cout()),
+                    ligneTotal(bilan.cout(), Messages.t("conso.comparer")));
         }
     }
 
@@ -376,7 +378,7 @@ public class ControleurConsommation implements EcranRafraichissable {
         note.getStyleClass().add("texte-secondaire");
         Region espace = new Region();
         HBox.setHgrow(espace, Priority.ALWAYS);
-        Label total = new Label(String.format(Locale.ROOT, "Total : %.2f MAD", cout));
+        Label total = new Label(Messages.t("conso.total", String.format(Locale.ROOT, "%.2f", cout)));
         total.getStyleClass().add("total-cout");
         HBox ligne = new HBox(14, note, espace, total);
         ligne.setAlignment(Pos.CENTER_LEFT);
@@ -391,9 +393,9 @@ public class ControleurConsommation implements EcranRafraichissable {
 
     private static String formaterDuree(Duration d) {
         if (d.toDays() >= 1) {
-            return d.toDays() + " jour";
+            return Messages.t("conso.jours", d.toDays());
         }
-        return d.toHours() >= 1 ? d.toHours() + " h" : d.toMinutes() + " min";
+        return d.toHours() >= 1 ? Messages.t("duree.heures", d.toHours()) : Messages.t("duree.minutes", d.toMinutes());
     }
 
     // ----- Accès pour les tests -----

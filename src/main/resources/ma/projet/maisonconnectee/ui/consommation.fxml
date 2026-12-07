@@ -19,31 +19,31 @@
         <HBox styleClass="barre-consommation">
             <HBox fx:id="boutonsPeriode" spacing="8"/>
             <Region HBox.hgrow="ALWAYS"/>
-            <Label text="Tarif" styleClass="texte-secondaire"/>
+            <Label text="%conso.tarif" styleClass="texte-secondaire"/>
             <ComboBox fx:id="choixTarif"/>
         </HBox>
 
         <HBox fx:id="statistiques" styleClass="rangee-statistiques"/>
 
         <VBox styleClass="carte">
-            <Label text="Consommation dans le temps" styleClass="titre-carte"/>
+            <Label text="%conso.courbe" styleClass="titre-carte"/>
             <Label fx:id="sousTitreCourbe" styleClass="texte-secondaire"/>
             <StackPane fx:id="zoneCourbe"/>
         </VBox>
 
         <HBox styleClass="rangee-cartes">
             <VBox styleClass="carte" HBox.hgrow="ALWAYS" maxWidth="Infinity" prefWidth="400">
-                <Label text="Répartition par pièce" styleClass="titre-carte"/>
+                <Label text="%conso.parPiece" styleClass="titre-carte"/>
                 <StackPane fx:id="zoneCamembert"/>
             </VBox>
             <VBox styleClass="carte" HBox.hgrow="ALWAYS" maxWidth="Infinity" prefWidth="400">
-                <Label text="Appareils les plus gourmands" styleClass="titre-carte"/>
+                <Label text="%conso.gourmands" styleClass="titre-carte"/>
                 <StackPane fx:id="zoneBarres"/>
             </VBox>
         </HBox>
 
         <VBox styleClass="carte">
-            <Label text="Détail du coût" styleClass="titre-carte"/>
+            <Label text="%conso.detail" styleClass="titre-carte"/>
             <VBox fx:id="detailCout" styleClass="liste-consommation"/>
         </VBox>
     </VBox>

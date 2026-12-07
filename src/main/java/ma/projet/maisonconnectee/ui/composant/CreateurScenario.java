@@ -19,6 +19,8 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 
+import ma.projet.maisonconnectee.ui.Libelles;
+import ma.projet.maisonconnectee.i18n.Messages;
 import ma.projet.maisonconnectee.domain.Appareil;
 import ma.projet.maisonconnectee.domain.ElementMaison;
 import ma.projet.maisonconnectee.domain.Maison;
@@ -59,7 +61,7 @@ public class CreateurScenario extends VBox {
     private final Spinner<Double> choixValeur = new Spinner<>();
     private final Label unite = new Label();
     private final VBox brouillon = new VBox(6);
-    private final CheckBox programmer = new CheckBox("Programmer chaque jour à");
+    private final CheckBox programmer = new CheckBox(Messages.t("createur.programmer"));
     private final Spinner<Integer> choixHeure = new Spinner<>(0, 23, 22);
     private final Spinner<Integer> choixMinute = new Spinner<>(0, 55, 0, 5);
     private final Label erreur = new Label();
@@ -79,13 +81,13 @@ public class CreateurScenario extends VBox {
         this.surEnregistrement = surEnregistrement;
         getStyleClass().addAll("carte", "createur-scenario");
 
-        Label titre = new Label("Nouveau scénario");
+        Label titre = new Label(Messages.t("createur.nouveauScenario"));
         titre.getStyleClass().add("titre-carte");
-        champNom.setPromptText("Nom du scénario, par exemple « Arrivée »");
+        champNom.setPromptText(Messages.t("createur.nomScenario"));
 
         // 1. Cible → 2. action → 3. valeur éventuelle
         choixCible.getItems().setAll(cibles(maison));
-        choixCible.setPromptText("Cible");
+        choixCible.setPromptText(Messages.t("createur.cible"));
         choixCible.setVisibleRowCount(14);
         choixCible.setMaxWidth(Double.MAX_VALUE);
         HBox.setHgrow(choixCible, Priority.ALWAYS);
@@ -98,7 +100,8 @@ public class CreateurScenario extends VBox {
                 setText(vide || cible == null ? choixCible.getPromptText() : cible.libelle().strip());
             }
         });
-        choixAction.setPromptText("Action");
+        choixAction.setPromptText(Messages.t("createur.action"));
+        choixAction.setConverter(Libelles.convertisseurModeles());
         choixAction.setPrefWidth(230);
         choixValeur.setPrefWidth(100);
         choixValeur.setMinWidth(90);
@@ -107,7 +110,7 @@ public class CreateurScenario extends VBox {
         choixCible.valueProperty().addListener((obs, ancienne, cible) -> surChangementCible(cible));
         choixAction.valueProperty().addListener((obs, ancienne, modele) -> surChangementAction(modele));
         surChangementAction(null);
-        Button ajouterAction = new Button("+ Ajouter l'action");
+        Button ajouterAction = new Button(Messages.t("createur.ajouterAction"));
         ajouterAction.getStyleClass().add("bouton-secondaire");
         ajouterAction.setOnAction(e -> ajouterAction());
         ajouterAction.disableProperty().bind(choixAction.valueProperty().isNull());
@@ -130,13 +133,13 @@ public class CreateurScenario extends VBox {
         erreur.setManaged(false);
         erreur.setVisible(false);
 
-        Button annuler = new Button("Annuler");
+        Button annuler = new Button(Messages.t("commun.annuler"));
         annuler.getStyleClass().add("bouton-secondaire");
         annuler.setOnAction(e -> {
             vider();
             surAnnulation.run();
         });
-        Button enregistrer = new Button("Enregistrer le scénario");
+        Button enregistrer = new Button(Messages.t("createur.enregistrerScenario"));
         enregistrer.getStyleClass().add("bouton-principal");
         enregistrer.setOnAction(e -> enregistrer());
         Region espace = new Region();
@@ -144,13 +147,13 @@ public class CreateurScenario extends VBox {
         HBox boutons = new HBox(10, ligneProgrammation, espace, annuler, enregistrer);
         boutons.setAlignment(Pos.CENTER_LEFT);
 
-        getChildren().addAll(titre, champNom, sousTitre("Actions"), ligneAction, brouillon, erreur, boutons);
+        getChildren().addAll(titre, champNom, sousTitre(Messages.t("createur.actions")), ligneAction, brouillon, erreur, boutons);
     }
 
     // Toute la maison, puis chaque pièce suivie de ses appareils pilotables.
     private static List<Cible> cibles(Maison maison) {
         List<Cible> liste = new ArrayList<>();
-        liste.add(new Cible(maison, "🏠  Toute la maison"));
+        liste.add(new Cible(maison, Messages.t("createur.toutelamaison")));
         for (Piece piece : maison.getPieces()) {
             if (!FabriqueActions.actionsPossibles(piece).isEmpty()) {
                 liste.add(new Cible(piece, "▸  " + piece.getNom()));
@@ -207,14 +210,14 @@ public class CreateurScenario extends VBox {
     private void afficherBrouillon() {
         brouillon.getChildren().clear();
         if (actions.isEmpty()) {
-            Label vide = new Label("Aucune action pour l'instant : choisissez une cible puis une action.");
+            Label vide = new Label(Messages.t("createur.aucuneAction"));
             vide.getStyleClass().add("texte-secondaire");
             brouillon.getChildren().add(vide);
             return;
         }
         for (int i = 0; i < actions.size(); i++) {
             Action action = actions.get(i);
-            Label texte = new Label((i + 1) + ".  " + action.decrire());
+            Label texte = new Label((i + 1) + ".  " + Libelles.action(action));
             texte.getStyleClass().add("ligne-action");
             Region espace = new Region();
             HBox.setHgrow(espace, Priority.ALWAYS);
@@ -234,7 +237,7 @@ public class CreateurScenario extends VBox {
     private void enregistrer() {
         try {
             if (actions.isEmpty()) {
-                throw new IllegalArgumentException("Ajoutez au moins une action au scénario.");
+                throw new IllegalArgumentException(Messages.t("createur.auMoinsUneAction"));
             }
             Scenario scenario = new Scenario(champNom.getText() == null ? "" : champNom.getText());
             actions.forEach(scenario::ajouter);

@@ -1,6 +1,7 @@
 package ma.projet.maisonconnectee.config;
 
 import java.io.InputStream;
+import java.nio.file.Path;
 import java.util.Properties;
 
 import org.slf4j.Logger;
@@ -106,5 +107,27 @@ public final class Configuration {
     /** @return l'effort de réflexion de Claude : low, medium, high, xhigh ou max */
     public static String effortClaude() {
         return get("agent.claude.effort", "low");
+    }
+
+    // ----- Sauvegarde (phase 11) -----
+
+    /**
+     * Fichier de sauvegarde. Ordre de priorité : la propriété système {@code maison.sauvegarde}
+     * (pratique pour les tests), puis {@code sauvegarde.fichier}, sinon
+     * {@code <dossier de l'utilisateur>/.maison-connectee/sauvegarde.json}.
+     *
+     * @return le chemin du fichier
+     */
+    public static Path fichierSauvegarde() {
+        String chemin = System.getProperty("maison.sauvegarde", get("sauvegarde.fichier", ""));
+        if (chemin != null && !chemin.isBlank()) {
+            return Path.of(chemin.strip());
+        }
+        return Path.of(System.getProperty("user.home"), ".maison-connectee", "sauvegarde.json");
+    }
+
+    /** @return l'intervalle de la sauvegarde automatique, en minutes réelles (au moins 1) */
+    public static int intervalleSauvegarde() {
+        return Math.max(1, getInt("sauvegarde.intervalle.minutes", 2));
     }
 }

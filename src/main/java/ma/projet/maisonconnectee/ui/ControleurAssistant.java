@@ -25,6 +25,7 @@ import javafx.scene.layout.VBox;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import ma.projet.maisonconnectee.i18n.Messages;
 import ma.projet.maisonconnectee.agent.Assistant;
 import ma.projet.maisonconnectee.agent.EtapeAgent;
 import ma.projet.maisonconnectee.agent.ReponseAgent;
@@ -89,6 +90,7 @@ public class ControleurAssistant implements EcranRafraichissable {
     /** Appelée automatiquement par JavaFX une fois le FXML chargé. */
     @FXML
     private void initialize() {
+        choixMode.setConverter(Libelles.convertisseur(m -> Messages.t("assistant.mode." + m.name())));
         choixMode.getItems().setAll(Assistant.Mode.values());
         choixMode.setValue(assistant.getMode());
         choixMode.valueProperty().addListener((obs, ancien, mode) -> {
@@ -147,7 +149,7 @@ public class ControleurAssistant implements EcranRafraichissable {
                 reponse = assistant.repondre(message);
             } catch (RuntimeException e) {
                 log.error("Erreur de l'assistant", e);
-                reponse = new ReponseAgent("Désolé, une erreur est survenue : " + e.getMessage(), List.of(), "—", "");
+                reponse = new ReponseAgent(Messages.t("assistant.erreur", e.getMessage()), List.of(), "—", "");
             }
             ReponseAgent finale = reponse;
             Platform.runLater(() -> {
@@ -171,9 +173,7 @@ public class ControleurAssistant implements EcranRafraichissable {
 
     private void accueillir() {
         fil.getChildren().add(bulleAssistant(new ReponseAgent(
-                "Bonjour ! Je pilote la maison pour vous. Demandez-moi d'allumer, d'éteindre, de régler la "
-                        + "température, de lancer un scénario, ou dites simplement ce que vous ressentez "
-                        + "(« il fait sombre », « j'ai froid »). Tapez « aide » pour tout voir.",
+                Messages.t("assistant.bienvenue"),
                 List.of(), "", "")));
     }
 
@@ -188,7 +188,7 @@ public class ControleurAssistant implements EcranRafraichissable {
     }
 
     private Node bulleAttente() {
-        Label points = new Label("L'assistant réfléchit…");
+        Label points = new Label(Messages.t("assistant.reflechit"));
         points.getStyleClass().addAll("bulle-assistant", "bulle-attente");
         HBox ligne = new HBox(points);
         ligne.setAlignment(Pos.CENTER_LEFT);
@@ -267,15 +267,15 @@ public class ControleurAssistant implements EcranRafraichissable {
         boolean enLigne;
         switch (mode) {
             case LOCAL -> {
-                texte = "Hors ligne : compréhension par mots-clés";
+                texte = Messages.t("assistant.etat.local");
                 enLigne = false;
             }
             case CLAUDE -> {
-                texte = cle ? "Claude" : "Aucune clé ANTHROPIC_API_KEY : Claude indisponible";
+                texte = cle ? "Claude" : Messages.t("assistant.etat.claudeSansCle");
                 enLigne = cle;
             }
             default -> {
-                texte = cle ? "Claude, avec repli local" : "Pas de clé ANTHROPIC_API_KEY : assistant local";
+                texte = cle ? Messages.t("assistant.etat.auto") : Messages.t("assistant.etat.autoSansCle");
                 enLigne = cle;
             }
         }

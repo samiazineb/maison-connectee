@@ -26,6 +26,7 @@
     -piste-curseur: rgba(255, 255, 255, 0.12);
     -carte-allumee: rgba(124, 92, 255, 0.10);
     -ombre: rgba(0, 0, 0, 0.35);
+    -fond-toast: #1b1f3f;
 
     -fx-font-family: "Segoe UI", "Arial", sans-serif;
     -fx-font-size: 14px;
@@ -290,6 +291,7 @@
  * Il suffit de redéfinir les variables de la palette : toutes les règles ci-dessus
  * les utilisent, donc tout l'écran change d'un coup. */
 .root.clair {
+    -fond-toast: #ffffff;
     -fond-1: #f6f7fc;
     -fond-2: #eceefa;
     -surface: rgba(255, 255, 255, 0.85);
@@ -1238,4 +1240,77 @@
     -fx-border-radius: 14px;
     -fx-padding: 10px 14px;
     -fx-font-size: 14.5px;
+}
+
+/* ===== Notifications « toast » (T11.3) ===== */
+.couche-notifications {
+    -fx-spacing: 10px;
+    -fx-max-width: 380px;
+    -fx-pick-on-bounds: false;
+}
+
+.toast {
+    -fx-background-color: -fond-toast;
+    -fx-background-radius: 14px;
+    -fx-border-radius: 14px;
+    -fx-border-color: -bordure;
+    -fx-border-width: 1px 1px 1px 4px;
+    -fx-padding: 12px 14px;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(gaussian, -ombre, 18, 0.2, 0, 6);
+}
+
+.toast-info { -fx-border-color: -bordure -bordure -bordure -cyan; }
+.toast-succes { -fx-border-color: -bordure -bordure -bordure -vert; }
+.toast-alerte { -fx-border-color: -bordure -bordure -bordure -orange; }
+.toast-erreur { -fx-border-color: -bordure -bordure -bordure -rose; }
+
+.icone-toast {
+    -fx-font-size: 18px;
+}
+
+.toast-info .icone-toast { -fx-text-fill: -cyan; }
+.toast-succes .icone-toast { -fx-text-fill: -vert; }
+.toast-alerte .icone-toast { -fx-text-fill: -orange; }
+.toast-erreur .icone-toast { -fx-text-fill: -rose; }
+
+.titre-toast {
+    -fx-font-weight: bold;
+}
+
+.message-toast {
+    -fx-text-fill: -texte-discret;
+    -fx-font-size: 12.5px;
+}
+
+.fermer-toast {
+    -fx-background-color: transparent;
+    -fx-text-fill: -texte-discret;
+    -fx-font-size: 16px;
+    -fx-padding: 0 4px;
+    -fx-cursor: hand;
+}
+
+.fermer-toast:hover {
+    -fx-text-fill: -texte;
+}
+
+/* ===== Réglages : sauvegarde et langue (T11.1, T11.2) ===== */
+.actions-reglages,
+.confirmation-reglages {
+    -fx-hgap: 10px;
+    -fx-vgap: 10px;
+    -fx-padding: 6px 0 0 0;
+}
+
+.bouton-danger {
+    -fx-background-color: -rose;
+    -fx-background-radius: 12px;
+    -fx-text-fill: white;
+    -fx-padding: 7px 14px;
+    -fx-cursor: hand;
+}
+
+.bouton-danger:hover {
+    -fx-opacity: 0.85;
 }

@@ -17,7 +17,7 @@
     <VBox styleClass="vue">
         <HBox styleClass="barre-regles">
             <VBox spacing="2">
-                <Label text="Mes règles SI … ALORS …" styleClass="titre-carte"/>
+                <Label text="%regles.titre" styleClass="titre-carte"/>
                 <Label fx:id="resume" styleClass="texte-secondaire"/>
             </VBox>
             <Region HBox.hgrow="ALWAYS"/>
@@ -31,8 +31,8 @@
         <HBox styleClass="colonnes-regles" fillHeight="false">
             <VBox fx:id="listeRegles" styleClass="liste-regles" HBox.hgrow="ALWAYS"/>
             <VBox styleClass="carte, carte-journal" minWidth="250" prefWidth="300" maxWidth="320">
-                <Label text="Activité récente" styleClass="titre-carte"/>
-                <Label text="Ce que les règles ont fait pendant la simulation."
+                <Label text="%regles.activite" styleClass="titre-carte"/>
+                <Label text="%regles.activite.aide"
                        styleClass="texte-secondaire" wrapText="true"/>
                 <VBox fx:id="journal" styleClass="journal-regles"/>
             </VBox>

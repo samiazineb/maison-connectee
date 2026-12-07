@@ -4,6 +4,7 @@ import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 
 import ma.projet.maisonconnectee.agent.Assistant;
 import ma.projet.maisonconnectee.agent.EnvironnementAgent;
@@ -13,12 +14,17 @@ import ma.projet.maisonconnectee.consommation.Tarif;
 import ma.projet.maisonconnectee.consommation.TarifHeuresCreuses;
 import ma.projet.maisonconnectee.consommation.TarifUnique;
 import ma.projet.maisonconnectee.domain.Maison;
+import ma.projet.maisonconnectee.i18n.Langue;
 import ma.projet.maisonconnectee.ia.ServiceIA;
+import ma.projet.maisonconnectee.ia.SurveillanceAnomalies;
 import ma.projet.maisonconnectee.ia.habitude.JournalActivite;
+import ma.projet.maisonconnectee.persistance.ConvertisseurEtat;
+import ma.projet.maisonconnectee.persistance.EtatSauvegarde;
 import ma.projet.maisonconnectee.regle.MoteurRegles;
 import ma.projet.maisonconnectee.scenario.GestionnaireScenarios;
 import ma.projet.maisonconnectee.scenario.PlanificateurScenarios;
 import ma.projet.maisonconnectee.simulation.EventBus;
+import ma.projet.maisonconnectee.simulation.GroupeAbonnements;
 import ma.projet.maisonconnectee.simulation.Horloge;
 import ma.projet.maisonconnectee.simulation.MoteurSimulation;
 
@@ -26,7 +32,8 @@ import ma.projet.maisonconnectee.simulation.MoteurSimulation;
  * Regroupe les objets partagés par tous les écrans de l'application (T3.1) :
  * la maison, le bus d'événements, l'horloge, le moteur de simulation, les scénarios (phase 5) et
  * les règles (phase 6), l'historique de consommation et le tarif (phase 7), l'IA analytique (phase 8) et
- * l'assistant conversationnel (phase 9).
+ * l'assistant conversationnel (phase 9), la langue, la surveillance des anomalies et la
+ * sauvegarde (phase 11).
  *
  * <p>Plutôt que des variables globales ({@code static}), on crée <b>un seul</b> contexte au
  * démarrage et on le <b>transmet</b> à chaque contrôleur d'écran (injection de dépendances,
@@ -37,6 +44,8 @@ public class ContexteApplication {
 
     private final Maison maison;
     private final EventBus bus;
+    // Les écrans s'abonnent au bus par ce groupe : on coupe tout quand ils sont reconstruits.
+    private final GroupeAbonnements busEcrans;
     private final Horloge horloge;
     private final GestionnaireScenarios scenarios;
     private final MoteurRegles regles;
@@ -46,6 +55,8 @@ public class ContexteApplication {
     private final ServiceIA ia;
     private final Assistant assistant;
     private final GestionnaireTheme theme = new GestionnaireTheme();
+    private final GestionnaireLangue langue = new GestionnaireLangue();
+    private volatile ServiceSauvegarde sauvegarde;
 
     /**
      * Crée le contexte et branche la simulation (phase 2) sur la maison.
@@ -58,6 +69,7 @@ public class ContexteApplication {
     public ContexteApplication(Maison maison, LocalDateTime debut, int vitesse) {
         this.maison = Objects.requireNonNull(maison, "La maison est obligatoire");
         this.bus = new EventBus();
+        this.busEcrans = new GroupeAbonnements(bus);
         // Le moteur s'abonne lui-même au bus : pas besoin de garder sa référence.
         new MoteurSimulation(maison, bus, debut);
         // L'historique (T7.1) s'abonne juste après le moteur : il lit des compteurs à jour.
@@ -79,12 +91,75 @@ public class ContexteApplication {
         JournalActivite journal = new JournalActivite(maison, bus, debut);
         // L'IA analytique (phase 8) : prévision, anomalies, conseils et règles suggérées.
         this.ia = new ServiceIA(maison, historique, journal, regles, tarifs);
+        // Chaque heure simulée, les nouvelles anomalies sont annoncées sur le bus (T11.3).
+        new SurveillanceAnomalies(ia, bus);
         this.horloge = new Horloge(bus, debut, vitesse);
         // L'assistant (phase 9) : il pilote la maison avec les mêmes objets que les écrans.
         EnvironnementAgent environnement = new EnvironnementAgent(maison, scenarios, historique,
                 this::getTarif, horloge::maintenant, ia);
         this.assistant = new Assistant(environnement, Configuration.modeleClaude(), Configuration.effortClaude(),
                 Assistant.Mode.depuis(Configuration.modeAssistant()));
+    }
+
+    // ----- Sauvegarde (T11.1) -----
+
+    /**
+     * Recrée un contexte à partir d'une sauvegarde relue : la maison et l'état de ses appareils,
+     * les scénarios, les règles, l'historique, l'heure simulée et les préférences.
+     *
+     * @param restauration    ce que le {@link ConvertisseurEtat} a reconstruit
+     * @param vitesseParDefaut vitesse à utiliser si la sauvegarde n'en contient pas
+     * @return le contexte, prêt à être affiché
+     */
+    public static ContexteApplication restaurer(ConvertisseurEtat.Restauration restauration, int vitesseParDefaut) {
+        EtatSauvegarde.Preferences prefs = restauration.preferences();
+        int vitesse = prefs.vitesse() > 0 ? prefs.vitesse() : vitesseParDefaut;
+        ContexteApplication contexte = new ContexteApplication(restauration.maison(), restauration.instant(), vitesse);
+        contexte.historique.importer(restauration.origineHistorique(), restauration.historique());
+        restauration.scenarios().forEach(contexte.scenarios::ajouter);
+        restauration.regles().forEach(contexte.regles::ajouter);
+        if (prefs.theme() != null) {
+            contexte.theme.setTheme("CLAIR".equalsIgnoreCase(prefs.theme()) ? Theme.CLAIR : Theme.SOMBRE);
+        }
+        if (prefs.langue() != null) {
+            contexte.langue.setLangue(Langue.depuis(prefs.langue()));
+        }
+        contexte.tarifs.stream().filter(t -> t.getNom().equals(prefs.tarif())).findFirst()
+                .ifPresent(contexte::setTarif);
+        if (prefs.modeAssistant() != null) {
+            contexte.assistant.setMode(Assistant.Mode.depuis(prefs.modeAssistant()));
+        }
+        return contexte;
+    }
+
+    /**
+     * Photographie tout l'état de l'application, pour le sauvegarder.
+     *
+     * @return l'état, prêt à être écrit par un {@code DepotEtat}
+     */
+    public EtatSauvegarde capturer() {
+        EtatSauvegarde.Preferences prefs = new EtatSauvegarde.Preferences(theme.getTheme().name(),
+                langue.getLangue().getCode(), tarif.getNom(), horloge.getVitesse(), assistant.getMode().name());
+        return ConvertisseurEtat.capturer(maison, scenarios.getScenarios(), regles.getRegles(), historique,
+                horloge.maintenant(), prefs);
+    }
+
+    /**
+     * Retourne le service de sauvegarde, s'il a été branché (pas dans les tests d'écran).
+     *
+     * @return le service, ou {@link Optional#empty()}
+     */
+    public Optional<ServiceSauvegarde> getSauvegarde() {
+        return Optional.ofNullable(sauvegarde);
+    }
+
+    /**
+     * Branche le service de sauvegarde.
+     *
+     * @param sauvegarde le service
+     */
+    public void setSauvegarde(ServiceSauvegarde sauvegarde) {
+        this.sauvegarde = sauvegarde;
     }
 
     /**
@@ -193,6 +268,25 @@ public class ContexteApplication {
      */
     public GestionnaireTheme getTheme() {
         return theme;
+    }
+
+    /**
+     * Retourne le gestionnaire de la langue de l'interface (T11.2).
+     *
+     * @return le gestionnaire de langue
+     */
+    public GestionnaireLangue getLangue() {
+        return langue;
+    }
+
+    /**
+     * Retourne le bus vu par les écrans : les abonnements passent par un groupe que l'on peut
+     * résilier d'un coup quand l'interface est reconstruite (changement de langue).
+     *
+     * @return le groupe d'abonnements des écrans
+     */
+    public GroupeAbonnements getBusEcrans() {
+        return busEcrans;
     }
 
     /** Arrête proprement la simulation ; à appeler à la fermeture de l'application. */

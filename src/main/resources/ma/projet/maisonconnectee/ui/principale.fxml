@@ -1,8 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <!-- Fenêtre principale (T3.1) : barre latérale à gauche, écran courant au centre.
-     Les boutons du menu sont créés par ControleurPrincipal à partir de l'enum Vue. -->
+     Les boutons du menu sont créés par ControleurPrincipal à partir de l'enum Vue.
+     Phase 11 : les textes « %cle » sont traduits (T11.2) et une couche de notifications
+     (T11.3) est posée au-dessus des écrans, en bas à droite. -->
 
+<?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.HBox?>
@@ -10,32 +13,38 @@
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 
-<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
-            fx:controller="ma.projet.maisonconnectee.ui.ControleurPrincipal"
-            styleClass="racine">
+<StackPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+           fx:controller="ma.projet.maisonconnectee.ui.ControleurPrincipal"
+           styleClass="racine">
 
-    <left>
-        <VBox styleClass="barre-laterale">
-            <Label text="Maison Connectée" styleClass="logo"/>
-            <VBox fx:id="menu" styleClass="menu"/>
-            <Region VBox.vgrow="ALWAYS"/>
-            <Label fx:id="nomMaison" styleClass="pied-menu"/>
-        </VBox>
-    </left>
+    <BorderPane>
+        <left>
+            <VBox styleClass="barre-laterale">
+                <Label text="%app.titre" styleClass="logo"/>
+                <VBox fx:id="menu" styleClass="menu"/>
+                <Region VBox.vgrow="ALWAYS"/>
+                <Label fx:id="nomMaison" styleClass="pied-menu"/>
+            </VBox>
+        </left>
 
-    <center>
-        <VBox styleClass="zone-principale">
-            <HBox styleClass="barre-haut">
-                <VBox>
-                    <Label fx:id="titreVue" styleClass="titre-vue"/>
-                    <Label fx:id="sousTitreVue" styleClass="sous-titre-vue"/>
-                </VBox>
-                <Region HBox.hgrow="ALWAYS"/>
-                <!-- Contrôle du temps (T3.4) et bouton de thème (T3.5), ajoutés par le contrôleur -->
-                <HBox fx:id="zoneDroite" styleClass="zone-droite"/>
-            </HBox>
-            <StackPane fx:id="contenu" VBox.vgrow="ALWAYS"/>
-        </VBox>
-    </center>
+        <center>
+            <VBox styleClass="zone-principale">
+                <HBox styleClass="barre-haut">
+                    <VBox>
+                        <Label fx:id="titreVue" styleClass="titre-vue"/>
+                        <Label fx:id="sousTitreVue" styleClass="sous-titre-vue"/>
+                    </VBox>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <!-- Contrôle du temps (T3.4) et bouton de thème (T3.5), ajoutés par le contrôleur -->
+                    <HBox fx:id="zoneDroite" styleClass="zone-droite"/>
+                </HBox>
+                <StackPane fx:id="contenu" VBox.vgrow="ALWAYS"/>
+            </VBox>
+        </center>
+    </BorderPane>
 
-</BorderPane>
+    <!-- Notifications (T11.3) : empilées en bas à droite, au-dessus des écrans -->
+    <VBox fx:id="notifications" StackPane.alignment="BOTTOM_RIGHT">
+        <StackPane.margin><Insets right="24" bottom="24"/></StackPane.margin>
+    </VBox>
+</StackPane>

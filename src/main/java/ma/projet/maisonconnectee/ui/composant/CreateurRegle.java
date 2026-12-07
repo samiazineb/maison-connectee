@@ -25,6 +25,8 @@ import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.util.StringConverter;
 
+import ma.projet.maisonconnectee.ui.Libelles;
+import ma.projet.maisonconnectee.i18n.Messages;
 import ma.projet.maisonconnectee.domain.Appareil;
 import ma.projet.maisonconnectee.domain.ElementMaison;
 import ma.projet.maisonconnectee.domain.EtatAppareil;
@@ -111,12 +113,12 @@ public class CreateurRegle extends VBox {
     private final EditeurEtat editeurEtat;
     private final ComboBox<EditeurCondition> choixType = new ComboBox<>();
     private final HBox zoneChamps = new HBox();
-    private final CheckBox depuis = new CheckBox("vraie depuis au moins");
+    private final CheckBox depuis = new CheckBox(Messages.t("createur.depuis"));
     private final Spinner<Integer> minutesDepuis = new Spinner<>(1, 240, 10);
     private final VBox brouillon = new VBox(6);
     private final List<Condition> conditions = new ArrayList<>();
-    private final RadioButton lienEt = new RadioButton("toutes vraies (ET)");
-    private final RadioButton lienOu = new RadioButton("au moins une vraie (OU)");
+    private final RadioButton lienEt = new RadioButton(Messages.t("createur.lienEt"));
+    private final RadioButton lienOu = new RadioButton(Messages.t("createur.lienOu"));
     private final HBox ligneLien;
     // ALORS
     private final ComboBox<Cible> choixCible = new ComboBox<>();
@@ -146,9 +148,9 @@ public class CreateurRegle extends VBox {
         this.surEnregistrement = surEnregistrement;
         getStyleClass().addAll("carte", "createur-regle");
 
-        Label titre = new Label("Nouvelle règle");
+        Label titre = new Label(Messages.t("createur.nouvelleRegle"));
         titre.getStyleClass().add("titre-carte");
-        champNom.setPromptText("Nom de la règle, par exemple « Veilleuse du couloir »");
+        champNom.setPromptText(Messages.t("createur.nomRegle"));
 
         // ----- SI : une sorte de condition, ses réglages, puis « Ajouter » -----
         editeurDetection = new EditeurDetection(maison.getAppareils(CapteurBinaire.class));
@@ -168,15 +170,15 @@ public class CreateurRegle extends VBox {
         minutesDepuis.setPrefWidth(80);
         minutesDepuis.setEditable(true);
         minutesDepuis.disableProperty().bind(depuis.selectedProperty().not());
-        depuis.setTooltip(new Tooltip("La condition doit rester vraie tout ce temps, par exemple "
-                + "« aucun mouvement depuis 10 min »."));
-        Button ajouterCondition = new Button("+ Ajouter la condition");
+        depuis.setTooltip(new Tooltip(Messages.t("createur.depuis.aide")));
+        Button ajouterCondition = new Button(Messages.t("createur.ajouterCondition"));
         ajouterCondition.getStyleClass().add("bouton-secondaire");
         ajouterCondition.setMinWidth(Region.USE_PREF_SIZE);
         ajouterCondition.setOnAction(e -> ajouterCondition());
         Region espaceDepuis = new Region();
         HBox.setHgrow(espaceDepuis, Priority.ALWAYS);
-        HBox ligneDepuis = new HBox(8, depuis, minutesDepuis, new Label("min"), espaceDepuis, ajouterCondition);
+        HBox ligneDepuis = new HBox(8, depuis, minutesDepuis, new Label(Messages.t("createur.min")),
+                espaceDepuis, ajouterCondition);
         ligneDepuis.setAlignment(Pos.CENTER_LEFT);
 
         brouillon.getStyleClass().add("liste-actions");
@@ -185,13 +187,13 @@ public class CreateurRegle extends VBox {
         lienOu.setToggleGroup(groupeLien);
         lienEt.setSelected(true);
         groupeLien.selectedToggleProperty().addListener((obs, ancien, choix) -> mettreAJourApercu());
-        Label agitQuand = new Label("La règle agit quand les conditions sont");
+        Label agitQuand = new Label(Messages.t("createur.agitQuand"));
         agitQuand.getStyleClass().add("texte-secondaire");
         ligneLien = new HBox(14, agitQuand, lienEt, lienOu);
         ligneLien.setAlignment(Pos.CENTER_LEFT);
 
         // ----- ALORS : une cible, puis une action (et sa valeur éventuelle) -----
-        choixCible.setPromptText("Cible");
+        choixCible.setPromptText(Messages.t("createur.cible"));
         choixCible.setVisibleRowCount(14);
         choixCible.setMaxWidth(Double.MAX_VALUE);
         HBox.setHgrow(choixCible, Priority.ALWAYS);
@@ -204,7 +206,8 @@ public class CreateurRegle extends VBox {
                 setText(vide || cible == null ? choixCible.getPromptText() : cible.libelle().strip());
             }
         });
-        choixAction.setPromptText("Action");
+        choixAction.setPromptText(Messages.t("createur.action"));
+        choixAction.setConverter(Libelles.convertisseurModeles());
         choixAction.setPrefWidth(230);
         choixValeur.setPrefWidth(100);
         choixValeur.setMinWidth(90);
@@ -220,17 +223,16 @@ public class CreateurRegle extends VBox {
         // ----- Priorité et anti-rebond (T6.5) -----
         choixPriorite.getItems().setAll(Priorite.values());
         choixPriorite.setValue(Priorite.NORMALE);
-        choixPriorite.setTooltip(new Tooltip("Si deux règles veulent commander le même appareil, "
-                + "la plus prioritaire l'emporte. « Haute » est faite pour la sécurité."));
+        choixPriorite.setConverter(Libelles.convertisseur(Libelles::priorite));
+        choixPriorite.setTooltip(new Tooltip(Messages.t("createur.priorite.aide")));
         choixAntiRebond.setPrefWidth(80);
         choixAntiRebond.setEditable(true);
-        choixAntiRebond.setTooltip(new Tooltip("Délai minimal entre deux déclenchements. Pendant ce délai, "
-                + "les appareils commandés sont réservés : pas de clignotement si deux règles se contredisent."));
-        Label libellePriorite = new Label("Priorité");
-        Label libelleAntiRebond = new Label("Anti-rebond");
+        choixAntiRebond.setTooltip(new Tooltip(Messages.t("createur.antiRebond.aide")));
+        Label libellePriorite = new Label(Messages.t("createur.priorite"));
+        Label libelleAntiRebond = new Label(Messages.t("createur.antiRebond"));
         HBox.setMargin(libelleAntiRebond, new Insets(0, 0, 0, 18));
         HBox ligneReglages = new HBox(10, libellePriorite, choixPriorite, libelleAntiRebond, choixAntiRebond,
-                new Label("min"));
+                new Label(Messages.t("createur.min")));
         ligneReglages.setAlignment(Pos.CENTER_LEFT);
 
         apercu.getStyleClass().add("apercu-regle");
@@ -240,13 +242,13 @@ public class CreateurRegle extends VBox {
         erreur.setWrapText(true);
         masquerErreur();
 
-        Button annuler = new Button("Annuler");
+        Button annuler = new Button(Messages.t("commun.annuler"));
         annuler.getStyleClass().add("bouton-secondaire");
         annuler.setOnAction(e -> {
             vider();
             surAnnulation.run();
         });
-        Button enregistrer = new Button("Enregistrer la règle");
+        Button enregistrer = new Button(Messages.t("createur.enregistrerRegle"));
         enregistrer.getStyleClass().add("bouton-principal");
         enregistrer.setOnAction(e -> enregistrer());
         Region espace = new Region();
@@ -255,11 +257,11 @@ public class CreateurRegle extends VBox {
         boutons.setAlignment(Pos.CENTER_LEFT);
 
         getChildren().addAll(titre, champNom,
-                entete("SI", "mot-cle-si", "Quand la maison doit-elle agir ? Ajoutez une ou plusieurs conditions."),
+                entete(Messages.t("regle.si"), "mot-cle-si", Messages.t("createur.si.aide")),
                 ligneType, ligneDepuis, brouillon, ligneLien,
-                entete("ALORS", "mot-cle-alors", "Que doit-elle faire ?"),
+                entete(Messages.t("regle.alors"), "mot-cle-alors", Messages.t("createur.alors.aide")),
                 ligneAction,
-                entete("RÉGLAGES", "mot-cle-reglages", "En cas de conflit entre deux règles (T6.5)"),
+                entete(Messages.t("createur.reglages"), "mot-cle-reglages", Messages.t("createur.reglages.aide")),
                 ligneReglages, apercu, erreur, boutons);
         rafraichirCibles();
         afficherBrouillon();
@@ -284,7 +286,7 @@ public class CreateurRegle extends VBox {
     public void rafraichirCibles() {
         Cible avant = choixCible.getValue();
         List<Cible> liste = new ArrayList<>();
-        liste.add(new Cible("🏠  Toute la maison", maison, null));
+        liste.add(new Cible(Messages.t("createur.toutelamaison"), maison, null));
         for (Piece piece : maison.getPieces()) {
             if (!FabriqueActions.actionsPossibles(piece).isEmpty()) {
                 liste.add(new Cible("▸  " + piece.getNom(), piece, null));
@@ -297,7 +299,7 @@ public class CreateurRegle extends VBox {
             }
         }
         for (Scenario scenario : scenarios.getScenarios()) {
-            liste.add(new Cible("▶  Scénario « " + scenario.getNom() + " »", null, scenario));
+            liste.add(new Cible("▶  " + Messages.t("createur.scenario", Libelles.cite(scenario.getNom())), null, scenario));
         }
         choixCible.getItems().setAll(liste);
         if (avant != null && liste.contains(avant)) {
@@ -349,15 +351,14 @@ public class CreateurRegle extends VBox {
     private void afficherBrouillon() {
         brouillon.getChildren().clear();
         if (conditions.isEmpty()) {
-            Label vide = new Label("Aucune condition pour l'instant : choisissez-en une ci-dessus, "
-                    + "puis cliquez sur « + Ajouter la condition ».");
+            Label vide = new Label(Messages.t("createur.aucuneCondition"));
             vide.getStyleClass().add("texte-secondaire");
             vide.setWrapText(true);
             brouillon.getChildren().add(vide);
         }
         for (int i = 0; i < conditions.size(); i++) {
             Condition condition = conditions.get(i);
-            Label texte = new Label((i + 1) + ".  " + condition.decrire());
+            Label texte = new Label((i + 1) + ".  " + Libelles.condition(condition));
             texte.getStyleClass().add("ligne-action");
             texte.setWrapText(true);
             Region espace = new Region();
@@ -404,11 +405,12 @@ public class CreateurRegle extends VBox {
         String alors;
         try {
             Action action = actionChoisie();
-            alors = action == null ? "…" : action.decrire();
+            alors = action == null ? "…" : Libelles.action(action);
         } catch (IllegalArgumentException e) {
             alors = "…";
         }
-        apercu.setText("Aperçu :  SI " + (condition == null ? "…" : condition.decrire()) + "  ALORS " + alors);
+        apercu.setText(Messages.t("createur.apercu") + "  " + Messages.t("regle.si") + " "
+                + (condition == null ? "…" : Libelles.condition(condition)) + "  " + Messages.t("regle.alors") + " " + alors);
     }
 
     /**
@@ -420,7 +422,7 @@ public class CreateurRegle extends VBox {
         try {
             String nom = champNom.getText() == null ? "" : champNom.getText();
             if (nom.isBlank()) {
-                throw new IllegalArgumentException("Donnez un nom à la règle.");
+                throw new IllegalArgumentException(Messages.t("createur.donnezNom"));
             }
             if (conditions.isEmpty()) {
                 ajouterCondition();
@@ -430,7 +432,7 @@ public class CreateurRegle extends VBox {
             }
             Action action = actionChoisie();
             if (action == null) {
-                throw new IllegalArgumentException("Choisissez ce que la maison doit faire (partie ALORS).");
+                throw new IllegalArgumentException(Messages.t("createur.choisissezAction"));
             }
             Regle regle = new Regle(nom, conditionComplete(), action, choixPriorite.getValue(),
                     Duration.ofMinutes(choixAntiRebond.getValue()));
@@ -538,7 +540,7 @@ public class CreateurRegle extends VBox {
         final ComboBox<Boolean> attendu = new ComboBox<>();
 
         EditeurDetection(List<CapteurBinaire> capteurs) {
-            super("Détection (mouvement, ouverture, fumée)");
+            super(Messages.t("createur.cond.detection"));
             capteur.getItems().setAll(capteurs);
             capteur.setConverter(convertisseur());
             capteur.setPrefWidth(240);
@@ -548,7 +550,7 @@ public class CreateurRegle extends VBox {
                 @Override
                 public String toString(Boolean detection) {
                     return detection == null || capteur.getValue() == null ? ""
-                            : ConditionDetection.texte(capteur.getValue(), detection);
+                            : Libelles.detection(capteur.getValue(), detection);
                 }
 
                 @Override
@@ -573,7 +575,7 @@ public class CreateurRegle extends VBox {
         @Override
         Condition creer() {
             if (capteur.getValue() == null) {
-                throw new IllegalArgumentException("Choisissez le capteur à surveiller.");
+                throw new IllegalArgumentException(Messages.t("createur.choisissezCapteur"));
             }
             return new ConditionDetection(capteur.getValue(), attendu.getValue());
         }
@@ -588,7 +590,7 @@ public class CreateurRegle extends VBox {
         final Label unite = new Label();
 
         EditeurMesure(List<CapteurNumerique> capteurs) {
-            super("Mesure d'un capteur (température...)");
+            super(Messages.t("createur.cond.mesure"));
             capteur.getItems().setAll(capteurs);
             capteur.setConverter(convertisseur());
             capteur.setPrefWidth(240);
@@ -619,7 +621,7 @@ public class CreateurRegle extends VBox {
         @Override
         Condition creer() {
             if (capteur.getValue() == null) {
-                throw new IllegalArgumentException("Choisissez le capteur à surveiller.");
+                throw new IllegalArgumentException(Messages.t("createur.choisissezCapteur"));
             }
             return new ConditionSeuil(capteur.getValue(), comparateur.getValue(), seuil.getValue());
         }
@@ -634,9 +636,9 @@ public class CreateurRegle extends VBox {
         final Spinner<Integer> minuteFin = spinnerMinute();
 
         EditeurHeure() {
-            super("Plage horaire");
-            champs.getChildren().addAll(new Label("entre"), heureDebut, new Label(":"), minuteDebut,
-                    new Label("et"), heureFin, new Label(":"), minuteFin);
+            super(Messages.t("createur.cond.heure"));
+            champs.getChildren().addAll(new Label(Messages.t("createur.entre")), heureDebut, new Label(":"), minuteDebut,
+                    new Label(Messages.t("createur.et")), heureFin, new Label(":"), minuteFin);
         }
 
         @Override
@@ -653,23 +655,24 @@ public class CreateurRegle extends VBox {
         final ComboBox<EtatAppareil> etat = new ComboBox<>();
 
         EditeurEtat(List<Appareil> appareils) {
-            super("État d'un appareil");
+            super(Messages.t("createur.cond.etat"));
             appareil.getItems().setAll(appareils);
             appareil.setConverter(convertisseur());
             appareil.setPrefWidth(240);
             appareil.setVisibleRowCount(12);
             etat.getItems().setAll(EtatAppareil.values());
             etat.setValue(EtatAppareil.ALLUME);
+            etat.setConverter(Libelles.convertisseur(Libelles::etat));
             if (!appareils.isEmpty()) {
                 appareil.setValue(appareils.get(0));
             }
-            champs.getChildren().addAll(appareil, new Label("est"), etat);
+            champs.getChildren().addAll(appareil, new Label(Messages.t("createur.est")), etat);
         }
 
         @Override
         Condition creer() {
             if (appareil.getValue() == null) {
-                throw new IllegalArgumentException("Choisissez l'appareil à surveiller.");
+                throw new IllegalArgumentException(Messages.t("createur.choisissezAppareil"));
             }
             return new ConditionEtatAppareil(appareil.getValue(), etat.getValue());
         }

@@ -18,17 +18,17 @@
             fitToWidth="true" hbarPolicy="NEVER" styleClass="defilement">
     <VBox styleClass="vue">
         <HBox styleClass="barre-analyses">
-            <Label text="Modèle de prévision" styleClass="texte-secondaire"/>
+            <Label text="%analyses.choixPrevision" styleClass="texte-secondaire"/>
             <ComboBox fx:id="choixPredicteur"/>
             <Region prefWidth="10"/>
-            <Label text="Détection des anomalies" styleClass="texte-secondaire"/>
+            <Label text="%analyses.choixDetection" styleClass="texte-secondaire"/>
             <ComboBox fx:id="choixDetecteur"/>
         </HBox>
 
         <HBox fx:id="statistiques" styleClass="rangee-statistiques"/>
 
         <VBox styleClass="carte">
-            <Label text="Consommation réelle et prévue" styleClass="titre-carte"/>
+            <Label text="%analyses.titrePrevision" styleClass="titre-carte"/>
             <Label fx:id="sousTitrePrevision" styleClass="texte-secondaire" wrapText="true"/>
             <Label fx:id="messagePrevision" wrapText="true" maxWidth="Infinity"/>
             <StackPane fx:id="zonePrevision"/>
@@ -37,16 +37,16 @@
 
         <HBox styleClass="rangee-cartes">
             <VBox styleClass="carte" HBox.hgrow="ALWAYS" maxWidth="Infinity" prefWidth="400">
-                <Label text="Précision des modèles" styleClass="titre-carte"/>
-                <Label text="Chaque modèle prédit la dernière journée sans l'avoir vue, puis on compare au réel. MAE : erreur moyenne par heure ; RMSE : pareil, mais les grosses erreurs comptent davantage."
+                <Label text="%analyses.titrePrecision" styleClass="titre-carte"/>
+                <Label text="%analyses.explicationPrecision"
                        styleClass="texte-secondaire" wrapText="true"/>
                 <VBox fx:id="listeModeles" styleClass="liste-consommation"/>
             </VBox>
             <VBox styleClass="carte" HBox.hgrow="ALWAYS" maxWidth="Infinity" prefWidth="400">
                 <HBox styleClass="entete-analyses">
-                    <Label text="Anomalies récentes" styleClass="titre-carte" minWidth="-Infinity"/>
+                    <Label text="%analyses.titreAnomalies" styleClass="titre-carte" minWidth="-Infinity"/>
                     <Region HBox.hgrow="ALWAYS"/>
-                    <Button fx:id="boutonVerifier" text="Tester la détection" styleClass="bouton-secondaire"
+                    <Button fx:id="boutonVerifier" text="%analyses.tester" styleClass="bouton-secondaire"
                             minWidth="-Infinity"/>
                 </HBox>
                 <Label fx:id="descriptionDetecteur" styleClass="texte-secondaire" wrapText="true"/>
@@ -56,15 +56,15 @@
         </HBox>
 
         <VBox styleClass="carte">
-            <Label text="Conseils pour économiser" styleClass="titre-carte"/>
+            <Label text="%analyses.titreConseils" styleClass="titre-carte"/>
             <Label fx:id="resumeConseils" styleClass="texte-secondaire" wrapText="true"/>
             <Label fx:id="messageConseils" wrapText="true" maxWidth="Infinity"/>
             <VBox fx:id="listeConseils" styleClass="liste-conseils"/>
         </VBox>
 
         <VBox styleClass="carte">
-            <Label text="Règles suggérées d'après vos habitudes" styleClass="titre-carte"/>
-            <Label text="L'IA repère vos gestes répétés et les appareils oubliés, puis propose une règle prête à l'emploi. Rien n'est créé sans votre accord."
+            <Label text="%analyses.titreSuggestions" styleClass="titre-carte"/>
+            <Label text="%analyses.explicationSuggestions"
                    styleClass="texte-secondaire" wrapText="true"/>
             <Label fx:id="messageSuggestions" wrapText="true" maxWidth="Infinity"/>
             <VBox fx:id="listeSuggestions" styleClass="liste-conseils"/>

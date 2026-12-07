@@ -234,6 +234,21 @@ public class Regle {
     }
 
     /**
+     * Remet les statistiques d'une règle rechargée depuis une sauvegarde (T11.1).
+     *
+     * @param nombre  le nombre de déclenchements déjà comptés (positif ou nul)
+     * @param dernier le dernier déclenchement, ou {@code null} si elle n'a jamais agi
+     * @throws IllegalArgumentException si le nombre est négatif
+     */
+    public synchronized void restaurerStatistiques(int nombre, LocalDateTime dernier) {
+        if (nombre < 0) {
+            throw new IllegalArgumentException("Le nombre de déclenchements ne peut pas être négatif : " + nombre);
+        }
+        this.nombreDeclenchements = nombre;
+        this.dernierDeclenchement = dernier;
+    }
+
+    /**
      * Indique si la règle attend qu'un appareil soit libéré par une autre règle (T6.5).
      *
      * @return l'attente en cours, ou vide si la règle n'attend pas

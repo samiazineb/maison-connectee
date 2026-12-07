@@ -15,6 +15,7 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 
+import ma.projet.maisonconnectee.i18n.Messages;
 import ma.projet.maisonconnectee.consommation.BilanCout;
 import ma.projet.maisonconnectee.consommation.Tarif;
 import ma.projet.maisonconnectee.domain.Appareil;
@@ -40,10 +41,10 @@ public class ControleurTableauDeBord implements EcranRafraichissable {
     private final IndicateursMaison indicateurs;
     // Le coût suit le tarif choisi dans l'écran « Consommation » (phase 7).
 
-    private final CarteStatistique carteAllumes = new CarteStatistique("💡", "Appareils allumés", "violet");
-    private final CarteStatistique carteConso = new CarteStatistique("⚡", "Consommation actuelle", "cyan");
-    private final CarteStatistique carteTemperature = new CarteStatistique("🌡", "Température moyenne", "vert");
-    private final CarteStatistique carteCout = new CarteStatistique("💰", "Coût depuis le début", "orange");
+    private final CarteStatistique carteAllumes = new CarteStatistique("💡", Messages.t("tableau.allumes"), "violet");
+    private final CarteStatistique carteConso = new CarteStatistique("⚡", Messages.t("tableau.consoActuelle"), "cyan");
+    private final CarteStatistique carteTemperature = new CarteStatistique("🌡", Messages.t("tableau.temperature"), "vert");
+    private final CarteStatistique carteCout = new CarteStatistique("💰", Messages.t("tableau.cout"), "orange");
 
     // Appareils actuellement listés dans « Appareils allumés » (pour ne reconstruire la liste
     // que si elle change).
@@ -76,7 +77,7 @@ public class ControleurTableauDeBord implements EcranRafraichissable {
             statistiques.getChildren().add(carte);
         }
         rafraichir();
-        contexte.getBus().abonner(TicTacEvenement.class, e -> Platform.runLater(this::rafraichir));
+        contexte.getBusEcrans().abonner(TicTacEvenement.class, e -> Platform.runLater(this::rafraichir));
     }
 
     /** Recalcule tous les indicateurs et met l'écran à jour. */
@@ -89,18 +90,19 @@ public class ControleurTableauDeBord implements EcranRafraichissable {
 
     private void afficherStatistiques() {
         carteAllumes.afficher(String.valueOf(indicateurs.nombreAllumes()),
-                "sur " + indicateurs.nombrePilotables() + " appareils pilotables");
+                Messages.t("tableau.surPilotables", indicateurs.nombrePilotables()));
 
         double watts = indicateurs.puissanceActuelle();
         carteConso.afficher(formaterPuissance(watts),
-                String.format(Locale.ROOT, "≈ %.2f MAD / heure", watts / 1000 * contexte.getTarif().prixKwh(contexte.getHorloge().maintenant())));
+                Messages.t("tableau.parHeure", String.format(Locale.ROOT, "%.2f",
+                        watts / 1000 * contexte.getTarif().prixKwh(contexte.getHorloge().maintenant()))));
 
         OptionalDouble temperature = indicateurs.temperatureMoyenne();
         if (temperature.isPresent()) {
             carteTemperature.afficher(String.format(Locale.ROOT, "%.1f °C", temperature.getAsDouble()),
                     IndicateursMaison.confort(temperature.getAsDouble()));
         } else {
-            carteTemperature.afficher("—", "aucun capteur de température");
+            carteTemperature.afficher("—", Messages.t("tableau.sansCapteur"));
         }
 
         Tarif tarif = contexte.getTarif();
@@ -108,7 +110,8 @@ public class ControleurTableauDeBord implements EcranRafraichissable {
         BilanCout bilan = contexte.getHistorique().bilan(contexte.getHistorique().getOrigine(),
                 contexte.getHorloge().maintenant().plusSeconds(1), tarif);
         carteCout.afficher(String.format(Locale.ROOT, "%.2f MAD", bilan.cout()),
-                String.format(Locale.ROOT, "%.3f kWh · %s", bilan.energie(), tarif.getNom().toLowerCase(Locale.ROOT)));
+                String.format(Locale.ROOT, "%.3f kWh · %s", bilan.energie(),
+                        Libelles.tarif(tarif).toLowerCase(Messages.locale())));
     }
 
     private void afficherAllumes() {
@@ -121,7 +124,7 @@ public class ControleurTableauDeBord implements EcranRafraichissable {
         vmAllumes.clear();
         listeAllumes.getChildren().clear();
         if (allumes.isEmpty()) {
-            Label vide = new Label("Tout est éteint.");
+            Label vide = new Label(Messages.t("tableau.toutEteint"));
             vide.getStyleClass().add("texte-secondaire");
             listeAllumes.getChildren().add(vide);
             return;
@@ -139,7 +142,7 @@ public class ControleurTableauDeBord implements EcranRafraichissable {
         icone.getStyleClass().add("icone-appareil");
         Label nom = new Label(appareil.getNom());
         nom.getStyleClass().add("nom-appareil");
-        Label piece = new Label(appareil.getPiece().map(Piece::getNom).orElse("sans pièce"));
+        Label piece = new Label(appareil.getPiece().map(Piece::getNom).orElse(Messages.t("commun.sansPiece")));
         piece.getStyleClass().add("details-appareil");
         VBox textes = new VBox(2, nom, piece);
         HBox.setHgrow(textes, Priority.ALWAYS);

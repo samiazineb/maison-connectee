@@ -15,6 +15,8 @@ import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.util.Duration;
 
+import ma.projet.maisonconnectee.ui.Libelles;
+import ma.projet.maisonconnectee.i18n.Messages;
 import ma.projet.maisonconnectee.regle.Regle;
 import ma.projet.maisonconnectee.regle.RegleBloqueeEvenement;
 import ma.projet.maisonconnectee.regle.RegleDeclencheeEvenement;
@@ -61,17 +63,17 @@ public class CarteRegle extends VBox {
         });
         Label nom = new Label(regle.getNom());
         nom.getStyleClass().add("titre-carte");
-        Label delai = new Label("Anti-rebond : " + formater(regle.getAntiRebond()));
+        Label delai = new Label(Messages.t("regle.antiRebond", formater(regle.getAntiRebond())));
         delai.getStyleClass().add("texte-secondaire");
-        delai.setTooltip(new Tooltip("Délai minimal entre deux déclenchements de la règle. Pendant ce délai, "
-                + "les appareils qu'elle commande sont réservés : une règle moins prioritaire doit attendre."));
+        delai.setTooltip(new Tooltip(Messages.t("regle.antiRebond.aide")));
         VBox titres = new VBox(2, nom, delai);
         Region espace = new Region();
         HBox.setHgrow(espace, Priority.ALWAYS);
-        Label priorite = new Label("Priorité " + regle.getPriorite().getLibelle().toLowerCase());
+        Label priorite = new Label(Messages.t("regle.priorite",
+                Libelles.priorite(regle.getPriorite()).toLowerCase(Messages.locale())));
         priorite.getStyleClass().addAll("badge-priorite", "priorite-" + regle.getPriorite().name().toLowerCase());
         interrupteur.setSelectionne(regle.isActive());
-        Tooltip.install(interrupteur, new Tooltip("Activer ou désactiver la règle"));
+        Tooltip.install(interrupteur, new Tooltip(Messages.t("regle.interrupteur")));
         interrupteur.selectionneProperty().addListener((obs, ancien, active) -> {
             regle.setActive(active);
             mettreAJour();
@@ -81,8 +83,8 @@ public class CarteRegle extends VBox {
 
         // SI ... ALORS ...
         VBox corps = new VBox(8,
-                ligne("SI", "mot-cle-si", regle.getCondition().decrire()),
-                ligne("ALORS", "mot-cle-alors", regle.getAction().decrire()));
+                ligne(Messages.t("regle.si"), "mot-cle-si", Libelles.condition(regle.getCondition())),
+                ligne(Messages.t("regle.alors"), "mot-cle-alors", Libelles.action(regle.getAction())));
         corps.getStyleClass().add("corps-regle");
 
         // Bandeau d'attente (T6.5), affiché seulement quand un appareil est réservé par une autre règle
@@ -94,7 +96,7 @@ public class CarteRegle extends VBox {
         statut.getStyleClass().add("texte-secondaire");
         Region espacePied = new Region();
         HBox.setHgrow(espacePied, Priority.ALWAYS);
-        Button boutonSupprimer = new Button("Supprimer");
+        Button boutonSupprimer = new Button(Messages.t("commun.supprimer"));
         boutonSupprimer.getStyleClass().add("bouton-lien");
         boutonSupprimer.setMinWidth(Region.USE_PREF_SIZE);
         boutonSupprimer.setOnAction(e -> supprimer.accept(regle));
@@ -132,12 +134,11 @@ public class CarteRegle extends VBox {
         int fois = regle.getNombreDeclenchements();
         String texte;
         if (!regle.isActive()) {
-            texte = "Désactivée";
+            texte = Messages.t("regle.desactivee");
         } else if (fois == 0) {
-            texte = "En veille : jamais déclenchée";
+            texte = Messages.t("regle.jamais");
         } else {
-            texte = "Déclenchée " + fois + " fois · dernière à "
-                    + regle.getDernierDeclenchement().map(HEURE::format).orElse("?");
+            texte = Messages.t("regle.declenchee", fois, regle.getDernierDeclenchement().map(HEURE::format).orElse("?"));
         }
         if (derniereErreur != null && regle.isActive()) {
             texte += "  ⚠ " + derniereErreur;
@@ -150,8 +151,8 @@ public class CarteRegle extends VBox {
         attente.setVisible(enAttente);
         attente.setManaged(enAttente);
         if (enAttente) {
-            attente.setText("⏳ En attente : « " + blocage.appareil().getNom() + " » est commandé par « "
-                    + blocage.bloquante().getNom() + " »");
+            attente.setText("⏳ " + Messages.t("regle.enAttente", Libelles.cite(blocage.appareil().getNom()),
+                    Libelles.cite(blocage.bloquante().getNom())));
         }
     }
 
@@ -171,13 +172,9 @@ public class CarteRegle extends VBox {
     private static String formater(java.time.Duration duree) {
         long minutes = duree.toMinutes();
         if (minutes == 0) {
-            return "aucun";
+            return Messages.t("regle.antiRebond.aucun");
         }
-        if (minutes < 60) {
-            return minutes + " min";
-        }
-        long reste = minutes % 60;
-        return minutes / 60 + " h" + (reste == 0 ? "" : " " + String.format("%02d", reste));
+        return Libelles.duree(duree);
     }
 
     // ----- Accès pour les tests -----

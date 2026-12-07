@@ -40,6 +40,7 @@ import javafx.util.StringConverter;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import ma.projet.maisonconnectee.i18n.Messages;
 import ma.projet.maisonconnectee.consommation.HistoriqueConsommation;
 import ma.projet.maisonconnectee.consommation.Tarif;
 import ma.projet.maisonconnectee.domain.Appareil;
@@ -90,21 +91,21 @@ public class ControleurAnalyses implements EcranRafraichissable {
     private static final DateTimeFormatter JOUR_HEURE = DateTimeFormatter.ofPattern("dd/MM HH'h'");
     private static final DateTimeFormatter HEURE = DateTimeFormatter.ofPattern("HH'h'");
     private static final DateTimeFormatter JOUR_COURT = DateTimeFormatter.ofPattern("EEE d MMM", Locale.FRENCH);
+    private static final DateTimeFormatter JOUR_LONG = DateTimeFormatter.ofPattern("EEEE d MMMM");
     private static final int HEURES_PASSEES = 48;
     private static final String SUCCES = "message-succes";
     private static final String ALERTE = "message-alerte";
     private static final String INFO = "message-info";
-    private static final String ACCELERER =
-            "Astuce : accélérez le temps (bouton ⏩, jusqu'à ×3600 = une heure par seconde) pour remplir l'historique plus vite.";
+    private static final String ACCELERER = "analyses.accelerer";
 
     private final ContexteApplication contexte;
     private final ServiceIA ia;
     private final HistoriqueConsommation historique;
 
-    private final CarteStatistique cartePrevision = new CarteStatistique("📅", "Prévision pour demain", "violet");
-    private final CarteStatistique carteErreur = new CarteStatistique("🎯", "Erreur moyenne (MAE)", "cyan");
-    private final CarteStatistique carteAnomalies = new CarteStatistique("⚠", "Anomalies sur 7 jours", "orange");
-    private final CarteStatistique carteEconomies = new CarteStatistique("🌱", "Économies possibles", "vert");
+    private final CarteStatistique cartePrevision = new CarteStatistique("📅", Messages.t("analyses.prevision"), "violet");
+    private final CarteStatistique carteErreur = new CarteStatistique("🎯", Messages.t("analyses.erreur"), "cyan");
+    private final CarteStatistique carteAnomalies = new CarteStatistique("⚠", Messages.t("analyses.anomalies"), "orange");
+    private final CarteStatistique carteEconomies = new CarteStatistique("🌱", Messages.t("analyses.economies"), "vert");
 
     private final NumberAxis axeTemps = new NumberAxis();
     private final NumberAxis axeEnergie = new NumberAxis();
@@ -179,14 +180,14 @@ public class ControleurAnalyses implements EcranRafraichissable {
         }
         creerGraphique();
         boutonVerifier.setOnAction(e -> verifierDetection());
-        boutonVerifier.setTooltip(new Tooltip("Ajoute un pic de " + Formats.kwh(ServiceIA.PIC_DE_VERIFICATION_KWH)
-                + " à la dernière heure, sur une copie des données, et regarde si le détecteur le signale."));
+        boutonVerifier.setTooltip(new Tooltip(Messages.t("analyses.verifier.aide",
+                Formats.kwh(ServiceIA.PIC_DE_VERIFICATION_KWH))));
         for (Label message : List.of(messagePrevision, resultatVerification, messageConseils, messageSuggestions)) {
             montrer(message, false);
         }
         rafraichir();
         // Les battements arrivent sur le fil de l'horloge : on revient sur le fil JavaFX pour afficher.
-        contexte.getBus().abonner(TicTacEvenement.class, e -> Platform.runLater(() -> {
+        contexte.getBusEcrans().abonner(TicTacEvenement.class, e -> Platform.runLater(() -> {
             if (statistiques.getScene() != null) { // écran affiché
                 actualiser(false);
             }
@@ -252,13 +253,13 @@ public class ControleurAnalyses implements EcranRafraichissable {
                 return 0;
             }
         });
-        axeEnergie.setLabel("kWh par heure");
+        axeEnergie.setLabel(Messages.t("analyses.kwhParHeure"));
         axeEnergie.setForceZeroInRange(true);
         axeEnergie.setMinorTickVisible(false);
         zonePrevision.getChildren().add(graphique);
         legendePrevision.getChildren().addAll(
-                elementLegende("trait-reel", "Consommation réelle"),
-                elementLegende("trait-prevu", "Prévision jusqu'à la fin de demain"));
+                elementLegende("trait-reel", Messages.t("analyses.reel")),
+                elementLegende("trait-prevu", Messages.t("analyses.prevu")));
     }
 
     private static HBox elementLegende(String style, String texte) {
@@ -309,25 +310,26 @@ public class ControleurAnalyses implements EcranRafraichissable {
             reel = ia.serieHoraire(maintenant, ServiceIA.PROFONDEUR);
         } catch (RuntimeException e) {
             log.warn("Prévision impossible", e);
-            probleme = "La prévision a échoué : " + e.getMessage();
+            probleme = Messages.t("analyses.previsionEchec", e.getMessage());
             reel = ia.serieHoraire(maintenant, ServiceIA.PROFONDEUR);
         }
         modeleUtilise = prevision == null ? null : prevision.modeleUtilise();
 
         if (prevision == null) {
-            cartePrevision.afficher("—", "il faut 24 h d'historique");
-            carteErreur.afficher("—", "il faut 48 h d'historique");
+            cartePrevision.afficher("—", Messages.t("analyses.il24h"));
+            carteErreur.afficher("—", Messages.t("analyses.il48h"));
             sousTitrePrevision.setText(ia.getPredicteur().getNom() + " : " + ia.getPredicteur().decrire());
-            afficherMessage(messagePrevision, probleme + " " + ACCELERER, INFO);
+            afficherMessage(messagePrevision, probleme + " " + Messages.t(ACCELERER), INFO);
         } else {
             cartePrevision.afficher(Formats.kwh(prevision.energie()),
-                    "≈ " + Formats.mad(prevision.cout()) + " · " + prevision.jour().format(JOUR_COURT));
+                    "≈ " + Formats.mad(prevision.cout()) + " · "
+                            + prevision.jour().format(JOUR_COURT.withLocale(Messages.locale())));
             Metriques erreur = prevision.erreur();
             if (erreur == null) {
-                carteErreur.afficher("—", "il faut 48 h d'historique");
-                afficherMessage(messagePrevision, prevision.pourquoiPasErreur() + " " + ACCELERER, INFO);
+                carteErreur.afficher("—", Messages.t("analyses.il48h"));
+                afficherMessage(messagePrevision, prevision.pourquoiPasErreur() + " " + Messages.t(ACCELERER), INFO);
             } else {
-                carteErreur.afficher(Formats.kwh(erreur.mae()), "RMSE " + Formats.kwh(erreur.rmse()) + " sur 24 h");
+                carteErreur.afficher(Formats.kwh(erreur.mae()), Messages.t("analyses.rmse", Formats.kwh(erreur.rmse())));
                 montrer(messagePrevision, false);
             }
             sousTitrePrevision.setText(texteModele(prevision));
@@ -339,22 +341,20 @@ public class ControleurAnalyses implements EcranRafraichissable {
     private static String texteModele(Prevision prevision) {
         Predicteur choisi = prevision.modele();
         Predicteur utilise = prevision.modeleUtilise();
-        String texte = "Prévision du " + Formats.jour(prevision.jour().atStartOfDay()) + " : "
-                + Formats.kwh(prevision.energie()) + ", ≈ " + Formats.mad(prevision.cout()) + ". ";
+        String texte = Messages.t("analyses.previsionDu",
+                prevision.jour().format(JOUR_LONG.withLocale(Messages.locale())),
+                Formats.kwh(prevision.energie()), Formats.mad(prevision.cout())) + " ";
         if (choisi == utilise) {
-            texte += "Modèle « " + utilise.getNom() + " » : " + utilise.decrire();
+            texte += Messages.t("analyses.modele", Libelles.cite(utilise.getNom())) + " " + utilise.decrire();
         } else if (prevision.erreur() == null) {
-            texte += "Modèle automatique : il faut 48 h d'historique pour comparer les modèles ; en attendant, « "
-                    + utilise.getNom() + " » est utilisé. " + utilise.decrire();
+            texte += Messages.t("analyses.modeleAttente", Libelles.cite(utilise.getNom())) + " " + utilise.decrire();
         } else {
-            texte += "Modèle automatique : « " + utilise.getNom() + " » s'est le moins trompé sur la dernière journée. "
-                    + utilise.decrire();
+            texte += Messages.t("analyses.modeleMeilleur", Libelles.cite(utilise.getNom())) + " " + utilise.decrire();
         }
         int corrigees = prevision.heuresCorrigees();
         if (corrigees > 0) {
-            texte += " " + (corrigees == 1 ? "L'heure anormale a été remplacée" : "Les " + corrigees
-                    + " heures anormales ont été remplacées") + " par la consommation habituelle avant l'apprentissage : "
-                    + "un accident ne se reproduit pas forcément le lendemain.";
+            texte += " " + (corrigees == 1 ? Messages.t("analyses.corrigee")
+                    : Messages.t("analyses.corrigees", corrigees));
         }
         return texte;
     }
@@ -424,18 +424,18 @@ public class ControleurAnalyses implements EcranRafraichissable {
             lignes = ia.comparerModeles(maintenant);
         } catch (RuntimeException e) {
             log.warn("Comparaison des modèles impossible", e);
-            listeModeles.getChildren().add(texteVide("Comparaison impossible : " + e.getMessage()));
+            listeModeles.getChildren().add(texteVide(Messages.t("analyses.comparaisonImpossible", e.getMessage())));
             return;
         }
         Predicteur meilleur = lignes.stream().filter(l -> l.metriques() != null)
                 .min(Comparator.comparingDouble(l -> l.metriques().rmse()))
                 .map(ComparaisonModele::modele).orElse(null);
         if (meilleur == null) {
-            listeModeles.getChildren().add(texteVide("Pour comparer les modèles, il faut au moins 48 h d'historique : "
-                    + "chacun prédit la dernière journée sans l'avoir vue, puis on mesure son erreur."));
+            listeModeles.getChildren().add(texteVide(Messages.t("analyses.comparer48h")));
             return;
         }
-        listeModeles.getChildren().add(ligneModele(new VBox(new Label("Modèle")), "MAE", "RMSE", "entete-modeles"));
+        listeModeles.getChildren().add(ligneModele(new VBox(new Label(Messages.t("analyses.colonneModele"))),
+                "MAE", "RMSE", "entete-modeles"));
         for (ComparaisonModele ligne : lignes) {
             Label nom = new Label(ligne.modele().getNom());
             nom.setTooltip(new Tooltip(ligne.modele().decrire()));
@@ -444,10 +444,10 @@ public class ControleurAnalyses implements EcranRafraichissable {
             VBox description = new VBox(4, nom);
             HBox badges = new HBox(6);
             if (ligne.modele() == meilleur) {
-                badges.getChildren().add(badge("★ le plus précis", "badge-meilleur"));
+                badges.getChildren().add(badge(Messages.t("analyses.plusPrecis"), "badge-meilleur"));
             }
             if (ligne.modele() == modeleUtilise) {
-                badges.getChildren().add(badge("utilisé pour la prévision", "badge-utilise"));
+                badges.getChildren().add(badge(Messages.t("analyses.utilise"), "badge-utilise"));
             }
             if (!badges.getChildren().isEmpty()) {
                 description.getChildren().add(badges);
@@ -488,27 +488,27 @@ public class ControleurAnalyses implements EcranRafraichissable {
         try {
             episodes = ia.anomalies(maintenant);
         } catch (AnalyseImpossibleException e) {
-            carteAnomalies.afficher("—", "il faut plus de 24 h d'historique");
+            carteAnomalies.afficher("—", Messages.t("analyses.plus24h"));
             episodesAffiches = null;
             listeAnomalies.getChildren().setAll(texteVide(e.getMessage()));
             return;
         } catch (RuntimeException e) {
             log.warn("Détection des anomalies impossible", e);
-            carteAnomalies.afficher("—", "détection impossible");
+            carteAnomalies.afficher("—", Messages.t("analyses.detectionImpossible"));
             episodesAffiches = null;
-            listeAnomalies.getChildren().setAll(texteVide("La détection a échoué : " + e.getMessage()));
+            listeAnomalies.getChildren().setAll(texteVide(Messages.t("analyses.detectionEchec", e.getMessage())));
             return;
         }
         carteAnomalies.afficher(String.valueOf(episodes.size()), episodes.isEmpty()
-                ? "rien d'inhabituel" : "dernière : " + Formats.jourHeure(episodes.get(0).debut()));
+                ? Messages.t("analyses.rienInhabituel")
+                        : Messages.t("analyses.derniere", Formats.jourHeure(episodes.get(0).debut())));
         if (episodes.equals(episodesAffiches)) {
             return; // rien de nouveau : on garde les lignes affichées
         }
         episodesAffiches = episodes;
         listeAnomalies.getChildren().clear();
         if (episodes.isEmpty()) {
-            listeAnomalies.getChildren().add(texteVide("Aucune anomalie : chaque heure ressemble aux mêmes heures "
-                    + "des jours précédents."));
+            listeAnomalies.getChildren().add(texteVide(Messages.t("analyses.aucuneAnomalie")));
         }
         episodes.forEach(episode -> listeAnomalies.getChildren().add(ligneAnomalie(episode)));
     }
@@ -525,12 +525,13 @@ public class ControleurAnalyses implements EcranRafraichissable {
         String periode = Formats.jourHeure(episode.debut()) + " → " + (memeJour ? fin.format(HEURE) : Formats.jourHeure(fin));
         Label titre = new Label(periode);
         titre.getStyleClass().add("titre-anomalie");
-        Label chiffres = new Label(Formats.kwh(episode.energie()) + " au lieu de " + Formats.kwh(episode.normale())
-                + " habituellement (+" + Formats.kwh(episode.energie() - episode.normale()) + ") · " + pire.explication());
+        Label chiffres = new Label(Messages.t("analyses.auLieuDe", Formats.kwh(episode.energie()),
+                Formats.kwh(episode.normale()), Formats.kwh(episode.energie() - episode.normale()))
+                + " · " + pire.explication());
         chiffres.getStyleClass().add("detail-conseil");
         chiffres.setWrapText(true);
-        String causes = episode.causes().isEmpty() ? "Cause probable : aucun appareil ne se distingue."
-                : "Causes probables : " + episode.causes().stream()
+        String causes = episode.causes().isEmpty() ? Messages.t("analyses.aucuneCause")
+                : Messages.t("analyses.causes") + " " + episode.causes().stream()
                         .map(c -> c.appareil() + " (+" + Formats.kwh(c.surplusKwh()) + ")")
                         .collect(Collectors.joining(", "));
         Label explication = new Label(causes);
@@ -549,18 +550,18 @@ public class ControleurAnalyses implements EcranRafraichissable {
     private void verifierDetection() {
         try {
             VerificationDetection verification = ia.verifierDetection(maintenant());
-            String pic = "Pic simulé de +" + Formats.kwh(ServiceIA.PIC_DE_VERIFICATION_KWH) + " le "
-                    + Formats.jourHeure(verification.instant()) + " (" + Formats.kwh(verification.valeurAvant()) + " → "
-                    + Formats.kwh(verification.valeurAvecPic()) + ")";
+            String pic = Messages.t("analyses.pic", Formats.kwh(ServiceIA.PIC_DE_VERIFICATION_KWH),
+                    Formats.jourHeure(verification.instant()), Formats.kwh(verification.valeurAvant()),
+                    Formats.kwh(verification.valeurAvecPic()));
             if (verification.signale()) {
-                afficherMessage(resultatVerification, "✓  " + pic + " : signalé, " + verification.anomalie().explication()
-                        + ". Vos vraies données ne sont pas modifiées.", SUCCES);
+                afficherMessage(resultatVerification, "✓  " + Messages.t("analyses.picSignale", pic,
+                        verification.anomalie().explication()), SUCCES);
             } else {
-                afficherMessage(resultatVerification, "✗  " + pic + " : non signalé par « "
-                        + ia.getDetecteur().getNom() + " ».", ALERTE);
+                afficherMessage(resultatVerification, "✗  " + Messages.t("analyses.picNonSignale", pic,
+                        Libelles.cite(ia.getDetecteur().getNom())), ALERTE);
             }
         } catch (AnalyseImpossibleException e) {
-            afficherMessage(resultatVerification, e.getMessage() + " " + ACCELERER, INFO);
+            afficherMessage(resultatVerification, e.getMessage() + " " + Messages.t(ACCELERER), INFO);
         }
     }
 
@@ -568,20 +569,19 @@ public class ControleurAnalyses implements EcranRafraichissable {
 
     private void afficherConseils(LocalDateTime maintenant) {
         List<Recommandation> conseils;
-        String siAucun = "Aucun conseil pour l'instant : rien ne semble gaspiller d'énergie. L'IA regarde la consommation "
-                + "des 7 derniers jours et l'état des appareils.";
+        String siAucun = Messages.t("analyses.aucunConseil");
         try {
             conseils = ia.recommandations(maintenant, contexte.getTarif());
         } catch (RuntimeException e) {
             log.warn("Conseils impossibles", e);
             conseils = List.of();
-            siAucun = "Conseils indisponibles : " + e.getMessage();
+            siAucun = Messages.t("analyses.conseilsIndisponibles", e.getMessage());
         }
         double economies = conseils.stream().mapToDouble(Recommandation::economieMadMois).sum();
         carteEconomies.afficher(economies > 0 ? String.format(Locale.ROOT, "≈ %.0f MAD", economies) : "—",
-                conseils.isEmpty() ? "aucun conseil pour l'instant"
-                        : "par mois · " + conseils.size() + (conseils.size() == 1 ? " conseil" : " conseils"));
-        resumeConseils.setText("« " + ia.getRecommandeur().getNom() + " » : " + ia.getRecommandeur().decrire());
+                conseils.isEmpty() ? Messages.t("analyses.aucunConseilCourt")
+                        : Messages.t("analyses.parMois", conseils.size()));
+        resumeConseils.setText(Libelles.cite(ia.getRecommandeur().getNom()) + " : " + ia.getRecommandeur().decrire());
         mettreAJourListe(listeConseils, cartesConseils, conseils, Recommandation::titre,
                 () -> new CarteConseil(this::appliquer), CarteConseil::afficher, siAucun);
     }
@@ -608,14 +608,14 @@ public class ControleurAnalyses implements EcranRafraichissable {
         for (Appareil appareil : contexte.getMaison().getAppareils()) {
             if (noms.contains(appareil.getNom()) && operation.sAppliqueA(appareil)) {
                 operation.appliquer(appareil);
-                faits.add("« " + appareil.getNom() + " »");
+                faits.add(Libelles.cite(appareil.getNom()));
             }
         }
-        String verbe = operation.getVerbe().toLowerCase(Locale.ROOT);
+        String verbe = Libelles.operation(operation).toLowerCase(Messages.locale());
         if (faits.isEmpty()) {
-            return new CompteRendu("⚠  Impossible de " + verbe + " : " + String.join(", ", noms), false);
+            return new CompteRendu("⚠  " + Messages.t("analyses.impossible", verbe, String.join(", ", noms)), false);
         }
-        return new CompteRendu("✓  C'est fait : " + verbe + " " + String.join(", ", faits) + ".", true);
+        return new CompteRendu("✓  " + Messages.t("analyses.fait", verbe, String.join(", ", faits)), true);
     }
 
     private CompteRendu choisirTarif(String nom) {
@@ -623,11 +623,11 @@ public class ControleurAnalyses implements EcranRafraichissable {
             if (tarif.getNom().equals(nom)) {
                 contexte.setTarif(tarif);
                 afficherPrevision(maintenant()); // le coût prévu change avec le tarif
-                return new CompteRendu("✓  Tarif « " + nom + " » choisi : tous les coûts sont maintenant calculés "
-                        + "avec ce tarif.", true);
+                return new CompteRendu("✓  " + Messages.t("analyses.tarifChoisi", Libelles.cite(Libelles.tarif(tarif))),
+                        true);
             }
         }
-        return new CompteRendu("⚠  Tarif introuvable : " + nom, false);
+        return new CompteRendu("⚠  " + Messages.t("analyses.tarifIntrouvable", nom), false);
     }
 
     // ----- T8.5 : règles suggérées -----
@@ -643,8 +643,7 @@ public class ControleurAnalyses implements EcranRafraichissable {
         }
         mettreAJourListe(listeSuggestions, cartesSuggestions, suggestions, SuggestionRegle::nom,
                 () -> new CarteSuggestion(this::creerRegle, this::ignorer), CarteSuggestion::afficher,
-                "Aucune règle à suggérer pour l'instant. L'IA repère les gestes que vous refaites à la même heure "
-                        + "(au moins 2 jours), les lampes allumées en plein jour et les appareils oubliés dans une pièce vide.");
+                Messages.t("analyses.aucuneSuggestion"));
     }
 
     private void creerRegle(SuggestionRegle suggestion) {
@@ -654,8 +653,8 @@ public class ControleurAnalyses implements EcranRafraichissable {
             afficherMessage(messageSuggestions, "⚠  " + e.getMessage(), ALERTE);
             return;
         }
-        afficherMessage(messageSuggestions, "✓  Règle « " + suggestion.nom() + " » créée. Vous la retrouvez dans l'écran "
-                + "« Règles », où vous pouvez la désactiver ou la supprimer.", SUCCES);
+        afficherMessage(messageSuggestions, "✓  " + Messages.t("analyses.regleCreee", Libelles.cite(suggestion.nom())),
+                SUCCES);
         // Elle agit tout de suite si sa condition est déjà vraie, même simulation en pause.
         contexte.getRegles().evaluer(maintenant());
         afficherSuggestions(maintenant()); // une règle qui existe n'est plus suggérée

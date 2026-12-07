@@ -68,6 +68,14 @@
             <version>3.17.0</version>
         </dependency>
 
+        <!-- Sauvegarde de l'état en JSON (T11.1). Même version que celle utilisée par le SDK
+             d'Anthropic, pour n'avoir qu'une seule copie de Jackson. -->
+        <dependency>
+            <groupId>com.fasterxml.jackson.core</groupId>
+            <artifactId>jackson-databind</artifactId>
+            <version>2.19.4</version>
+        </dependency>
+
         <!-- Logging (T0.3) : afficher des messages de diagnostic proprement -->
         <dependency>
             <groupId>org.slf4j</groupId>

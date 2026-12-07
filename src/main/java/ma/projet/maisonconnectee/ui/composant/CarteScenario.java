@@ -11,6 +11,8 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 
+import ma.projet.maisonconnectee.ui.Libelles;
+import ma.projet.maisonconnectee.i18n.Messages;
 import ma.projet.maisonconnectee.domain.action.Action;
 import ma.projet.maisonconnectee.scenario.Programmation;
 import ma.projet.maisonconnectee.scenario.ResultatExecution;
@@ -31,8 +33,8 @@ public class CarteScenario extends VBox {
     private static final String[] COULEURS = {"violet", "cyan", "vert", "orange"};
 
     private final Scenario scenario;
-    private final Button boutonActiver = new Button("▶  Activer");
-    private final Label derniereExecution = new Label("Jamais activé");
+    private final Button boutonActiver = new Button(Messages.t("scenarios.activer"));
+    private final Label derniereExecution = new Label(Messages.t("scenarios.jamais"));
 
     /**
      * Crée la carte.
@@ -51,7 +53,7 @@ public class CarteScenario extends VBox {
         pastille.getStyleClass().addAll("pastille", "pastille-" + COULEURS[rang % COULEURS.length]);
         Label nom = new Label(scenario.getNom());
         nom.getStyleClass().add("titre-carte");
-        Label nombre = new Label(scenario.getActions().size() + " action(s)");
+        Label nombre = new Label(Messages.t("scenarios.nbActions", scenario.getActions().size()));
         nombre.getStyleClass().add("texte-secondaire");
         VBox titres = new VBox(2, nom, nombre);
         Region espace = new Region();
@@ -65,7 +67,7 @@ public class CarteScenario extends VBox {
         VBox actions = new VBox(4);
         actions.getStyleClass().add("liste-actions");
         for (Action action : scenario.getActions()) {
-            Label ligne = new Label("•  " + action.decrire());
+            Label ligne = new Label("•  " + Libelles.action(action));
             ligne.getStyleClass().add("ligne-action");
             ligne.setWrapText(true);
             actions.getChildren().add(ligne);
@@ -78,21 +80,21 @@ public class CarteScenario extends VBox {
         scenario.getProgrammation().ifPresentOrElse(p -> {
             Interrupteur interrupteur = new Interrupteur();
             interrupteur.setSelectionne(p.active());
-            Label heure = new Label("⏰  Chaque jour à " + p.heure().format(HEURE));
+            Label heure = new Label(Messages.t("scenarios.chaqueJour", p.heure().format(HEURE)));
             heure.getStyleClass().add("texte-programmation");
             // Activer / suspendre la programmation sans la perdre (T5.4)
             interrupteur.selectionneProperty().addListener((obs, ancien, actif) ->
                     scenario.getProgrammation().ifPresent(prog -> scenario.setProgrammation(prog.activee(actif))));
             pied.getChildren().addAll(interrupteur, heure);
         }, () -> {
-            Label manuel = new Label("Lancement manuel");
+            Label manuel = new Label(Messages.t("scenarios.manuel"));
             manuel.getStyleClass().add("texte-secondaire");
             pied.getChildren().add(manuel);
         });
         Region espacePied = new Region();
         HBox.setHgrow(espacePied, Priority.ALWAYS);
         derniereExecution.getStyleClass().add("texte-secondaire");
-        Button boutonSupprimer = new Button("Supprimer");
+        Button boutonSupprimer = new Button(Messages.t("commun.supprimer"));
         boutonSupprimer.getStyleClass().add("bouton-lien");
         boutonSupprimer.setOnAction(e -> supprimer.accept(scenario));
         pied.getChildren().addAll(espacePied, derniereExecution, boutonSupprimer);
@@ -107,9 +109,9 @@ public class CarteScenario extends VBox {
      */
     public void afficherExecution(ScenarioExecuteEvenement evenement) {
         ResultatExecution r = evenement.resultat();
-        String origine = evenement.automatique() ? " (programmé)" : "";
-        String bilan = r.succes() ? "✓" : "⚠ " + r.erreurs().size() + " erreur(s)";
-        derniereExecution.setText("Activé à " + evenement.instant().format(HEURE) + origine + "  " + bilan);
+        String origine = evenement.automatique() ? Messages.t("scenarios.programme") : "";
+        String bilan = r.succes() ? "✓" : "⚠ " + Messages.t("scenarios.nbErreurs", r.erreurs().size());
+        derniereExecution.setText(Messages.t("scenarios.activeA", evenement.instant().format(HEURE)) + origine + "  " + bilan);
     }
 
     /**

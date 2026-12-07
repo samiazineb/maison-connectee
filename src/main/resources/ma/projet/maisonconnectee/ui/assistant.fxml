@@ -16,11 +16,11 @@
 <VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="ma.projet.maisonconnectee.ui.ControleurAssistant" styleClass="vue">
     <HBox styleClass="barre-assistant">
-        <Label text="Moteur" styleClass="texte-secondaire"/>
+        <Label text="%assistant.moteur" styleClass="texte-secondaire"/>
         <ComboBox fx:id="choixMode"/>
         <Label fx:id="etatMoteur" styleClass="etat-moteur"/>
         <Region HBox.hgrow="ALWAYS"/>
-        <Button fx:id="boutonNouvelle" text="Nouvelle conversation" styleClass="bouton-secondaire"
+        <Button fx:id="boutonNouvelle" text="%assistant.nouvelle" styleClass="bouton-secondaire"
                 onAction="#nouvelleConversation"/>
     </HBox>
 
@@ -32,8 +32,8 @@
         <FlowPane fx:id="suggestions" styleClass="suggestions"/>
         <HBox styleClass="zone-saisie">
             <TextField fx:id="champ" styleClass="champ-message" HBox.hgrow="ALWAYS" onAction="#envoyer"
-                       promptText="Écrivez à la maison… par exemple « il fait sombre dans le bureau »"/>
-            <Button fx:id="boutonEnvoyer" text="Envoyer" styleClass="bouton-principal" onAction="#envoyer"
+                       promptText="%assistant.invite"/>
+            <Button fx:id="boutonEnvoyer" text="%assistant.envoyer" styleClass="bouton-principal" onAction="#envoyer"
                     defaultButton="false"/>
         </HBox>
     </VBox>

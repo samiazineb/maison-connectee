@@ -5,6 +5,8 @@ import java.util.Locale;
 
 import javafx.scene.paint.Color;
 
+import ma.projet.maisonconnectee.ui.Libelles;
+import ma.projet.maisonconnectee.i18n.Messages;
 import ma.projet.maisonconnectee.domain.Appareil;
 import ma.projet.maisonconnectee.domain.TypeAppareil;
 import ma.projet.maisonconnectee.domain.actionneur.Serrure;
@@ -131,10 +133,10 @@ final class Pilotage {
             return vm.detailsProperty().get();
         }
         if (a instanceof DetecteurFumee d) {
-            return d.fumeeDetectee() ? "FUMÉE !" : null;
+            return d.fumeeDetectee() ? Messages.t("plan.fumee") : null;
         }
         if (a instanceof CapteurMouvement m) {
-            return m.mouvementDetecte() ? "présence" : null;
+            return m.mouvementDetecte() ? Messages.t("plan.presence") : null;
         }
         if (a instanceof Reglable r && a instanceof Allumable al && al.estAllume()) {
             return String.format(Locale.ROOT, "%.1f %s", r.getValeurCible(), r.getUnite());
@@ -148,9 +150,9 @@ final class Pilotage {
      */
     static String infobulle(AppareilVM vm) {
         Appareil a = vm.getAppareil();
-        StringBuilder texte = new StringBuilder(a.getNom()).append('\n').append(a.getType().getLibelle());
+        StringBuilder texte = new StringBuilder(a.getNom()).append('\n').append(Libelles.type(a.getType()));
         if (a instanceof Allumable al) {
-            texte.append(" · ").append(al.estAllume() ? "allumé" : "éteint");
+            texte.append(" · ").append(Messages.t(al.estAllume() ? "etat.ALLUME" : "etat.ETEINT"));
         }
         String details = vm.detailsProperty().get();
         if (details != null && !details.isBlank()) {
@@ -161,15 +163,15 @@ final class Pilotage {
 
     private static String action(AppareilVM vm) {
         if (vm.estSerrure()) {
-            return "Clic : verrouiller / déverrouiller";
+            return Messages.t("plan.clic.serrure");
         }
         if (vm.getAppareil() instanceof Volet) {
-            return "Clic : ouvrir / fermer";
+            return Messages.t("plan.clic.volet");
         }
         if (vm.estAllumable()) {
-            return "Clic : allumer / éteindre";
+            return Messages.t("plan.clic.allumer");
         }
-        return "Capteur : mesure en direct";
+        return Messages.t("plan.clic.capteur");
     }
 
     /**

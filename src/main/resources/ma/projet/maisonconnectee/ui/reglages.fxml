@@ -1,43 +1,79 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<!-- Écran « Réglages » (T3.5) : thème clair / sombre et rappel de la configuration (T0.4). -->
+<!-- Écran « Réglages » : thème (T3.5), langue (T11.2), sauvegarde (T11.1) et configuration (T0.4).
+     Les textes « %clé » viennent du fichier de traduction de la langue choisie. -->
 
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.layout.FlowPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
 
-<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
-      fx:controller="ma.projet.maisonconnectee.ui.ControleurReglages" styleClass="vue">
+<ScrollPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="ma.projet.maisonconnectee.ui.ControleurReglages"
+            fitToWidth="true" hbarPolicy="NEVER" styleClass="defilement">
+    <VBox styleClass="vue">
 
-    <VBox styleClass="carte">
-        <Label text="Apparence" styleClass="titre-carte"/>
-        <HBox fx:id="ligneTheme" styleClass="ligne-reglage">
-            <VBox HBox.hgrow="ALWAYS">
-                <Label text="Thème sombre" styleClass="nom-appareil"/>
-                <Label text="Désactivez pour passer au thème clair." styleClass="texte-secondaire"/>
-            </VBox>
-        </HBox>
-    </VBox>
+        <VBox styleClass="carte">
+            <Label text="%reglages.apparence" styleClass="titre-carte"/>
+            <HBox fx:id="ligneTheme" styleClass="ligne-reglage">
+                <VBox HBox.hgrow="ALWAYS">
+                    <Label text="%reglages.themeSombre" styleClass="nom-appareil"/>
+                    <Label text="%reglages.themeAide" styleClass="texte-secondaire" wrapText="true"/>
+                </VBox>
+            </HBox>
+            <HBox styleClass="ligne-reglage">
+                <VBox HBox.hgrow="ALWAYS">
+                    <Label text="%reglages.langue" styleClass="nom-appareil"/>
+                    <Label text="%reglages.langueAide" styleClass="texte-secondaire" wrapText="true"/>
+                </VBox>
+                <ComboBox fx:id="choixLangue" minWidth="-Infinity"/>
+            </HBox>
+        </VBox>
 
-    <VBox styleClass="carte">
-        <Label text="Configuration" styleClass="titre-carte"/>
-        <Label text="Valeurs lues au démarrage dans application.properties." styleClass="texte-secondaire"/>
-        <HBox styleClass="ligne-reglage">
-            <Label text="Prix du kWh"/>
-            <Region HBox.hgrow="ALWAYS"/>
-            <Label fx:id="prixKwh" styleClass="valeur-reglage"/>
-        </HBox>
-        <HBox styleClass="ligne-reglage">
-            <Label text="Vitesse de simulation au démarrage"/>
-            <Region HBox.hgrow="ALWAYS"/>
-            <Label fx:id="vitesse" styleClass="valeur-reglage"/>
-        </HBox>
-        <HBox styleClass="ligne-reglage">
-            <Label text="Langue"/>
-            <Region HBox.hgrow="ALWAYS"/>
-            <Label fx:id="langue" styleClass="valeur-reglage"/>
-        </HBox>
-        <Label text="Langues FR / EN / AR : phase 11." styleClass="etiquette-a-venir"/>
+        <VBox styleClass="carte">
+            <Label text="%reglages.sauvegarde" styleClass="titre-carte"/>
+            <Label fx:id="aideSauvegarde" styleClass="texte-secondaire" wrapText="true"/>
+            <HBox styleClass="ligne-reglage">
+                <Label text="%reglages.fichier" minWidth="-Infinity"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Label fx:id="fichierSauvegarde" styleClass="valeur-reglage" wrapText="true"/>
+            </HBox>
+            <HBox styleClass="ligne-reglage">
+                <Label text="%reglages.derniere"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Label fx:id="derniereSauvegarde" styleClass="valeur-reglage"/>
+            </HBox>
+            <Label fx:id="messageSauvegarde" wrapText="true" maxWidth="Infinity"/>
+            <FlowPane styleClass="actions-reglages">
+                <Button fx:id="boutonSauvegarder" text="%reglages.sauvegarderMaintenant"
+                        styleClass="bouton-principal" onAction="#sauvegarder"/>
+                <Button fx:id="boutonRecommencer" text="%reglages.recommencer"
+                        styleClass="bouton-secondaire" onAction="#recommencer"/>
+            </FlowPane>
+        </VBox>
+
+        <VBox styleClass="carte">
+            <Label text="%reglages.configuration" styleClass="titre-carte"/>
+            <Label text="%reglages.configurationAide" styleClass="texte-secondaire" wrapText="true"/>
+            <HBox styleClass="ligne-reglage">
+                <Label text="%reglages.prix"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Label fx:id="prixKwh" styleClass="valeur-reglage"/>
+            </HBox>
+            <HBox styleClass="ligne-reglage">
+                <Label text="%reglages.vitesse"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Label fx:id="vitesse" styleClass="valeur-reglage"/>
+            </HBox>
+            <HBox styleClass="ligne-reglage">
+                <Label text="%reglages.langueDefaut"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Label fx:id="langue" styleClass="valeur-reglage"/>
+            </HBox>
+        </VBox>
     </VBox>
-</VBox>
+</ScrollPane>

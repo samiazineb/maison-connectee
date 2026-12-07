@@ -68,6 +68,33 @@ public class ActionZone implements Action {
         return operation.getVerbe() + " : " + quoi + " (" + zone.getNom() + ")";
     }
 
+    /**
+     * Retourne la zone visée : une pièce ou la maison entière (utile pour la sauvegarde, T11.1).
+     *
+     * @return la zone
+     */
+    public ElementMaison getZone() {
+        return zone;
+    }
+
+    /**
+     * Retourne l'opération appliquée à chaque appareil de la zone.
+     *
+     * @return l'opération
+     */
+    public Operation getOperation() {
+        return operation;
+    }
+
+    /**
+     * Retourne les types d'appareils concernés.
+     *
+     * @return une copie non modifiable des types
+     */
+    public Set<TypeAppareil> getTypes() {
+        return Collections.unmodifiableSet(EnumSet.copyOf(types));
+    }
+
     @Override
     public String toString() {
         return decrire();
