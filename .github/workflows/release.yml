@@ -1,0 +1,74 @@
+name: Release
+
+# Release versionnée (T10.5 / T10.6) : quand on pousse un tag « v1.0.0 », GitHub Actions
+#   1. vérifie le projet (tests + qualité) sous Windows,
+#   2. fabrique l'installeur Windows (.msi) avec jpackage, Java inclus,
+#   3. crée la Release GitHub et y attache l'installeur.
+#
+# Pour publier une version :   git tag v1.0.0   puis   git push origin v1.0.0
+on:
+  push:
+    tags: [ 'v*' ]
+  workflow_dispatch: # essai manuel : fabrique l'installeur sans créer de Release
+
+permissions:
+  contents: write # nécessaire pour créer la Release
+
+jobs:
+  installeur:
+    name: Installeur Windows
+    runs-on: windows-latest
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v4
+
+      - name: Installer Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      # On ne publie jamais une version dont les tests échouent.
+      - name: Vérifier le projet (tests + qualité)
+        run: .\mvnw.cmd -B -ntp verify
+
+      # Numéro de version : celui du tag (v1.2.3 -> 1.2.3), ou 1.0.0 pour un essai manuel.
+      - name: Déterminer la version
+        id: version
+        shell: bash
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            echo "numero=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+          else
+            echo "numero=1.0.0" >> "$GITHUB_OUTPUT"
+          fi
+
+      # jpackage utilise WiX Toolset 3 pour fabriquer le .msi : on prend les binaires officiels
+      # (simple archive, sans installation) et on les ajoute au PATH.
+      - name: Installer WiX Toolset 3.14
+        run: |
+          $dossier = "$env:RUNNER_TEMP\wix"
+          Invoke-WebRequest https://github.com/wixtoolset/wix3/releases/download/wix3141rtm/wix314-binaries.zip -OutFile "$env:RUNNER_TEMP\wix.zip"
+          Expand-Archive "$env:RUNNER_TEMP\wix.zip" -DestinationPath $dossier
+          Add-Content -Path $env:GITHUB_PATH -Value $dossier
+
+      - name: Créer l'installeur (.msi)
+        run: .\outils\creer-installeur.ps1 -Type msi -Version ${{ steps.version.outputs.numero }}
+
+      - name: Garder l'installeur (artefact du build)
+        uses: actions/upload-artifact@v4
+        with:
+          name: installeur-windows
+          path: target/dist/*.msi
+
+      - name: Publier la Release GitHub
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" target/dist/*.msi \
+            --title "Maison Connectée $GITHUB_REF_NAME" \
+            --generate-notes \
+            --notes "Installeur Windows : téléchargez le fichier .msi ci-dessous et lancez-le. Java est inclus : rien d'autre à installer."

@@ -6,17 +6,27 @@
 
     <groupId>ma.projet</groupId>
     <artifactId>maison-connectee</artifactId>
-    <version>1.0-SNAPSHOT</version>
+    <version>1.0.0</version>
 
     <properties>
         <maven.compiler.source>21</maven.compiler.source>
         <maven.compiler.target>21</maven.compiler.target>
+        <!-- "release" garantit qu'on n'utilise que l'API de Java 21, même compilé avec un JDK plus récent -->
+        <maven.compiler.release>21</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 
         <!-- Version de JavaFX (LTS, compatible Java 21 et plus) -->
         <javafx.version>21.0.5</javafx.version>
         <!-- Plateforme (win / mac / linux) : choisie automatiquement par les profils plus bas -->
         <javafx.platform>win</javafx.platform>
+
+        <!-- Phase 10 : tests, couverture et qualité -->
+        <junit.version>5.13.4</junit.version>
+        <mockito.version>5.20.0</mockito.version>
+        <testfx.version>4.0.18</testfx.version>
+        <jacoco.version>0.8.14</jacoco.version>
+        <!-- Tests d'interface : en mode "headless" (sans écran) par défaut, pour la CI -->
+        <testfx.headless>true</testfx.headless>
     </properties>
 
     <dependencies>
@@ -69,6 +79,36 @@
             <artifactId>logback-classic</artifactId>
             <version>1.5.12</version>
         </dependency>
+
+        <!-- ===== Tests (T10.1 / T10.2) : utilisés seulement par "mvn test" ===== -->
+        <!-- JUnit 5 : le framework de tests unitaires -->
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <version>${junit.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <!-- Mockito : créer de faux objets (mocks) pour tester une classe isolément -->
+        <dependency>
+            <groupId>org.mockito</groupId>
+            <artifactId>mockito-junit-jupiter</artifactId>
+            <version>${mockito.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <!-- TestFX : piloter l'interface JavaFX comme un utilisateur (clics, saisie) -->
+        <dependency>
+            <groupId>org.testfx</groupId>
+            <artifactId>testfx-junit5</artifactId>
+            <version>${testfx.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <!-- Monocle : un "faux écran" pour lancer JavaFX sans affichage (serveur de CI) -->
+        <dependency>
+            <groupId>org.testfx</groupId>
+            <artifactId>openjfx-monocle</artifactId>
+            <version>21.0.2</version>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
 
     <build>
@@ -81,6 +121,88 @@
                 <configuration>
                     <mainClass>ma.projet.maisonconnectee.MainApp</mainClass>
                 </configuration>
+            </plugin>
+
+            <!-- T10.1 / T10.2 : lancement des tests JUnit 5 -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>3.5.4</version>
+                <configuration>
+                    <!-- @{argLine} reçoit l'agent JaCoCo ; Mockito a besoin de charger son agent -->
+                    <argLine>@{argLine} -XX:+EnableDynamicAgentLoading -Dfile.encoding=UTF-8</argLine>
+                    <systemPropertyVariables>
+                        <testfx.headless>${testfx.headless}</testfx.headless>
+                    </systemPropertyVariables>
+                </configuration>
+            </plugin>
+
+            <!-- T10.3 : couverture de code (rapport HTML dans target/site/jacoco) -->
+            <plugin>
+                <groupId>org.jacoco</groupId>
+                <artifactId>jacoco-maven-plugin</artifactId>
+                <version>${jacoco.version}</version>
+                <executions>
+                    <execution>
+                        <id>preparer-agent</id>
+                        <goals><goal>prepare-agent</goal></goals>
+                    </execution>
+                    <execution>
+                        <id>rapport</id>
+                        <phase>test</phase>
+                        <goals><goal>report</goal></goals>
+                    </execution>
+                </executions>
+            </plugin>
+
+            <!-- T10.4 : style du code (règles dans config/checkstyle.xml) -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-checkstyle-plugin</artifactId>
+                <version>3.6.0</version>
+                <configuration>
+                    <configLocation>config/checkstyle.xml</configLocation>
+                    <consoleOutput>true</consoleOutput>
+                    <includeTestSourceDirectory>false</includeTestSourceDirectory>
+                    <!-- Seules les erreurs bloquent le build ; les avertissements sont signalés -->
+                    <violationSeverity>error</violationSeverity>
+                    <failOnViolation>true</failOnViolation>
+                </configuration>
+                <dependencies>
+                    <dependency>
+                        <groupId>com.puppycrawl.tools</groupId>
+                        <artifactId>checkstyle</artifactId>
+                        <version>10.26.1</version>
+                    </dependency>
+                </dependencies>
+                <executions>
+                    <execution>
+                        <id>verifier-style</id>
+                        <phase>verify</phase>
+                        <goals><goal>check</goal></goals>
+                    </execution>
+                </executions>
+            </plugin>
+
+            <!-- T10.4 : recherche de bugs probables (SpotBugs) -->
+            <plugin>
+                <groupId>com.github.spotbugs</groupId>
+                <artifactId>spotbugs-maven-plugin</artifactId>
+                <version>4.9.8.1</version>
+                <configuration>
+                    <effort>Max</effort>
+                    <!-- On ne bloque que sur les problèmes de priorité haute -->
+                    <threshold>High</threshold>
+                    <excludeFilterFile>config/spotbugs-exclusions.xml</excludeFilterFile>
+                    <xmlOutput>true</xmlOutput>
+                </configuration>
+                <executions>
+                    <execution>
+                        <id>chercher-bugs</id>
+                        <phase>verify</phase>
+                        <goals><goal>check</goal></goals>
+                    </execution>
+                </executions>
             </plugin>
         </plugins>
     </build>
@@ -101,6 +223,42 @@
             <id>platform-linux</id>
             <activation><os><family>unix</family><name>Linux</name></os></activation>
             <properties><javafx.platform>linux</javafx.platform></properties>
+        </profile>
+
+        <!-- T10.5 : "mvn -Pinstalleur package" prépare target/installeur/ (le jar + ses
+             dépendances) ; jpackage en fait ensuite un installeur (.msi / .exe) qui embarque
+             son propre Java : rien à installer chez l'utilisateur. -->
+        <profile>
+            <id>installeur</id>
+            <build>
+                <finalName>maison-connectee</finalName>
+                <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-jar-plugin</artifactId>
+                        <version>3.5.0</version>
+                        <configuration>
+                            <outputDirectory>${project.build.directory}/installeur</outputDirectory>
+                        </configuration>
+                    </plugin>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-dependency-plugin</artifactId>
+                        <version>3.8.1</version>
+                        <executions>
+                            <execution>
+                                <id>copier-dependances</id>
+                                <phase>package</phase>
+                                <goals><goal>copy-dependencies</goal></goals>
+                                <configuration>
+                                    <includeScope>runtime</includeScope>
+                                    <outputDirectory>${project.build.directory}/installeur</outputDirectory>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
         </profile>
     </profiles>
 

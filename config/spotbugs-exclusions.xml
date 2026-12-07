@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Exclusions SpotBugs (T10.4).
+
+    On ignore volontairement les catégories qui ne sont pas des bugs dans ce projet :
+      - EI_EXPOSE_REP / EI_EXPOSE_REP2 : les contrôleurs JavaFX et le contexte partagent
+        volontairement leurs objets (la maison, le bus d'évènements...) : c'est l'architecture.
+      - CT_CONSTRUCTOR_THROW : les constructeurs valident leurs paramètres et lèvent une
+        exception si besoin (c'est voulu).
+      - DMI_RANDOM_USED_ONLY_ONCE dans Meubles2D : le Random reçoit une graine fixe (la position
+        du meuble) pour que la bibliothèque soit dessinée à l'identique à chaque fois. Voulu.
+-->
+<FindBugsFilter>
+    <Match>
+        <Bug pattern="EI_EXPOSE_REP,EI_EXPOSE_REP2,CT_CONSTRUCTOR_THROW"/>
+    </Match>
+    <Match>
+        <Class name="ma.projet.maisonconnectee.ui.plan.Meubles2D"/>
+        <Bug pattern="DMI_RANDOM_USED_ONLY_ONCE"/>
+    </Match>
+</FindBugsFilter>

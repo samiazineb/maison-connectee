@@ -1,0 +1,6 @@
+# Fins de ligne fixées pour les scripts (T10.3) : le Maven Wrapper doit garder des fins de ligne
+# Unix (LF) pour tourner sur le serveur Linux de la CI, et Windows pour la version .cmd.
+mvnw        text eol=lf
+*.sh        text eol=lf
+*.cmd       text eol=crlf
+*.ps1       text eol=crlf

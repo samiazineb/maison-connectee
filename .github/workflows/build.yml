@@ -1,21 +1,28 @@
 name: Build
 
-# Quand lancer cette vérification automatique (CI - T0.5) :
+# Intégration continue (T0.5, complétée en T10.3 / T10.4) : à chaque push sur master et à chaque
+# Pull Request, on compile, on lance tous les tests (unitaires + interface), on mesure la
+# couverture et on vérifie la qualité du code. Un seul échec rend le build rouge.
 on:
   push:
     branches: [ master ]
   pull_request:
     branches: [ master ]
+  workflow_dispatch: # bouton « Run workflow » dans l'onglet Actions
+
+permissions:
+  contents: read
 
 jobs:
   build:
+    name: Compilation, tests, couverture et qualité
     runs-on: ubuntu-latest
     steps:
       # 1) Récupérer le code du dépôt
       - name: Récupérer le code
         uses: actions/checkout@v4
 
-      # 2) Installer Java 21
+      # 2) Installer Java 21 (et garder les dépendances Maven en cache)
       - name: Installer Java 21
         uses: actions/setup-java@v4
         with:
@@ -23,6 +30,39 @@ jobs:
           java-version: '21'
           cache: maven
 
-      # 3) Compiler le projet (échoue si le code ne compile pas)
-      - name: Compiler le projet
-        run: mvn -B -ntp compile
+      # 3) Bibliothèques de polices dont JavaFX a besoin pour dessiner l'interface,
+      #    même sans écran (les tests TestFX tournent avec l'écran virtuel Monocle).
+      - name: Installer les bibliothèques graphiques
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libpango-1.0-0 libpangoft2-1.0-0 libfreetype6 libfontconfig1 fonts-dejavu-core
+
+      # 4) Tout vérifier : compilation, tests JUnit/Mockito/TestFX (T10.1, T10.2),
+      #    rapport de couverture JaCoCo (T10.3), Checkstyle et SpotBugs (T10.4).
+      - name: Compiler, tester et analyser
+        run: bash ./mvnw -B -ntp verify
+
+      # 5) Afficher la couverture sur la page du build (onglet « Summary »)
+      - name: Résumé de la couverture
+        if: always()
+        run: python3 .github/scripts/resume_couverture.py
+
+      # 6) Garder les rapports téléchargeables depuis la page du build
+      - name: Publier le rapport de couverture
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rapport-couverture
+          path: target/site/jacoco/
+          if-no-files-found: ignore
+
+      - name: Publier les résultats des tests et de l'analyse
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rapports-tests-et-qualite
+          path: |
+            target/surefire-reports/
+            target/checkstyle-result.xml
+            target/spotbugsXml.xml
+          if-no-files-found: ignore

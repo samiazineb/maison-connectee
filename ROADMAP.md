@@ -12,7 +12,7 @@ numérique** (plan 2D + maquette 3D interactifs), des **scénarios**, des **règ
 le suivi de la **consommation**, et un **agent IA** capable de piloter la maison. Le tout industrialisé
 avec du **DevOps**, et une couche **MLOps** en bonus.
 
-> 📍 **Où on en est :** Phases 0 → 9 ✅ terminées · **Phase 10 — Industrialisation DevOps** : au tour de Ouijdane (commencer par **T10.1**)
+> 📍 **Où on en est :** Phases 0 → 10 ✅ terminées · **Phase 11 — Finition** : au tour de Samia (commencer par **T11.1**)
 
 ---
 
@@ -239,21 +239,21 @@ langage** (événements + interfaces communes) : c'est ça, l'interopérabilité
 - [x] **T9.5** 🔴🤖 **Agent multi-étapes** : « prépare la maison pour la nuit » → enchaîne plusieurs actions. `👤 Samia`
   *✅ Validation :* une seule phrase déclenche une séquence d'actions cohérente. (enum `Routine` (nuit, départ, retour, réveil) : chaque routine regarde l'état de la maison puis planifie ses étapes ; « prépare la maison pour la nuit » → 10 étapes : lumières éteintes, clim, prises et ventilation éteintes (pas le frigo), volets fermés, porte verrouillée, alarme, thermostat à 19 °C, avec un avertissement si une fenêtre est ouverte ; avec Claude, la même phrase donne une boucle d'outils : il lit l'état de la maison, puis lance plusieurs actions d'un coup)
 
-## Phase 10 — Industrialisation DevOps 🔧
+## Phase 10 — Industrialisation DevOps 🔧 — ✅ TERMINÉE
 > But : livrer comme un pro (tests, qualité, installeur, releases).
 
-- [ ] **T10.1** 🟡🔧 **Tests unitaires** (JUnit 5 + Mockito) sur le domaine, la simulation, les règles. `👤 ____`
-  *✅ Validation :* `mvn test` est vert, les cas clés sont couverts.
-- [ ] **T10.2** 🟡🔧 **Tests d'interface** (TestFX) sur les actions clés (allumer, scénario). `👤 ____`
-  *✅ Validation :* au moins un test UI passe en CI.
-- [ ] **T10.3** 🟡🔧 **CI complète** : build + tests + **couverture (JaCoCo)** à chaque PR. `👤 ____`
-  *✅ Validation :* le rapport de couverture est généré automatiquement.
-- [ ] **T10.4** 🟡🔧 **Qualité du code** : Checkstyle/SpotBugs (ou SonarCloud). `👤 ____`
-  *✅ Validation :* l'analyse tourne en CI et ne remonte pas d'erreur bloquante.
-- [ ] **T10.5** 🔴🔧 **Packaging natif** avec `jpackage` → installeur **.exe / .msi**. `👤 ____`
-  *✅ Validation :* l'installeur produit lance l'app sans Java préinstallé.
-- [ ] **T10.6** 🟡🔧 **Release versionnée** (tag `v1.0.0` → GitHub Release avec l'installeur). `👤 ____`
-  *✅ Validation :* une release téléchargeable existe sur GitHub.
+- [x] **T10.1** 🟡🔧 **Tests unitaires** (JUnit 5 + Mockito) sur le domaine, la simulation, les règles. `👤 Ouijdane`
+  *✅ Validation :* `mvn test` est vert, les cas clés sont couverts. (`src/test/java` : **87 tests verts** (`mvnw test`) ; domaine (états, bornes, Composite, fabrique testée pour les 17 types, maison de démo), actions (Commande, zones), simulation (énergie = puissance × durée, capteurs dans leurs bornes), règles (heures qui passent minuit, seuils, ET/OU/NON, « depuis » ; moteur : front montant, anti-rebond, priorités et réservations, action en échec), scénarios, historique et tarifs heures creuses, IA (prévision, choix automatique du modèle, détection d'un pic, façade `ServiceIA` sur 5 jours simulés) et assistant local ; **Mockito** simule les abonnés du bus, les conditions, les actions et le bus (`verify`, `InOrder`, `ArgumentCaptor`) ; tests paramétrés (`@ParameterizedTest`) ; le **Maven Wrapper** (`mvnw` / `mvnw.cmd`) permet de tout lancer sans installer Maven)
+- [x] **T10.2** 🟡🔧 **Tests d'interface** (TestFX) sur les actions clés (allumer, scénario). `👤 Ouijdane`
+  *✅ Validation :* au moins un test UI passe en CI. (`InterfaceTest` : un robot TestFX ouvre la vraie fenêtre, clique sur « Pièces & Appareils » puis sur l'interrupteur de la lampe de l'entrée (elle s'allume, puis s'éteint), et sur « ▶ Activer » du scénario « Bonne nuit » (lampes éteintes, volets fermés, porte verrouillée) ; sans écran grâce à **Monocle** (écran virtuel), donc en CI ; vérifié sous Windows et sous Linux (conteneur Java 21) ; `-Dtestfx.headless=false` pour voir le robot travailler)
+- [x] **T10.3** 🟡🔧 **CI complète** : build + tests + **couverture (JaCoCo)** à chaque PR. `👤 Ouijdane`
+  *✅ Validation :* le rapport de couverture est généré automatiquement. (`.github/workflows/build.yml` : à chaque push et Pull Request, `mvnw verify` compile, lance les 87 tests (dont TestFX) et produit le rapport **JaCoCo** ; le tableau de couverture par paquet s'affiche dans le résumé du build et le rapport HTML est téléchargeable (artefact `rapport-couverture`), avec les résultats des tests et de l'analyse)
+- [x] **T10.4** 🟡🔧 **Qualité du code** : Checkstyle/SpotBugs (ou SonarCloud). `👤 Ouijdane`
+  *✅ Validation :* l'analyse tourne en CI et ne remonte pas d'erreur bloquante. (**Checkstyle** (`config/checkstyle.xml`) : les vrais problèmes bloquent (equals sans hashCode, `==` entre chaînes, import inutile, `switch` qui « tombe »…), les conventions sont signalées ; **0 violation bloquante**. **SpotBugs** (effort max, seuil « haute priorité ») : **0 bug** ; une seule exclusion justifiée dans `config/spotbugs-exclusions.xml` (un `Random` à graine fixe, voulu pour dessiner les livres de la bibliothèque toujours pareil). Les deux tournent dans `mvnw verify`, donc en CI)
+- [x] **T10.5** 🔴🔧 **Packaging natif** avec `jpackage` → installeur **.exe / .msi**. `👤 Ouijdane`
+  *✅ Validation :* l'installeur produit lance l'app sans Java préinstallé. (`outils/creer-installeur.ps1` : profil Maven `installeur` (jar + dépendances) puis `jpackage` avec un Java réduit embarqué (`java.se` + crypto, certificats Windows, formats français) ; `-Type app-image` donne `MaisonConnectee.exe` : lancé **sans Java dans le PATH ni JAVA_HOME**, la fenêtre s'ouvre ; `-Type msi` donne l'installeur (menu Démarrer, raccourci bureau, installation sans droits administrateur, mise à jour des versions suivantes), fabriqué dans la CI Windows avec WiX 3.14)
+- [x] **T10.6** 🟡🔧 **Release versionnée** (tag `v1.0.0` → GitHub Release avec l'installeur). `👤 Ouijdane`
+  *✅ Validation :* une release téléchargeable existe sur GitHub. (`.github/workflows/release.yml` : pousser le tag `v1.0.0` lance, sous Windows, les tests, la fabrication du `.msi` puis la création de la **Release « Maison Connectée v1.0.0 »** avec l'installeur attaché et les notes générées ; version du projet passée à `1.0.0` ; pour une version suivante : `git tag v1.1.0` puis `git push origin v1.1.0`)
 
 ## Phase 11 — Finition 🎨🧠
 > But : persistance, langues, confort, documentation.
