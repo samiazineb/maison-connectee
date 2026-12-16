@@ -10,9 +10,12 @@ Une maison connectée **simulée** : des appareils **interopérables** (capteurs
 communiquent entre eux, un **moteur de simulation** qui fait « vivre » la maison, un **jumeau
 numérique** (plan 2D + maquette 3D interactifs), des **scénarios**, des **règles d'automatisation**,
 le suivi de la **consommation**, et un **agent IA** capable de piloter la maison. Le tout industrialisé
-avec du **DevOps**, et une couche **MLOps** en bonus.
+avec du **DevOps**, puis mis en **conformité avec le cahier des charges** du module (base de données,
+authentification, CRUD, export, MCD/MLD).
 
-> 📍 **Où on en est :** Phases 0 → 11 ✅ terminées · **Phase 12 — MLOps (bonus)** : au tour de Ouijdane (commencer par **T12.1**)
+> 📍 **Où on en est :** Phases 0 → 11 ✅ terminées · **Phase 12 — Conformité au cahier des charges** 🚧 en cours : T12.1 et T12.2 ✅ (Samia) · Ouijdane commence par **T12.3** (authentification) · Samia continue avec **T12.7** (recherche) et **T12.8** (export CSV)
+>
+> ❌ L'ancienne phase 12 « MLOps » (bonus) est **abandonnée** : le cahier des charges ne la demande pas, on donne la priorité à ce qu'il exige.
 
 ---
 
@@ -63,7 +66,7 @@ git push -u origin tache/T1.3-appareils  # envoyer sur GitHub
 
 ### Légende
 - Difficulté : 🟢 facile · 🟡 moyen · 🔴 avancé
-- Thème : 🧠 Cœur/POO · 🎨 UI · 🤖 IA · 🔧 DevOps · 🧪 MLOps (bonus)
+- Thème : 🧠 Cœur/POO · 🎨 UI · 🤖 IA · 🔧 DevOps · 🗄 Base de données · 🔐 Sécurité · 📄 Documents
 - `👤 ____` : à remplir avec le prénom de qui prend la tâche
 
 ---
@@ -269,21 +272,33 @@ langage** (événements + interfaces communes) : c'est ça, l'interopérabilité
 
 ---
 
-## ⭐ Phase 12 — MLOps (BONUS — seulement si on a le temps) 🧪
-> But : industrialiser les modèles d'IA dans un vrai pipeline. **À ne commencer qu'une fois le cœur + DevOps terminés et stables.** L'app Java consomme le modèle via REST (grâce aux interfaces de la T8.1, rien à casser côté Java).
+## Phase 12 — Conformité au cahier des charges 🗄🔐📄 — 🚧 EN COURS
+> But : remplir **tout** le minimum commun demandé par le cahier des charges du module (sujet 20 — *Maison connectée*, JavaFX) : persistance JDBC sur une vraie base, authentification avec rôles, CRUD sur au moins 4 entités, recherche et filtres, export, MCD/MLD, script SQL, README avec comptes de test, 10 slides au maximum.
+> Ce qui était déjà fait : Java 21 + JavaFX, règle métier non triviale (moteur de règles, tarif heures creuses), tableau de bord avec statistiques, gestion des erreurs, tests et CI.
+> Rappel : chaque nouveau texte de l'interface a sa clé dans les **3 fichiers de langue** (FR / EN / AR, vérifié par `MessagesTest`), et chaque tâche ajoute ses tests.
 
-- [ ] **T12.1** 🟡🧪 **Export des données** de simulation (CSV/Parquet) depuis l'app Java. `👤 ____`
-  *✅ Validation :* un jeu de données exploitable est produit.
-- [ ] **T12.2** 🟡🧪 **Pipeline d'entraînement** (Python + scikit-learn) : features → entraînement → évaluation. `👤 ____`
-  *✅ Validation :* un modèle est entraîné et ses métriques affichées.
-- [ ] **T12.3** 🔴🧪 **Suivi d'expériences + registre** avec **MLflow**. `👤 ____`
-  *✅ Validation :* plusieurs runs comparables, un modèle enregistré/versionné.
-- [ ] **T12.4** 🔴🧪 **Service de prédiction** (FastAPI) exposant le modèle en REST. `👤 ____`
-  *✅ Validation :* l'app JavaFX obtient une prédiction via un appel HTTP.
-- [ ] **T12.5** 🔴🧪 **Conteneurisation (Docker)** du service ML + `docker-compose`. `👤 ____`
-  *✅ Validation :* `docker compose up` démarre le service ML.
-- [ ] **T12.6** 🔴🧪 **Monitoring de drift** + **ré-entraînement** automatisé (CI/CD ML). `👤 ____`
-  *✅ Validation :* une dérive simulée déclenche une alerte / un ré-entraînement.
+- [x] **T12.1** 🔴🗄 **Base de données JDBC** : H2 intégrée par défaut, MySQL au choix (*DAO* + *Dépôt*). `👤 Samia`
+  *✅ Validation :* l'application sauvegarde et recharge toute la maison dans une base relationnelle, H2 et MySQL. (package `persistance.bd` : `BaseDeDonnees` (connexion JDBC, création des tables au premier lancement), interface générique `Dao<T>` (CRUD) et classe abstraite `DaoJdbc<T>` (patron de méthode : chaque DAO donne sa table et `lire(ResultSet)`), un DAO et une entité `record` par table ; `DepotBaseDeDonnees` implémente `DepotEtat` : le reste de l'application n'a pas changé ; chaque sauvegarde est une **transaction** (annulée en entier si une écriture échoue) ; 9 tables : `maison`, `piece`, `appareil`, `scenario`, `regle`, `condition_regle` (arbre des conditions), `commande` (héritage une seule table), `commande_type`, `releve_consommation` ; clés étrangères, `ON DELETE CASCADE`, `UNIQUE`, `CHECK` (niveau 0–100 %, énergie ≥ 0) ; choix par `sauvegarde.type` et `bd.url` ; mot de passe par la variable d'environnement `MAISON_BD_MOTDEPASSE`, jamais dans le dépôt ; tests : `DepotBaseDeDonneesTest` (la maison relue est **égale** à celle enregistrée, transaction annulée, base injoignable…) et `DaoTest` (CRUD + contraintes) sur H2, et les **mêmes tests sur MySQL 8** par héritage (`DepotMySqlTest`, `DaoMySqlTest`, lancés avec `-Dmysql=true`) : 40/40 verts ; vrai lancement sur MySQL : la maison est enregistrée puis relue sans avertissement)
+- [x] **T12.2** 🟢🗄 **Scripts SQL** : création de la base et données de démonstration. `👤 Samia`
+  *✅ Validation :* les scripts s'exécutent dans MySQL Workbench sans erreur. (`src/main/resources/sql/schema.sql` (les tables, aussi utilisé par l'application) ; `sql/creer-base-mysql.sql` (bases `maison_connectee` et `maison_connectee_test`, utilisateur `maison`) ; `sql/donnees-demo.sql` : la maison de démonstration après **54 h simulées** par le vrai moteur (8 pièces, 37 appareils, 4 scénarios, 5 règles, 9 792 relevés de consommation), relançable, compatible MySQL et H2 ; un test vérifie qu'il se charge et que la maison se reconstruit sans avertissement)
+- [ ] **T12.3** 🔴🔐 **Authentification** : tables `utilisateur` et `role`, **2 rôles** (ADMINISTRATEUR, HABITANT), mots de passe **hachés** (PBKDF2 + sel), écran de connexion avant la fenêtre principale. `👤 Ouijdane`
+  *✅ Validation :* on ne peut pas entrer sans compte valide ; aucun mot de passe en clair dans la base ; les comptes de test sont créés au premier lancement ; `InterfaceTest` se connecte avant de cliquer.
+- [ ] **T12.4** 🟡🔐 **Contrôle d'accès selon le rôle**. `👤 Ouijdane`
+  *✅ Validation :* l'habitant pilote la maison mais ne voit pas l'Administration et ne peut rien supprimer ; l'administrateur a tout ; le refus est aussi vérifié côté service (pas seulement des boutons cachés).
+- [ ] **T12.5** 🔴🎨 **Écran Administration — CRUD** des **pièces**, des **appareils** et des **utilisateurs** (créer, lister, modifier, supprimer). `👤 Ouijdane`
+  *✅ Validation :* les 3 CRUD marchent et sont enregistrés en base ; les erreurs sont expliquées (nom déjà pris, pièce non vide, dernier administrateur…) ; confirmation avant suppression.
+- [ ] **T12.6** 🟡🎨 **Modifier** un scénario et une règle existants (aujourd'hui : créer et supprimer seulement). `👤 Ouijdane`
+  *✅ Validation :* le créateur s'ouvre prérempli ; avec T12.5, on a un **CRUD complet sur 5 entités** (pièces, appareils, utilisateurs, scénarios, règles).
+- [ ] **T12.7** 🟡🎨 **Recherche et filtres** des appareils (nom, pièce, type, allumé / éteint). `👤 Samia`
+  *✅ Validation :* la liste se filtre pendant la saisie ; filtres combinables ; « aucun résultat » affiché proprement.
+- [ ] **T12.8** 🟡🗄 **Export CSV** de la consommation (période choisie) et de la liste des appareils. `👤 Samia`
+  *✅ Validation :* le fichier choisi s'ouvre dans Excel avec les accents corrects (UTF-8 avec BOM, `;` comme séparateur) ; tests du contenu.
+- [ ] **T12.9** 🟢📄 **MCD / MLD** de la base (*reverse engineering* dans MySQL Workbench). `👤 Samia`
+  *✅ Validation :* le schéma de la base (avec les tables d'utilisateurs de T12.3) est dans `docs/` et expliqué dans le README.
+- [ ] **T12.10** 🟢📄 **README final** : comptes de test, rôles, captures des nouveaux écrans ; section « Reste à faire » vidée. `👤 Samia`
+  *✅ Validation :* un nouveau venu installe, lance et se connecte avec un compte de test grâce au README.
+- [ ] **T12.11** 🟡📄 **Présentation : 10 slides au maximum** (problème, architecture, POO, base de données, démo, tests, bilan). `👤 Samia & Ouijdane`
+  *✅ Validation :* 10 slides ou moins ; chacune présente sa partie.
 
 ---
 
@@ -294,7 +309,7 @@ langage** (événements + interfaces communes) : c'est ça, l'interopérabilité
 - [x] **Jalon 3 — Connectée & visuelle** : Phases 4 + 5 + 6 (jumeau + scénarios + règles auto)
 - [x] **Jalon 4 — Intelligente** : Phases 7 + 8 + 9 (conso + IA + agent)
 - [x] **Jalon 5 — Pro / livrable** : Phases 10 + 11 (DevOps + finition)
-- [ ] **Jalon 6 — ⭐ MLOps** : Phase 12 (bonus, si le temps le permet)
+- [ ] **Jalon 6 — Conforme au cahier des charges** : Phase 12 (base de données, authentification, CRUD, export, MCD/MLD, slides)
 
 ---
 

@@ -76,6 +76,20 @@
             <version>2.19.4</version>
         </dependency>
 
+        <!-- Base de données (JDBC) : H2, base intégrée à l'application (rien à installer),
+             et le pilote MySQL pour utiliser un serveur MySQL à la place (au choix, dans
+             application.properties). -->
+        <dependency>
+            <groupId>com.h2database</groupId>
+            <artifactId>h2</artifactId>
+            <version>2.3.232</version>
+        </dependency>
+        <dependency>
+            <groupId>com.mysql</groupId>
+            <artifactId>mysql-connector-j</artifactId>
+            <version>8.4.0</version>
+        </dependency>
+
         <!-- Logging (T0.3) : afficher des messages de diagnostic proprement -->
         <dependency>
             <groupId>org.slf4j</groupId>
