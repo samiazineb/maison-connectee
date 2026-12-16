@@ -11,7 +11,7 @@ communiquent entre eux, un **moteur de simulation** qui fait « vivre » la mais
 numérique** (plan 2D + maquette 3D interactifs), des **scénarios**, des **règles d'automatisation**,
 le suivi de la **consommation**, et un **agent IA** capable de piloter la maison. Le tout industrialisé
 avec du **DevOps**, puis mis en **conformité avec le cahier des charges** du module (base de données,
-authentification, CRUD, export, diagrammes).
+authentification, CRUD, export, MCD/MLD).
 
 > 📍 **Où on en est :** Phases 0 → 11 ✅ terminées · **Phase 12 — Conformité au cahier des charges** 🚧 en cours : T12.1 et T12.2 ✅ (Samia) · Ouijdane commence par **T12.3** (authentification) · Samia continue avec **T12.7** (recherche) et **T12.8** (export CSV)
 >
@@ -273,7 +273,7 @@ langage** (événements + interfaces communes) : c'est ça, l'interopérabilité
 ---
 
 ## Phase 12 — Conformité au cahier des charges 🗄🔐📄 — 🚧 EN COURS
-> But : remplir **tout** le minimum commun demandé par le cahier des charges du module (sujet 20 — *Maison connectée*, JavaFX) : persistance JDBC sur une vraie base, authentification avec rôles, CRUD sur au moins 4 entités, recherche et filtres, export, diagrammes UML, MCD/MLD, script SQL, README avec comptes de test, 10 slides au maximum.
+> But : remplir **tout** le minimum commun demandé par le cahier des charges du module (sujet 20 — *Maison connectée*, JavaFX) : persistance JDBC sur une vraie base, authentification avec rôles, CRUD sur au moins 4 entités, recherche et filtres, export, MCD/MLD, script SQL, README avec comptes de test, 10 slides au maximum.
 > Ce qui était déjà fait : Java 21 + JavaFX, règle métier non triviale (moteur de règles, tarif heures creuses), tableau de bord avec statistiques, gestion des erreurs, tests et CI.
 > Rappel : chaque nouveau texte de l'interface a sa clé dans les **3 fichiers de langue** (FR / EN / AR, vérifié par `MessagesTest`), et chaque tâche ajoute ses tests.
 
@@ -293,13 +293,11 @@ langage** (événements + interfaces communes) : c'est ça, l'interopérabilité
   *✅ Validation :* la liste se filtre pendant la saisie ; filtres combinables ; « aucun résultat » affiché proprement.
 - [ ] **T12.8** 🟡🗄 **Export CSV** de la consommation (période choisie) et de la liste des appareils. `👤 Samia`
   *✅ Validation :* le fichier choisi s'ouvre dans Excel avec les accents corrects (UTF-8 avec BOM, `;` comme séparateur) ; tests du contenu.
-- [ ] **T12.9** 🟡📄 **Diagramme de cas d'utilisation** et **diagramme de classes** (UML). `👤 Ouijdane`
-  *✅ Validation :* les deux diagrammes sont dans `docs/` et dans le README ; les acteurs Administrateur et Habitant apparaissent.
-- [ ] **T12.10** 🟢📄 **MCD / MLD** de la base (*reverse engineering* dans MySQL Workbench). `👤 Samia`
+- [ ] **T12.9** 🟢📄 **MCD / MLD** de la base (*reverse engineering* dans MySQL Workbench). `👤 Samia`
   *✅ Validation :* le schéma de la base (avec les tables d'utilisateurs de T12.3) est dans `docs/` et expliqué dans le README.
-- [ ] **T12.11** 🟢📄 **README final** : comptes de test, rôles, captures des nouveaux écrans ; section « Reste à faire » vidée. `👤 Samia`
+- [ ] **T12.10** 🟢📄 **README final** : comptes de test, rôles, captures des nouveaux écrans ; section « Reste à faire » vidée. `👤 Samia`
   *✅ Validation :* un nouveau venu installe, lance et se connecte avec un compte de test grâce au README.
-- [ ] **T12.12** 🟡📄 **Présentation : 10 slides au maximum** (problème, architecture, POO, base de données, démo, tests, bilan). `👤 Samia & Ouijdane`
+- [ ] **T12.11** 🟡📄 **Présentation : 10 slides au maximum** (problème, architecture, POO, base de données, démo, tests, bilan). `👤 Samia & Ouijdane`
   *✅ Validation :* 10 slides ou moins ; chacune présente sa partie.
 
 ---
@@ -311,7 +309,7 @@ langage** (événements + interfaces communes) : c'est ça, l'interopérabilité
 - [x] **Jalon 3 — Connectée & visuelle** : Phases 4 + 5 + 6 (jumeau + scénarios + règles auto)
 - [x] **Jalon 4 — Intelligente** : Phases 7 + 8 + 9 (conso + IA + agent)
 - [x] **Jalon 5 — Pro / livrable** : Phases 10 + 11 (DevOps + finition)
-- [ ] **Jalon 6 — Conforme au cahier des charges** : Phase 12 (base de données, authentification, CRUD, export, diagrammes, slides)
+- [ ] **Jalon 6 — Conforme au cahier des charges** : Phase 12 (base de données, authentification, CRUD, export, MCD/MLD, slides)
 
 ---
 

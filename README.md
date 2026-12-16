@@ -79,7 +79,6 @@ commun à tous les projets. Voici où nous en sommes :
 | **CRUD complet sur au moins 4 entités** | ⏳ à faire : écran *Administration* (pièces, appareils, utilisateurs) + modifier les scénarios et les règles | Ouijdane |
 | **Recherche et filtres** | ⏳ à faire : recherche d'appareils (nom, pièce, type, état) | Samia |
 | **Export PDF ou CSV** | ⏳ à faire : export CSV de la consommation et des appareils | Samia |
-| **Diagramme de cas d'utilisation** et **diagramme de classes** | ⏳ à faire | Ouijdane |
 | **MCD / MLD** de la base | ⏳ à faire (*reverse engineering* MySQL Workbench) | Samia |
 | README : prérequis, installation, lancement, **comptes de test** | 🟡 tout est là sauf les comptes de test (après l'authentification) | Samia |
 | Présentation : **10 slides maximum** | ⏳ à faire | Samia & Ouijdane |
@@ -459,4 +458,4 @@ Projet réalisé en binôme, une tâche à la fois, chaque tâche validée avant
 | Membre | Phases |
 |---|---|
 | **Samia** | 1 — Domaine · 3 — Interface · 5 — Scénarios · 7 — Consommation · 9 — Assistant IA · 11 — Finition · 12 — Base de données · *à venir : recherche, export CSV, MCD / MLD* |
-| **Ouijdane** | 0 — Mise en place · 2 — Simulation · 4 — Jumeau numérique · 6 — Règles · 8 — IA analytique · 10 — DevOps · *à venir : authentification et rôles, CRUD (Administration), diagrammes UML* |
+| **Ouijdane** | 0 — Mise en place · 2 — Simulation · 4 — Jumeau numérique · 6 — Règles · 8 — IA analytique · 10 — DevOps · *à venir : authentification et rôles, CRUD (Administration)* |
