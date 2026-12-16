@@ -7,7 +7,10 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import ma.projet.maisonconnectee.config.Configuration;
+import ma.projet.maisonconnectee.persistance.DepotBaseDeDonnees;
+import ma.projet.maisonconnectee.persistance.DepotEtat;
 import ma.projet.maisonconnectee.persistance.DepotJson;
+import ma.projet.maisonconnectee.persistance.bd.BaseDeDonnees;
 import ma.projet.maisonconnectee.ui.FenetrePrincipale;
 
 /**
@@ -47,8 +50,12 @@ public class MainApp extends Application {
         // règles, historique, préférences) ou, au premier lancement, crée la maison de
         // démonstration (T1.7) avec ses scénarios (phase 5) et ses règles (phase 6). Elle
         // sauvegarde ensuite toute seule, et se reconstruit quand on change de langue.
-        DepotJson depot = new DepotJson(Configuration.fichierSauvegarde());
-        log.info("Fichier de sauvegarde : {}", depot.emplacement());
+        // Depuis la mise en conformité : la maison est enregistrée dans une base de données
+        // (H2 intégrée, ou MySQL), ou dans un fichier JSON si sauvegarde.type=json.
+        DepotEtat depot = "json".equals(Configuration.typeSauvegarde())
+                ? new DepotJson(Configuration.fichierSauvegarde())
+                : new DepotBaseDeDonnees(BaseDeDonnees.depuisConfiguration());
+        log.info("Sauvegarde : {}", depot.emplacement());
         fenetrePrincipale = new FenetrePrincipale(depot,
                 MainApp.class.getResource(FEUILLE_DE_STYLE).toExternalForm());
         fenetrePrincipale.ouvrir(fenetre);
