@@ -14,7 +14,11 @@ vivent au rythme d'une **horloge simulée**. On peut les piloter depuis un **tab
 **jumeau numérique** 2D/3D, des **scénarios**, des **règles d'automatisation** ou un **assistant
 IA** en langage naturel. L'application suit la **consommation** et son coût, **prévoit** celle du
 lendemain, **détecte les anomalies** et donne des **conseils** pour économiser. Tout est
-**sauvegardé** automatiquement, et l'interface existe en **français, anglais et arabe**.
+**sauvegardé** automatiquement dans une **base de données** (H2 intégrée, ou MySQL), et
+l'interface existe en **français, anglais et arabe**.
+
+> 🚧 **Projet en cours de mise en conformité avec le cahier des charges du module** (base de
+> données, authentification, CRUD, export…). Voir [Reste à faire](#-reste-à-faire).
 
 ![Tableau de bord](docs/captures/tableau-de-bord.png)
 
@@ -23,15 +27,17 @@ lendemain, **détecte les anomalies** et donne des **conseils** pour économiser
 ## Sommaire
 
 1. [Fonctionnalités](#-fonctionnalités)
-2. [Captures d'écran](#-captures-décran)
-3. [Installation et lancement](#-installation-et-lancement)
-4. [Guide d'utilisation](#-guide-dutilisation)
-5. [Architecture](#-architecture)
-6. [Concepts POO et patrons de conception](#-concepts-poo-et-patrons-de-conception)
-7. [Tests et qualité](#-tests-et-qualité)
-8. [Configuration](#-configuration)
-9. [Limites connues](#-limites-connues)
-10. [Équipe](#-équipe)
+2. [Reste à faire](#-reste-à-faire)
+3. [Captures d'écran](#-captures-décran)
+4. [Installation et lancement](#-installation-et-lancement)
+5. [Base de données](#-base-de-données)
+6. [Guide d'utilisation](#-guide-dutilisation)
+7. [Architecture](#-architecture)
+8. [Concepts POO et patrons de conception](#-concepts-poo-et-patrons-de-conception)
+9. [Tests et qualité](#-tests-et-qualité)
+10. [Configuration](#-configuration)
+11. [Limites connues](#-limites-connues)
+12. [Équipe](#-équipe)
 
 ---
 
@@ -51,6 +57,33 @@ lendemain, **détecte les anomalies** et donne des **conseils** pour économiser
 | **9 — Assistant IA** | Chat en langage naturel : un analyseur local hors ligne, ou Claude (API Anthropic, *function calling*) ; demandes en plusieurs étapes |
 | **10 — DevOps** | Tests JUnit 5 + Mockito + TestFX, couverture JaCoCo, Checkstyle, SpotBugs, installeur Windows (`jpackage`), release v1.0.0 |
 | **11 — Finition** | **Sauvegarde JSON** de tout l'état, **langues FR / EN / AR** (arabe de droite à gauche), **notifications** (règle déclenchée, scénario automatique, anomalie), ce README |
+| **12 — Base de données** | **JDBC** sur **H2** (intégrée, par défaut) ou **MySQL** : 9 tables avec clés étrangères, contraintes `CHECK` et `UNIQUE`, cascades ; DAO génériques ; sauvegarde en **transaction** ; script de création et **données de démonstration** ; tests sur H2 et MySQL |
+
+---
+
+## 🚧 Reste à faire
+
+Le cahier des charges du module (sujet 20 — *Maison connectée*, JavaFX) demande un minimum
+commun à tous les projets. Voici où nous en sommes :
+
+| Exigence du cahier des charges | État | Qui |
+|---|---|---|
+| Java 17+ et JavaFX | ✅ Java 21 + JavaFX 21 | — |
+| Persistance JDBC ou JPA, sur MySQL / PostgreSQL / H2 | ✅ JDBC, H2 ou MySQL | Samia |
+| Script SQL : création + données de démo | ✅ `src/main/resources/sql/schema.sql`, `sql/donnees-demo.sql` | Samia |
+| Règle métier non triviale | ✅ moteur de règles (priorités, anti-rebond, « depuis »), coût heures pleines / creuses | — |
+| Tableau de bord avec statistiques | ✅ tableau de bord, consommation, analyses IA | — |
+| Gestion propre des erreurs | ✅ exceptions métier, transactions annulées, messages clairs | — |
+| Tests | ✅ JUnit 5, Mockito, TestFX, CI GitHub Actions | — |
+| **Authentification**, au moins **2 rôles**, mots de passe **hachés**, accès selon le rôle | ⏳ à faire : rôles ADMINISTRATEUR et HABITANT, hachage PBKDF2, écran de connexion | Ouijdane |
+| **CRUD complet sur au moins 4 entités** | ⏳ à faire : écran *Administration* (pièces, appareils, utilisateurs) + modifier les scénarios et les règles | Ouijdane |
+| **Recherche et filtres** | ⏳ à faire : recherche d'appareils (nom, pièce, type, état) | Samia |
+| **Export PDF ou CSV** | ⏳ à faire : export CSV de la consommation et des appareils | Samia |
+| **Diagramme de cas d'utilisation** et **diagramme de classes** | ⏳ à faire | Ouijdane |
+| **MCD / MLD** de la base | ⏳ à faire (*reverse engineering* MySQL Workbench) | Samia |
+| README : prérequis, installation, lancement, **comptes de test** | 🟡 tout est là sauf les comptes de test (après l'authentification) | Samia |
+| Présentation : **10 slides maximum** | ⏳ à faire | Samia & Ouijdane |
+| Commits réguliers de chaque membre | ✅ une branche et une *pull request* par tâche | Samia & Ouijdane |
 
 ---
 
@@ -80,6 +113,8 @@ lendemain, **détecte les anomalies** et donne des **conseils** pour économiser
 - **JDK 21** (par exemple Temurin ou OpenJDK 21). Maven n'est pas nécessaire : le projet fournit
   le *wrapper* `mvnw`.
 - Windows, macOS ou Linux.
+- **Base de données** : rien à installer par défaut (H2 est intégrée). MySQL 8 est facultatif,
+  voir [Base de données](#-base-de-données).
 
 ### Lancer l'application
 
@@ -107,6 +142,58 @@ Chaque version publiée (tag `vX.Y.Z`) produit un installeur `.msi` dans les
 Sans configuration, l'assistant fonctionne **hors ligne** (analyseur local, en français). Pour
 utiliser Claude, définir la variable d'environnement `ANTHROPIC_API_KEY` avant de lancer
 l'application. Le mode se choisit ensuite dans l'écran *Assistant IA*.
+
+---
+
+## 🗄 Base de données
+
+L'application enregistre tout son état par **JDBC** dans une base relationnelle.
+
+**Par défaut : H2, sans rien installer.** La base est un fichier
+`~/.maison-connectee/maison.mv.db`, créé au premier lancement avec ses tables. H2 tourne en mode
+compatible MySQL : le même script SQL sert aux deux.
+
+**Avec MySQL 8** :
+1. Dans MySQL Workbench, connecté en `root`, ouvrir et exécuter `sql/creer-base-mysql.sql`. Il
+   crée la base `maison_connectee`, la base `maison_connectee_test` (pour les tests) et
+   l'utilisateur `maison` (mot de passe `maison`).
+2. Facultatif : exécuter `sql/donnees-demo.sql` dans la base `maison_connectee` pour avoir une
+   maison avec plus de deux jours d'historique de consommation. Sinon, les tables sont créées au
+   premier lancement et l'application part de la maison de démonstration.
+3. Dans `src/main/resources/application.properties`, indiquer la base :
+   ```properties
+   bd.url=jdbc:mysql://localhost:3306/maison_connectee?rewriteBatchedStatements=true
+   bd.utilisateur=maison
+   ```
+4. Donner le mot de passe par une variable d'environnement, pour ne jamais l'écrire dans un
+   fichier du dépôt, puis lancer :
+   ```powershell
+   $env:MAISON_BD_MOTDEPASSE = "maison"
+   .\mvnw.cmd javafx:run
+   ```
+   Dans IntelliJ, on peut plutôt mettre `-Dmaison.bd.url=…` et `-Dmaison.bd.utilisateur=maison` dans
+   les *VM options* de la configuration de lancement, et `MAISON_BD_MOTDEPASSE=maison` dans ses
+   *Environment variables*.
+
+**Les tables** (`src/main/resources/sql/schema.sql`) :
+
+| Table | Contenu |
+|---|---|
+| `maison` | Une seule ligne : nom, heure simulée, préférences (thème, langue, tarif, vitesse) |
+| `piece` | Les pièces (nom unique) |
+| `appareil` | Les appareils et leur état ; clé étrangère vers `piece` (supprimée en cascade) |
+| `scenario` | Les scénarios et leur programmation quotidienne |
+| `regle` | Les règles : priorité, anti-rebond, statistiques de déclenchement |
+| `condition_regle` | L'arbre des conditions d'une règle (ET / OU / NON… : un nœud pointe vers son parent) |
+| `commande` | Les actions d'un scénario ou d'une règle (héritage « une seule table » avec une colonne `type`) |
+| `commande_type` | Les types d'appareils visés par une action sur une pièce |
+| `releve_consommation` | L'énergie de chaque appareil par créneau de 5 minutes |
+
+Chaque sauvegarde est une **transaction** : si une écriture échoue, tout est annulé et la
+sauvegarde précédente reste intacte.
+
+Pour revenir à l'ancienne sauvegarde dans un fichier JSON : `sauvegarde.type=json` dans
+`application.properties`.
 
 ---
 
@@ -160,7 +247,7 @@ si la souris est dessus.
 - **Langue** (Français, English, العربية) : toute l'interface change immédiatement. L'arabe
   retourne l'interface de droite à gauche.
 - **Thème** clair ou sombre.
-- **Sauvegarde** : emplacement du fichier, heure de la dernière sauvegarde, bouton
+- **Sauvegarde** : emplacement (la base de données utilisée), heure de la dernière sauvegarde, bouton
   « Sauvegarder maintenant », et « Recommencer avec la maison de démonstration ». Ce dernier
   bouton demande une confirmation avant d'effacer la sauvegarde.
 
@@ -171,9 +258,8 @@ si la souris est dessus.
 - l'heure simulée ;
 - les préférences (thème, langue, tarif, vitesse, mode de l'assistant).
 
-Au lancement suivant, la maison reprend exactement où elle en était. Le fichier se trouve par
-défaut dans `~/.maison-connectee/sauvegarde.json`. Un fichier abîmé n'est jamais écrasé : il est
-copié en `sauvegarde.json.illisible` et l'application repart de la maison de démonstration.
+Au lancement suivant, la maison reprend exactement où elle en était. Par défaut, tout est dans la
+base H2 `~/.maison-connectee/maison.mv.db` (voir [Base de données](#-base-de-données)).
 
 ---
 
@@ -214,9 +300,10 @@ flowchart TB
     end
 
     subgraph PERSIST["💾 persistance"]
-        DEPOT["DepotEtat (Dépôt)<br/>DepotJson, DepotMemoire"]
+        DEPOT["DepotEtat (Dépôt)<br/>DepotBaseDeDonnees, DepotJson, DepotMemoire"]
         CONV["ConvertisseurEtat<br/>domaine ⇄ EtatSauvegarde (DTO)"]
-        FICHIER[("sauvegarde.json")]
+        DAO["bd : Dao&lt;T&gt;, DaoJdbc&lt;T&gt;<br/>PieceDao, AppareilDao, RegleDao…"]
+        FICHIER[("Base H2 ou MySQL")]
     end
 
     FP --> CTRL & NOTIF & CTX
@@ -232,7 +319,7 @@ flowchart TB
     IA --> CONSO
     FP --> DEPOT
     DEPOT --> CONV --> MAISON
-    DEPOT --> FICHIER
+    DEPOT --> DAO -- JDBC --> FICHIER
 ```
 
 ### Les packages
@@ -249,7 +336,8 @@ flowchart TB
 | `consommation` | `HistoriqueConsommation`, `Periode`, `Tarif` (unique / heures creuses) |
 | `ia` | `ServiceIA` (façade), prédicteurs, détecteurs, recommandeurs, `SurveillanceAnomalies` |
 | `agent` | `Assistant`, `AgentLocal`, `AgentClaude`, catalogue d'outils |
-| `persistance` | `DepotEtat`, `DepotJson`, `DepotMemoire`, `EtatSauvegarde`, `ConvertisseurEtat` |
+| `persistance` | `DepotEtat`, `DepotBaseDeDonnees`, `DepotJson`, `DepotMemoire`, `EtatSauvegarde`, `ConvertisseurEtat` |
+| `persistance.bd` | `BaseDeDonnees` (connexion JDBC), `Dao<T>`, `DaoJdbc<T>`, un DAO et une entité (`record`) par table |
 | `i18n` | `Langue`, `Messages` |
 | `config` | `Configuration` (lecture de `application.properties`) |
 | `ui`, `ui.composant`, `ui.plan`, `ui.modele` | Fenêtre, contrôleurs FXML, composants réutilisables (cartes, toasts…), plan 2D/3D |
@@ -264,18 +352,19 @@ flowchart TB
 | **Héritage** | `Appareil` → `Actionneur` / `Capteur` → `Lampe`, `Thermostat`, `CapteurTemperature`… |
 | **Polymorphisme** | « Tout éteindre » parcourt les `Allumable` ; un scénario exécute des `Action` de types différents |
 | **Interfaces / abstraction** | Capacités `Allumable`, `Variable`, `Reglable`, `Mesurable<T>` ; `DepotEtat` ; `Predicteur` |
-| **Généricité** | `Mesurable<T>`, `EventBus.abonner(Class<E>, AbonneEvenement<E>)` |
+| **Généricité** | `Mesurable<T>`, `EventBus.abonner(Class<E>, AbonneEvenement<E>)`, `Dao<T>` |
 | **Types scellés** | `ActionSauvee` et `ConditionSauvee` (`sealed interface` + `record`) : le `switch` du convertisseur est vérifié complet par le compilateur |
 | **Composite** | `Maison → Pièce → Appareil` ; `Scenario` est lui-même une `Action` ; conditions `Et` / `Ou` / `Non` |
 | **Fabrique** | `AppareilFactory`, `FabriqueActions` |
 | **Commande** | `Action` et ses implémentations, exécutées par les scénarios, les règles et l'assistant |
 | **Stratégie** | `Condition`, `Tarif`, `Predicteur`, `DetecteurAnomalie`, `Recommandeur` |
 | **Observateur** | `EventBus` + `Abonnement` (résiliable) : simulation → règles, historique, écrans, notifications |
-| **Dépôt (Repository)** | `DepotEtat` : l'application sauvegarde sans savoir si c'est un fichier JSON ou la mémoire (tests) |
+| **Dépôt (Repository)** | `DepotEtat` : l'application sauvegarde sans savoir si c'est une base de données, un fichier JSON ou la mémoire (tests) |
+| **DAO** | `Dao<T>` (interface CRUD) et `DaoJdbc<T>` (classe abstraite) : chaque table a son DAO, qui ne fait que du SQL |
 | **DTO + convertisseur** | `EtatSauvegarde` (records sérialisables) ≠ objets du domaine ; `ConvertisseurEtat` passe de l'un à l'autre |
 | **Façade** | `ServiceIA`, `ContexteApplication`, `FenetrePrincipale` |
 | **Singleton** | `Configuration`, `Messages` (une seule langue courante pour toute l'interface) |
-| **Patron de méthode** | `Appareil.getDetails()` (final) appelle `details()`, redéfinie par chaque appareil |
+| **Patron de méthode** | `Appareil.getDetails()` (final) appelle `details()`, redéfinie par chaque appareil ; `DaoJdbc` écrit `trouverTous()`, `supprimer()`… une fois, chaque DAO ne donne que sa table et `lire(ResultSet)` |
 
 ---
 
@@ -285,7 +374,7 @@ flowchart TB
 ./mvnw verify
 ```
 
-Cette commande compile, lance **113 tests** et produit le rapport de couverture JaCoCo
+Cette commande compile, lance **133 tests** et produit le rapport de couverture JaCoCo
 (`target/site/jacoco/index.html`). Elle échoue s'il y a un test en échec, une erreur Checkstyle
 ou un bug SpotBugs. Les tests couvrent :
 
@@ -298,7 +387,19 @@ ou un bug SpotBugs. Les tests couvrent :
     tolérance aux erreurs ;
   - `MessagesTest` : les fichiers EN et AR ont exactement les mêmes clés et les mêmes `{0}` que
     le français, et chaque valeur d'énumération affichée a sa traduction ;
-  - `GroupeAbonnementsTest` et `SurveillanceAnomaliesTest`.
+  - `GroupeAbonnementsTest` et `SurveillanceAnomaliesTest` ;
+- **base de données** (sur H2 en mémoire) :
+  - `DepotBaseDeDonneesTest` : la maison relue est exactement celle enregistrée, une sauvegarde
+    qui échoue est annulée (transaction), le script `donnees-demo.sql` se charge sans erreur ;
+  - `DaoTest` : CRUD de chaque DAO, et contraintes (nom unique, clés étrangères, cascades,
+    `CHECK`).
+
+Les **mêmes tests sur un vrai MySQL** (`DaoMySqlTest`, `DepotMySqlTest`, 20 tests) sont ignorés
+par défaut. Après avoir exécuté `sql/creer-base-mysql.sql` :
+
+```bash
+./mvnw test -Dmysql=true -Dtest="*MySqlTest"
+```
 
 La CI GitHub Actions (`.github/workflows/build.yml`) lance `mvnw verify` à chaque *push* et
 *pull request*. Le workflow `release.yml` crée l'installeur et la Release GitHub à chaque tag
@@ -317,13 +418,20 @@ Fichier `src/main/resources/application.properties` :
 | `energie.heures.creuses.debut` / `.fin` | `22` / `6` | Plage des heures creuses |
 | `simulation.vitesse` | `60` | Vitesse de l'horloge au démarrage (×60 = une minute par seconde) |
 | `app.langue` | `fr` | Langue au tout premier lancement (`fr`, `en`, `ar`) ; ensuite, celle choisie dans les Réglages est sauvegardée |
-| `sauvegarde.fichier` | *(vide)* | Fichier de sauvegarde ; vide = `~/.maison-connectee/sauvegarde.json` |
+| `sauvegarde.type` | `base` | `base` (base de données) ou `json` (ancien fichier JSON) |
+| `bd.url` | *(vide)* | Adresse JDBC ; vide = H2 dans `~/.maison-connectee/maison` |
+| `bd.utilisateur` | `sa` | Utilisateur de la base |
+| `bd.motdepasse` | *(vide)* | Mot de passe ; préférer la variable d'environnement `MAISON_BD_MOTDEPASSE` |
+| `sauvegarde.fichier` | *(vide)* | Fichier JSON (si `sauvegarde.type=json`) ; vide = `~/.maison-connectee/sauvegarde.json` |
 | `sauvegarde.intervalle.minutes` | `2` | Fréquence de la sauvegarde automatique |
 | `agent.mode` | `automatique` | `automatique` (Claude si une clé est présente), `local` ou `claude` |
 | `agent.claude.modele` | `claude-opus-5-5` | Modèle Claude utilisé par l'assistant |
 
-La propriété système `-Dmaison.sauvegarde=chemin` remplace le fichier de sauvegarde, par exemple
-pour garder une maison de démonstration à part.
+Les propriétés système `-Dmaison.bd.url=…`, `-Dmaison.bd.utilisateur=…` et
+`-Dmaison.sauvegarde.type=…` (dans les *VM options* d'IntelliJ) remplacent ces valeurs au
+lancement. Avec la sauvegarde JSON,
+`-Dmaison.sauvegarde=chemin` choisit le fichier, par exemple pour garder une maison de
+démonstration à part.
 
 ---
 
@@ -350,5 +458,5 @@ Projet réalisé en binôme, une tâche à la fois, chaque tâche validée avant
 
 | Membre | Phases |
 |---|---|
-| **Samia** | 1 — Domaine · 3 — Interface · 5 — Scénarios · 7 — Consommation · 9 — Assistant IA · 11 — Finition |
-| **Ouijdane** | 0 — Mise en place · 2 — Simulation · 4 — Jumeau numérique · 6 — Règles · 8 — IA analytique · 10 — DevOps |
+| **Samia** | 1 — Domaine · 3 — Interface · 5 — Scénarios · 7 — Consommation · 9 — Assistant IA · 11 — Finition · 12 — Base de données · *à venir : recherche, export CSV, MCD / MLD* |
+| **Ouijdane** | 0 — Mise en place · 2 — Simulation · 4 — Jumeau numérique · 6 — Règles · 8 — IA analytique · 10 — DevOps · *à venir : authentification et rôles, CRUD (Administration), diagrammes UML* |
