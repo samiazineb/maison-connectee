@@ -1314,3 +1314,58 @@
 .bouton-danger:hover {
     -fx-opacity: 0.85;
 }
+
+/* ===== Mise en conformité : connexion, compte, administration, filtres ===== */
+.carte-connexion {
+    -fx-padding: 32px;
+    -fx-effect: dropshadow(gaussian, -ombre, 30, 0.2, 0, 8);
+}
+
+.carte-connexion .logo {
+    -fx-padding: 0 0 6px 0;
+}
+
+.zone-compte {
+    -fx-spacing: 2px;
+    -fx-padding: 10px;
+    -fx-background-color: -surface;
+    -fx-background-radius: 12px;
+}
+
+.nom-compte {
+    -fx-font-weight: bold;
+}
+
+.role-compte {
+    -fx-text-fill: -cyan;
+    -fx-font-size: 12px;
+}
+
+.barre-filtres {
+    -fx-spacing: 10px;
+    -fx-alignment: center-left;
+}
+
+.contenu-admin {
+    -fx-spacing: 16px;
+    -fx-padding: 14px 0 0 0;
+}
+
+.formulaire-admin {
+    -fx-spacing: 8px;
+    -fx-pref-width: 380px;
+    -fx-min-width: 360px;
+}
+
+.boutons-admin {
+    -fx-padding: 8px 0 0 0;
+}
+
+.boutons-admin {
+    -fx-spacing: 8px;
+    -fx-alignment: center-left;
+}
+
+.onglets-admin .tab-header-background {
+    -fx-background-color: transparent;
+}

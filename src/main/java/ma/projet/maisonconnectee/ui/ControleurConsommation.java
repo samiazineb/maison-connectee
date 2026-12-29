@@ -37,6 +37,7 @@ import ma.projet.maisonconnectee.i18n.Messages;
 import ma.projet.maisonconnectee.consommation.BilanCout;
 import ma.projet.maisonconnectee.consommation.HistoriqueConsommation;
 import ma.projet.maisonconnectee.consommation.Periode;
+import ma.projet.maisonconnectee.export.ExportCsv;
 import ma.projet.maisonconnectee.consommation.Tarif;
 import ma.projet.maisonconnectee.consommation.TarifHeuresCreuses;
 import ma.projet.maisonconnectee.domain.Appareil;
@@ -91,6 +92,8 @@ public class ControleurConsommation implements EcranRafraichissable {
 
     @FXML
     private HBox boutonsPeriode;
+    @FXML
+    private Label messageExport;
     @FXML
     private ComboBox<Tarif> choixTarif;
     @FXML
@@ -216,6 +219,25 @@ public class ControleurConsommation implements EcranRafraichissable {
         periode = nouvelle;
         boutons.get(nouvelle).setSelected(true);
         rafraichir();
+    }
+
+    // Période réellement couverte : de son début (ou du début de l'historique) à maintenant.
+    private LocalDateTime debutEffectif(LocalDateTime fin) {
+        LocalDateTime debut = periode.debut(fin);
+        return debut.isBefore(historique.getOrigine()) ? historique.getOrigine() : debut;
+    }
+
+    /** Bouton « Exporter en CSV » : l'historique de la période choisie, avec les coûts. */
+    @FXML
+    private void exporterCsv() {
+        LocalDateTime fin = contexte.getHorloge().maintenant();
+        String csv = ExportCsv.consommation(historique, debutEffectif(fin), fin.plusSeconds(1), contexte.getTarif());
+        EnregistreurCsv.enregistrer(messageExport, "consommation-" + periode.name().toLowerCase(java.util.Locale.ROOT)
+                + ".csv", csv).ifPresent(texte -> {
+                    messageExport.setText(texte);
+                    messageExport.setManaged(true);
+                    messageExport.setVisible(true);
+                });
     }
 
     /** Relit l'historique et redessine tout l'écran. */

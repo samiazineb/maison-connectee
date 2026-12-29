@@ -17,6 +17,7 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 
 import ma.projet.maisonconnectee.i18n.Messages;
+import ma.projet.maisonconnectee.securite.Permission;
 import ma.projet.maisonconnectee.regle.MoteurRegles;
 import ma.projet.maisonconnectee.regle.Regle;
 import ma.projet.maisonconnectee.regle.RegleBloqueeEvenement;
@@ -105,7 +106,8 @@ public class ControleurRegles implements EcranRafraichissable {
             listeRegles.getChildren().add(vide);
         }
         for (Regle regle : regles) {
-            CarteRegle carte = new CarteRegle(regle, this::supprimer);
+            // Contrôle d'accès : seul un compte qui peut supprimer voit le bouton « Supprimer ».
+            CarteRegle carte = new CarteRegle(regle, contexte.peut(Permission.SUPPRIMER) ? this::supprimer : null);
             cartes.put(regle, carte);
             listeRegles.getChildren().add(carte);
         }
@@ -125,12 +127,15 @@ public class ControleurRegles implements EcranRafraichissable {
     }
 
     private void supprimer(Regle regle) {
+        // Seconde barrière, côté traitement : le refus est vérifié même si le bouton était visible.
+        contexte.verifier(Permission.SUPPRIMER);
         moteur.supprimer(regle);
         rafraichir();
     }
 
     // Appelé par le formulaire ; une IllegalArgumentException (nom déjà pris) y sera affichée.
     private void enregistrer(Regle regle) {
+        contexte.verifier(Permission.CREER);
         moteur.ajouter(regle);
         afficherCreateur(false);
         rafraichir();

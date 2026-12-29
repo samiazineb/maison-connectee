@@ -389,4 +389,27 @@ public final class Libelles {
     private static String dans(Condition c) {
         return c instanceof ConditionComposee ? "(" + condition(c) + ")" : condition(c);
     }
+
+    /**
+     * Crée un convertisseur d'affichage pour une liste déroulante : la valeur {@code null}
+     * (« pas de filtre ») est affichée avec le texte donné.
+     *
+     * @param texte  le texte d'une valeur
+     * @param siVide le texte de la valeur {@code null}, par exemple « Toutes les pièces »
+     * @param <T>    le type des valeurs
+     * @return le convertisseur
+     */
+    public static <T> StringConverter<T> convertisseur(Function<T, String> texte, String siVide) {
+        return new StringConverter<>() {
+            @Override
+            public String toString(T valeur) {
+                return valeur == null ? siVide : texte.apply(valeur);
+            }
+
+            @Override
+            public T fromString(String chaine) {
+                return null;
+            }
+        };
+    }
 }

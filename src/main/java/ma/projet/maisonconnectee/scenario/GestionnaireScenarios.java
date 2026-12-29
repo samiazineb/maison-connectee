@@ -54,6 +54,34 @@ public class GestionnaireScenarios {
     }
 
     /**
+     * Modifie un scénario existant : il prend le nom, les actions et la programmation du
+     * modèle. On modifie l'objet lui-même (et non une copie) : un autre scénario qui le lance
+     * garde ainsi son lien.
+     *
+     * @param scenario le scénario à modifier
+     * @param modele   un scénario (non enregistré) qui contient les nouvelles valeurs
+     * @throws IllegalArgumentException si un AUTRE scénario porte déjà ce nom, si le scénario
+     *                                  n'est pas géré ici, ou si le modèle n'a aucune action
+     */
+    public void modifier(Scenario scenario, Scenario modele) {
+        Objects.requireNonNull(scenario);
+        Objects.requireNonNull(modele);
+        if (!scenarios.contains(scenario)) {
+            throw new IllegalArgumentException("Scénario inconnu : « " + scenario.getNom() + " »");
+        }
+        if (modele.getActions().isEmpty()) {
+            throw new IllegalArgumentException("Un scénario doit contenir au moins une action");
+        }
+        trouver(modele.getNom()).filter(autre -> autre != scenario).ifPresent(autre -> {
+            throw new IllegalArgumentException("Un scénario s'appelle déjà « " + modele.getNom() + " »");
+        });
+        scenario.setNom(modele.getNom());
+        List.copyOf(scenario.getActions()).forEach(scenario::retirer);
+        modele.getActions().forEach(scenario::ajouter);
+        scenario.setProgrammation(modele.getProgrammation().orElse(null));
+    }
+
+    /**
      * Supprime un scénario.
      *
      * @param scenario le scénario

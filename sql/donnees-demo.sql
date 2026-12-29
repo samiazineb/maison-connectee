@@ -5,6 +5,8 @@
 --  minuit au 16/12/2026 à 6 h) : 8 pièces, 37 appareils, 4 scénarios,
 --  5 règles (avec leurs conditions et leurs commandes) et l'historique
 --  de consommation par créneaux de 5 minutes.
+--  Et les 2 rôles avec les 2 comptes de test (mots de passe HACHÉS en
+--  PBKDF2, jamais en clair) : admin / Admin2026 et habitant / Habitant2026.
 --
 --  À exécuter APRÈS schema.sql, dans la base maison_connectee
 --  (MySQL Workbench : double-cliquer sur la base pour la rendre active,
@@ -12,6 +14,8 @@
 --  Le script vide d'abord les tables : on peut le relancer sans erreur.
 -- =====================================================================
 
+DELETE FROM utilisateur;
+DELETE FROM role;
 DELETE FROM commande;
 DELETE FROM regle;
 DELETE FROM scenario;
@@ -20,6 +24,16 @@ DELETE FROM appareil;
 DELETE FROM piece;
 DELETE FROM maison;
 
+
+-- role
+INSERT INTO role (code, libelle) VALUES
+('ADMINISTRATEUR','Administrateur'),
+('HABITANT','Habitant');
+
+-- utilisateur (mot_de_passe = empreinte PBKDF2 : « PBKDF2$itérations$sel$empreinte »)
+INSERT INTO utilisateur (identifiant, nom_complet, role_code, mot_de_passe, actif, echecs_connexion, cree_le, derniere_connexion) VALUES
+('admin','Administrateur','ADMINISTRATEUR','PBKDF2$120000$wmHz0BlYFVZGrHRlj6niUQ==$O5yt1vtK7pwzUzx9ENvsQgIMEzfxlyydsaIRluFUsJk=',TRUE,0,'2026-12-14 00:00:00.000000',NULL),
+('habitant','Habitant','HABITANT','PBKDF2$120000$ImtEhJb7FdgyZsdZNcNK5Q==$hTztYBE0A/P6V4suxlwnke76h0fYx2ABSeQC9sdCYQ0=',TRUE,0,'2026-12-14 00:00:00.000000',NULL);
 
 -- maison
 INSERT INTO maison (id, nom, version_format, instant_simule, origine_historique, enregistre_le, theme, langue, tarif, vitesse, mode_assistant) VALUES

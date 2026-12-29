@@ -1,13 +1,30 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <!-- Écran « Pièces & Appareils » (T3.2) : une section par pièce, une carte par appareil.
-     Les sections et les cartes sont créées par ControleurPieces à partir de la maison. -->
+     Les sections et les cartes sont créées par ControleurPieces à partir de la maison.
+     Mise en conformité : une barre de recherche et de filtres combinables (texte, pièce, type,
+     allumé / éteint) au-dessus des sections. -->
 
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
 <?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 
 <ScrollPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="ma.projet.maisonconnectee.ui.ControleurPieces"
             fitToWidth="true" hbarPolicy="NEVER" styleClass="defilement">
-    <VBox fx:id="listePieces" styleClass="vue"/>
+    <VBox styleClass="vue">
+        <HBox styleClass="barre-filtres">
+            <TextField fx:id="champRecherche" promptText="%filtres.recherche" HBox.hgrow="ALWAYS"/>
+            <ComboBox fx:id="filtrePiece" prefWidth="170"/>
+            <ComboBox fx:id="filtreType" prefWidth="200"/>
+            <ComboBox fx:id="filtreEtat" prefWidth="130"/>
+            <Label fx:id="resultatFiltre" styleClass="texte-secondaire" minWidth="-Infinity"/>
+        </HBox>
+        <Label fx:id="aucunResultat" text="%filtres.aucun" styleClass="texte-secondaire"
+               managed="false" visible="false"/>
+        <VBox fx:id="listePieces" styleClass="vue"/>
+    </VBox>
 </ScrollPane>

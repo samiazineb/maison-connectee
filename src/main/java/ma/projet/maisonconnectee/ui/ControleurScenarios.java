@@ -16,6 +16,7 @@ import ma.projet.maisonconnectee.i18n.Messages;
 import ma.projet.maisonconnectee.scenario.GestionnaireScenarios;
 import ma.projet.maisonconnectee.scenario.Scenario;
 import ma.projet.maisonconnectee.scenario.ScenarioExecuteEvenement;
+import ma.projet.maisonconnectee.securite.Permission;
 import ma.projet.maisonconnectee.ui.composant.CarteScenario;
 import ma.projet.maisonconnectee.ui.composant.CreateurScenario;
 
@@ -85,7 +86,10 @@ public class ControleurScenarios implements EcranRafraichissable {
         }
         for (int i = 0; i < scenarios.size(); i++) {
             Scenario scenario = scenarios.get(i);
-            CarteScenario carte = new CarteScenario(scenario, i, this::activer, this::supprimer);
+            // Contrôle d'accès : « Modifier » et « Supprimer » n'apparaissent qu'avec le droit.
+            CarteScenario carte = new CarteScenario(scenario, i, this::activer,
+                    contexte.peut(Permission.MODIFIER) ? this::modifier : null,
+                    contexte.peut(Permission.SUPPRIMER) ? this::supprimer : null);
             ScenarioExecuteEvenement derniere = dernieresExecutions.get(scenario);
             if (derniere != null) {
                 carte.afficherExecution(derniere);
@@ -100,7 +104,18 @@ public class ControleurScenarios implements EcranRafraichissable {
         gestionnaire.activer(scenario, contexte.getHorloge().maintenant(), false);
     }
 
+    // « Modifier » : le formulaire s'ouvre prérempli avec le scénario.
+    private void modifier(Scenario scenario) {
+        contexte.verifier(Permission.MODIFIER);
+        createur.editer(scenario);
+        zoneCreateur.setVisible(true);
+        zoneCreateur.setManaged(true);
+        boutonNouveau.setText(Messages.t("commun.fermer"));
+    }
+
     private void supprimer(Scenario scenario) {
+        // Seconde barrière, côté traitement : le refus est vérifié même si le bouton était visible.
+        contexte.verifier(Permission.SUPPRIMER);
         gestionnaire.supprimer(scenario);
         dernieresExecutions.remove(scenario);
         rafraichir();
@@ -108,6 +123,17 @@ public class ControleurScenarios implements EcranRafraichissable {
 
     // Appelé par le formulaire ; une IllegalArgumentException (nom déjà pris) y sera affichée.
     private void enregistrer(Scenario scenario) {
+        Scenario existant = createur.getEnModification();
+        if (existant != null) {
+            contexte.verifier(Permission.MODIFIER);
+            gestionnaire.modifier(existant, scenario);
+            afficherCreateur(false);
+            rafraichir();
+            afficherMessage(Messages.t("scenarios.modifie", Libelles.cite(existant.getNom()),
+                    existant.getActions().size()));
+            return;
+        }
+        contexte.verifier(Permission.CREER);
         gestionnaire.ajouter(scenario);
         afficherCreateur(false);
         rafraichir();
@@ -128,6 +154,9 @@ public class ControleurScenarios implements EcranRafraichissable {
     }
 
     private void afficherCreateur(boolean visible) {
+        if (!visible) {
+            createur.vider();
+        }
         zoneCreateur.setVisible(visible);
         zoneCreateur.setManaged(visible);
         boutonNouveau.setText(visible ? Messages.t("commun.fermer") : Messages.t("scenarios.nouveau"));

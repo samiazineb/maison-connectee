@@ -2,7 +2,10 @@
 <!--
   Configuration du logging (T0.3).
   Définit COMMENT et OÙ s'affichent les messages de l'application.
-  Ici : on affiche dans la console, avec l'heure, le niveau et le message.
+  Ici : on affiche dans la console, avec l'heure, le niveau et le message,
+  et on garde une copie dans ~/.maison-connectee/logs/maison-connectee.log
+  (un fichier par jour, 14 jours conservés).
+  Les tests utilisent src/test/resources/logback-test.xml (console seule).
 -->
 <configuration>
 
@@ -12,9 +15,22 @@
         </encoder>
     </appender>
 
+    <appender name="FICHIER" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <file>${user.home}/.maison-connectee/logs/maison-connectee.log</file>
+        <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+            <fileNamePattern>${user.home}/.maison-connectee/logs/maison-connectee.%d{yyyy-MM-dd}.log</fileNamePattern>
+            <maxHistory>14</maxHistory>
+        </rollingPolicy>
+        <encoder>
+            <charset>UTF-8</charset>
+            <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level %logger{30} - %msg%n</pattern>
+        </encoder>
+    </appender>
+
     <!-- Niveau global : INFO (on voit INFO, WARN, ERROR ; on cache DEBUG/TRACE) -->
     <root level="INFO">
         <appender-ref ref="CONSOLE"/>
+        <appender-ref ref="FICHIER"/>
     </root>
 
 </configuration>

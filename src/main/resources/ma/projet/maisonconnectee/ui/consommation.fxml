@@ -4,6 +4,7 @@
      pièce, barres par appareil et détail du coût. Les graphiques sont créés par
      ControleurConsommation. -->
 
+<?import javafx.scene.control.Button?>
 <?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.ScrollPane?>
@@ -21,6 +22,13 @@
             <Region HBox.hgrow="ALWAYS"/>
             <Label text="%conso.tarif" styleClass="texte-secondaire"/>
             <ComboBox fx:id="choixTarif"/>
+        </HBox>
+        <!-- Export CSV de la période choisie (ouvrable dans Excel) -->
+        <HBox styleClass="barre-filtres">
+            <Label fx:id="messageExport" wrapText="true" managed="false" visible="false" styleClass="message-info"
+                   HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Button text="%export.bouton" styleClass="bouton-secondaire" onAction="#exporterCsv" minWidth="-Infinity"/>
         </HBox>
 
         <HBox fx:id="statistiques" styleClass="rangee-statistiques"/>

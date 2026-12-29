@@ -6,9 +6,11 @@ import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.Objects;
 
 import org.slf4j.Logger;
@@ -143,7 +145,13 @@ public final class ConvertisseurEtat {
         }
         // L'historique : un créneau = la table « numéro d'appareil → kWh ».
         Map<LocalDateTime, Map<Integer, Double>> parCreneau = new LinkedHashMap<>();
+        // Seuls les appareils encore dans la maison : un appareil supprimé n'a plus de relevés.
+        Set<Integer> presents = new HashSet<>();
+        maison.getAppareils().forEach(a -> presents.add(a.getId()));
         for (Enregistrement e : historique.tousLesEnregistrements()) {
+            if (!presents.contains(e.appareil().getId())) {
+                continue;
+            }
             parCreneau.computeIfAbsent(e.creneau(), c -> new HashMap<>()).put(e.appareil().getId(), e.energieKwh());
         }
         List<CreneauSauve> creneaux = new ArrayList<>();

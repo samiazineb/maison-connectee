@@ -113,6 +113,17 @@ public class HistoriqueConsommation {
     }
 
     /**
+     * Efface l'historique d'un appareil (il vient d'être supprimé de la maison). Comme
+     * {@code ON DELETE CASCADE} dans la base : ses relevés disparaissent avec lui.
+     *
+     * @param appareil l'appareil supprimé
+     */
+    public synchronized void oublier(Appareil appareil) {
+        creneaux.values().forEach(parAppareil -> parAppareil.remove(appareil));
+        creneaux.values().removeIf(Map::isEmpty);
+    }
+
+    /**
      * Retourne tout l'historique, créneau par créneau (pour la sauvegarde, T11.1).
      *
      * @return une copie de tous les enregistrements, du plus ancien au plus récent

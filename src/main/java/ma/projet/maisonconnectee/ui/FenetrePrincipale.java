@@ -32,6 +32,8 @@ import ma.projet.maisonconnectee.persistance.EtatSauvegarde;
 import ma.projet.maisonconnectee.persistance.PersistanceException;
 import ma.projet.maisonconnectee.regle.ReglesDemo;
 import ma.projet.maisonconnectee.scenario.ScenariosDemo;
+import ma.projet.maisonconnectee.securite.ServiceUtilisateurs;
+import ma.projet.maisonconnectee.securite.Utilisateur;
 import ma.projet.maisonconnectee.ui.composant.Notificateur;
 
 /**
@@ -55,6 +57,9 @@ public class FenetrePrincipale {
 
     private final DepotEtat depot;
     private final String feuilleDeStyle;
+    private final ServiceUtilisateurs comptes;
+    private final Utilisateur utilisateur;
+    private final Runnable surDeconnexion;
     private Scene scene;
     private ContexteApplication contexte;
     private ControleurPrincipal principal;
@@ -70,8 +75,25 @@ public class FenetrePrincipale {
      * @param feuilleDeStyle la feuille de style CSS de l'application
      */
     public FenetrePrincipale(DepotEtat depot, String feuilleDeStyle) {
+        this(depot, feuilleDeStyle, null, null, () -> { });
+    }
+
+    /**
+     * Crée la fenêtre d'un compte connecté (sans l'afficher).
+     *
+     * @param depot          où sauvegarder l'état
+     * @param feuilleDeStyle la feuille de style CSS de l'application
+     * @param comptes        la gestion des comptes (écran Administration), ou {@code null}
+     * @param utilisateur    le compte connecté, qui donne les droits
+     * @param surDeconnexion appelé quand l'utilisateur se déconnecte
+     */
+    public FenetrePrincipale(DepotEtat depot, String feuilleDeStyle, ServiceUtilisateurs comptes,
+                             Utilisateur utilisateur, Runnable surDeconnexion) {
         this.depot = Objects.requireNonNull(depot, "Le dépôt est obligatoire");
         this.feuilleDeStyle = Objects.requireNonNull(feuilleDeStyle);
+        this.comptes = comptes;
+        this.utilisateur = utilisateur;
+        this.surDeconnexion = Objects.requireNonNull(surDeconnexion);
     }
 
     /**
@@ -172,6 +194,12 @@ public class FenetrePrincipale {
         }
         contexte = nouveau;
         contexte.setSauvegarde(new ServiceSauvegarde(depot, contexte, () -> Platform.runLater(this::recommencer)));
+        // Session : le compte connecté, la gestion des comptes, et ce que font l'administration
+        // (sauvegarder puis reconstruire les écrans) et la déconnexion.
+        contexte.setUtilisateur(utilisateur);
+        contexte.setComptes(comptes);
+        contexte.setSurStructureModifiee(this::apresAdministration);
+        contexte.setSurDeconnexion(surDeconnexion);
         contexte.getLangue().langueProperty().addListener(surLangue);
     }
 
@@ -206,6 +234,16 @@ public class FenetrePrincipale {
     private void appliquerSens() {
         scene.setNodeOrientation(Messages.langue().estDeDroiteAGauche()
                 ? NodeOrientation.RIGHT_TO_LEFT : NodeOrientation.LEFT_TO_RIGHT);
+    }
+
+    // Après un ajout, une modification ou une suppression de pièce ou d'appareil : on
+    // sauvegarde tout de suite, puis on reconstruit les écrans (ils affichent la nouvelle maison).
+    private void apresAdministration(String message) {
+        sauvegarderEnSilence();
+        Vue courante = principal.getVueAffichee();
+        reconstruire(courante == null ? Vue.TABLEAU_DE_BORD : courante);
+        principal.getNotificateur().afficher(Notificateur.Genre.SUCCES, Messages.t("admin.titreNotification"),
+                message, null);
     }
 
     // ----- Sauvegarde -----
