@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!-- Écran « Administration » (administrateur seulement) : CRUD des pièces, des appareils et des
+     comptes. Chaque onglet = une liste (TableView) à gauche, un formulaire à droite.
+     Toutes les opérations passent par la couche service, qui vérifie les droits et les règles. -->
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.CheckBox?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.PasswordField?>
+<?import javafx.scene.control.Tab?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TabPane?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="ma.projet.maisonconnectee.ui.ControleurAdministration"
+      styleClass="vue">
+
+    <Label fx:id="message" styleClass="message-info" wrapText="true" maxWidth="Infinity"
+           managed="false" visible="false"/>
+
+    <TabPane fx:id="onglets" tabClosingPolicy="UNAVAILABLE" VBox.vgrow="ALWAYS" styleClass="onglets-admin">
+
+        <!-- ===================== Pièces ===================== -->
+        <Tab fx:id="ongletPieces" text="%admin.pieces">
+            <HBox styleClass="contenu-admin">
+                <TableView fx:id="tablePieces" HBox.hgrow="ALWAYS">
+                    <columns>
+                        <TableColumn fx:id="colPieceNom" text="%admin.col.nom" prefWidth="260"/>
+                        <TableColumn fx:id="colPieceAppareils" text="%admin.col.appareils" prefWidth="120"/>
+                        <TableColumn fx:id="colPiecePuissance" text="%admin.col.puissance" prefWidth="150"/>
+                    </columns>
+                    <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN"/></columnResizePolicy>
+                </TableView>
+                <VBox styleClass="carte, formulaire-admin" maxHeight="-Infinity">
+                    <Label fx:id="titreFormPiece" styleClass="titre-carte"/>
+                    <Label text="%admin.col.nom" styleClass="libelle-reglage"/>
+                    <TextField fx:id="champPieceNom" promptText="%admin.piece.exemple"/>
+                    <Label fx:id="erreurPiece" styleClass="erreur-formulaire" wrapText="true"
+                           managed="false" visible="false"/>
+                    <HBox styleClass="boutons-admin">
+                        <Button text="%admin.nouveau" styleClass="bouton-secondaire" minWidth="-Infinity" onAction="#nouvellePiece"/>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <Button fx:id="boutonSupprimerPiece" text="%commun.supprimer" styleClass="bouton-danger" minWidth="-Infinity"
+                                onAction="#supprimerPiece"/>
+                        <Button text="%commun.enregistrer" styleClass="bouton-principal" minWidth="-Infinity" onAction="#enregistrerPiece"/>
+                    </HBox>
+                </VBox>
+            </HBox>
+        </Tab>
+
+        <!-- ===================== Appareils ===================== -->
+        <Tab fx:id="ongletAppareils" text="%admin.appareils">
+            <VBox styleClass="contenu-admin">
+                <!-- Recherche et filtres combinables -->
+                <HBox styleClass="barre-filtres">
+                    <TextField fx:id="champRecherche" promptText="%filtres.recherche" HBox.hgrow="ALWAYS"/>
+                    <ComboBox fx:id="filtrePiece" prefWidth="170"/>
+                    <ComboBox fx:id="filtreType" prefWidth="200"/>
+                    <ComboBox fx:id="filtreEtat" prefWidth="130"/>
+                    <Button text="%export.bouton" styleClass="bouton-secondaire" onAction="#exporterAppareils"
+                            minWidth="-Infinity"/>
+                </HBox>
+                <HBox styleClass="contenu-admin" VBox.vgrow="ALWAYS">
+                    <TableView fx:id="tableAppareils" HBox.hgrow="ALWAYS">
+                        <columns>
+                            <TableColumn fx:id="colAppNumero" text="%admin.col.numero" prefWidth="60"/>
+                            <TableColumn fx:id="colAppNom" text="%admin.col.nom" prefWidth="200"/>
+                            <TableColumn fx:id="colAppPiece" text="%admin.col.piece" prefWidth="140"/>
+                            <TableColumn fx:id="colAppType" text="%admin.col.type" prefWidth="170"/>
+                            <TableColumn fx:id="colAppEtat" text="%admin.col.etat" prefWidth="90"/>
+                        </columns>
+                        <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN"/></columnResizePolicy>
+                        <placeholder><Label text="%filtres.aucun" styleClass="texte-secondaire"/></placeholder>
+                    </TableView>
+                    <VBox styleClass="carte, formulaire-admin" maxHeight="-Infinity">
+                        <Label fx:id="titreFormAppareil" styleClass="titre-carte"/>
+                        <Label text="%admin.col.nom" styleClass="libelle-reglage"/>
+                        <TextField fx:id="champAppNom" promptText="%admin.appareil.exemple"/>
+                        <Label text="%admin.col.piece" styleClass="libelle-reglage"/>
+                        <ComboBox fx:id="choixAppPiece" maxWidth="Infinity" promptText="%admin.pieceObligatoire"/>
+                        <Label text="%admin.col.type" styleClass="libelle-reglage"/>
+                        <ComboBox fx:id="choixAppType" maxWidth="Infinity" visibleRowCount="12" promptText="%admin.typeObligatoire"/>
+                        <Label fx:id="erreurAppareil" styleClass="erreur-formulaire" wrapText="true"
+                               managed="false" visible="false"/>
+                            <HBox styleClass="boutons-admin">
+                            <Button text="%admin.nouveau" styleClass="bouton-secondaire" minWidth="-Infinity" onAction="#nouvelAppareil"/>
+                            <Region HBox.hgrow="ALWAYS"/>
+                            <Button fx:id="boutonSupprimerAppareil" text="%commun.supprimer" styleClass="bouton-danger" minWidth="-Infinity"
+                                    onAction="#supprimerAppareil"/>
+                            <Button text="%commun.enregistrer" styleClass="bouton-principal" minWidth="-Infinity"
+                                    onAction="#enregistrerAppareil"/>
+                        </HBox>
+                    </VBox>
+                </HBox>
+                <Label fx:id="compteAppareils" styleClass="texte-secondaire"/>
+            </VBox>
+        </Tab>
+
+        <!-- ===================== Comptes ===================== -->
+        <Tab fx:id="ongletComptes" text="%admin.comptes">
+            <HBox styleClass="contenu-admin">
+                <TableView fx:id="tableComptes" HBox.hgrow="ALWAYS">
+                    <columns>
+                        <TableColumn fx:id="colCompteIdentifiant" text="%admin.col.identifiant" prefWidth="120"/>
+                        <TableColumn fx:id="colCompteNom" text="%admin.col.nom" prefWidth="170"/>
+                        <TableColumn fx:id="colCompteRole" text="%admin.col.role" prefWidth="130"/>
+                        <TableColumn fx:id="colCompteActif" text="%admin.col.actif" prefWidth="70" minWidth="60"/>
+                        <TableColumn fx:id="colCompteConnexion" text="%admin.col.connexion" prefWidth="150"/>
+                    </columns>
+                    <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN"/></columnResizePolicy>
+                </TableView>
+                <VBox styleClass="carte, formulaire-admin" maxHeight="-Infinity">
+                    <Label fx:id="titreFormCompte" styleClass="titre-carte"/>
+                    <Label text="%admin.col.identifiant" styleClass="libelle-reglage"/>
+                    <TextField fx:id="champCompteIdentifiant"/>
+                    <Label text="%admin.col.nom" styleClass="libelle-reglage"/>
+                    <TextField fx:id="champCompteNom"/>
+                    <Label text="%admin.col.role" styleClass="libelle-reglage"/>
+                    <ComboBox fx:id="choixCompteRole" maxWidth="Infinity"/>
+                    <CheckBox fx:id="caseCompteActif" text="%admin.compte.actif" wrapText="true"/>
+                    <Label fx:id="libelleMotDePasse" styleClass="libelle-reglage"/>
+                    <PasswordField fx:id="champCompteMotDePasse"/>
+                    <Label text="%admin.compte.regleMotDePasse" styleClass="texte-secondaire" wrapText="true"/>
+                    <Label fx:id="erreurCompte" styleClass="erreur-formulaire" wrapText="true"
+                           managed="false" visible="false"/>
+                    <HBox styleClass="boutons-admin">
+                        <Button text="%admin.nouveau" styleClass="bouton-secondaire" minWidth="-Infinity" onAction="#nouveauCompte"/>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <Button fx:id="boutonSupprimerCompte" text="%commun.supprimer" styleClass="bouton-danger" minWidth="-Infinity"
+                                onAction="#supprimerCompte"/>
+                        <Button text="%commun.enregistrer" styleClass="bouton-principal" minWidth="-Infinity" onAction="#enregistrerCompte"/>
+                    </HBox>
+                </VBox>
+            </HBox>
+        </Tab>
+    </TabPane>
+</VBox>

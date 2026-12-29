@@ -134,6 +134,30 @@ CREATE TABLE IF NOT EXISTS commande_type (
     CONSTRAINT fk_commande_type FOREIGN KEY (commande_id) REFERENCES commande (id) ON DELETE CASCADE
 );
 
+-- Les rôles des comptes : ADMINISTRATEUR (tous les droits) et HABITANT (pilote la maison)
+CREATE TABLE IF NOT EXISTS role (
+    code     VARCHAR(20)  NOT NULL PRIMARY KEY,
+    libelle  VARCHAR(60)  NOT NULL
+);
+
+-- Les comptes qui peuvent se connecter. Le mot de passe n'est JAMAIS enregistré en clair :
+-- « mot_de_passe » contient « PBKDF2$itérations$sel$empreinte » (sel et empreinte en Base64).
+-- Après 5 échecs de connexion de suite, le compte est bloqué (actif = FALSE).
+CREATE TABLE IF NOT EXISTS utilisateur (
+    id                  INT          NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    identifiant         VARCHAR(40)  NOT NULL,
+    nom_complet         VARCHAR(100) NOT NULL,
+    role_code           VARCHAR(20)  NOT NULL,
+    mot_de_passe        VARCHAR(200) NOT NULL,
+    actif               BOOLEAN      NOT NULL,
+    echecs_connexion    INT          NOT NULL DEFAULT 0,
+    cree_le             DATETIME(6)  NOT NULL,
+    derniere_connexion  DATETIME(6),
+    CONSTRAINT uq_utilisateur_identifiant UNIQUE (identifiant),
+    CONSTRAINT fk_utilisateur_role FOREIGN KEY (role_code) REFERENCES role (code),
+    CONSTRAINT ck_utilisateur_echecs CHECK (echecs_connexion >= 0)
+);
+
 -- L'historique de consommation : l'énergie de chaque appareil par créneau de 5 minutes
 CREATE TABLE IF NOT EXISTS releve_consommation (
     debut        DATETIME(6) NOT NULL,

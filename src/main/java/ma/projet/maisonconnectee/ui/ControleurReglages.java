@@ -19,6 +19,7 @@ import javafx.scene.layout.HBox;
 import ma.projet.maisonconnectee.config.Configuration;
 import ma.projet.maisonconnectee.i18n.Langue;
 import ma.projet.maisonconnectee.i18n.Messages;
+import ma.projet.maisonconnectee.securite.Permission;
 import ma.projet.maisonconnectee.ui.composant.Interrupteur;
 
 /**
@@ -148,6 +149,9 @@ public class ControleurReglages {
             return;
         }
         fichierSauvegarde.setText(service.get().emplacement());
+        // Contrôle d'accès : seul l'administrateur peut effacer la sauvegarde.
+        boutonRecommencer.setVisible(contexte.peut(Permission.REINITIALISER));
+        boutonRecommencer.setManaged(contexte.peut(Permission.REINITIALISER));
         service.get().derniereSauvegardeProperty().addListener(new WeakChangeListener<>(surSauvegarde));
         afficherDerniere(service.get().derniereSauvegardeProperty().get());
     }
@@ -180,6 +184,7 @@ public class ControleurReglages {
 
     private void confirmerRecommencement() {
         montrerConfirmation(false);
+        contexte.verifier(Permission.REINITIALISER);
         // Efface la sauvegarde ; la fenêtre remplace ensuite toute la maison par la démonstration.
         contexte.getSauvegarde().ifPresent(ServiceSauvegarde::recommencer);
     }

@@ -16,6 +16,8 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 
 import ma.projet.maisonconnectee.i18n.Messages;
+import ma.projet.maisonconnectee.securite.Permission;
+import ma.projet.maisonconnectee.securite.Utilisateur;
 import ma.projet.maisonconnectee.ui.composant.ControleTemps;
 import ma.projet.maisonconnectee.ui.composant.Notificateur;
 
@@ -54,8 +56,12 @@ public class ControleurPrincipal {
     @FXML
     private VBox notifications;
 
+    @FXML
+    private VBox zoneCompte;
+
     private ControleTemps controleTemps;
     private Notificateur notificateur;
+    private Vue vueAffichee;
 
     /**
      * Appelé par {@link ChargeurVue}, qui fournit le contexte.
@@ -70,6 +76,10 @@ public class ControleurPrincipal {
     @FXML
     private void initialize() {
         for (Vue vue : Vue.values()) {
+            // Contrôle d'accès : l'écran « Administration » n'existe que pour l'administrateur.
+            if (vue == Vue.ADMINISTRATION && !contexte.peut(Permission.ADMINISTRER)) {
+                continue;
+            }
             ToggleButton bouton = new ToggleButton(vue.getLibelle());
             bouton.getStyleClass().add("bouton-menu");
             bouton.setMaxWidth(Double.MAX_VALUE);
@@ -86,6 +96,7 @@ public class ControleurPrincipal {
             }
         });
         nomMaison.setText(contexte.getMaison().getNom());
+        afficherCompte();
 
         // Barre du haut : contrôle du temps (T3.4) + bascule clair / sombre (T3.5).
         controleTemps = new ControleTemps(contexte.getHorloge(), contexte.getBusEcrans());
@@ -110,6 +121,12 @@ public class ControleurPrincipal {
      * @param vue l'écran à afficher
      */
     public void afficher(Vue vue) {
+        if (!boutons.containsKey(vue)) {
+            // Écran interdit pour ce compte (Administration pour un habitant) : on n'y va pas.
+            log.warn("Écran {} refusé au compte connecté", vue);
+            return;
+        }
+        vueAffichee = vue;
         Parent ecran = ecransCharges.computeIfAbsent(vue,
                 v -> ChargeurVue.charger(v.getCheminFxml(), contexte));
         contenu.getChildren().setAll(ecran);
@@ -121,6 +138,43 @@ public class ControleurPrincipal {
         sousTitreVue.setText(vue.getSousTitre());
         boutons.get(vue).setSelected(true);
         log.debug("Écran affiché : {}", vue.getLibelle());
+    }
+
+    // Bas de la barre latérale : le compte connecté, son rôle et le bouton « Se déconnecter ».
+    private void afficherCompte() {
+        Utilisateur utilisateur = contexte.getUtilisateur();
+        if (utilisateur == null) {
+            zoneCompte.setVisible(false);
+            zoneCompte.setManaged(false);
+            return;
+        }
+        Label nom = new Label("👤  " + utilisateur.nomComplet());
+        nom.getStyleClass().add("nom-compte");
+        Label role = new Label(Messages.t("role." + utilisateur.role().name()));
+        role.getStyleClass().add("role-compte");
+        Button deconnexion = new Button(Messages.t("compte.deconnexion"));
+        deconnexion.getStyleClass().add("bouton-lien");
+        deconnexion.setOnAction(e -> contexte.deconnecter());
+        zoneCompte.getChildren().setAll(nom, role, deconnexion);
+    }
+
+    /**
+     * Retourne l'écran affiché.
+     *
+     * @return l'écran, ou {@code null} avant le premier affichage
+     */
+    public Vue getVueAffichee() {
+        return vueAffichee;
+    }
+
+    /**
+     * Indique si le menu propose un écran (l'Administration est cachée à l'habitant).
+     *
+     * @param vue l'écran
+     * @return {@code true} si son bouton est dans le menu
+     */
+    public boolean proposeEcran(Vue vue) {
+        return boutons.containsKey(vue);
     }
 
     /**

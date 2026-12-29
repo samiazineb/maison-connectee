@@ -48,7 +48,7 @@ public class CarteRegle extends VBox {
      * Crée la carte.
      *
      * @param regle     la règle affichée
-     * @param supprimer appelé quand on clique sur « Supprimer »
+     * @param supprimer appelé quand on clique sur « Supprimer », ou {@code null} pour cacher le bouton
      */
     public CarteRegle(Regle regle, Consumer<Regle> supprimer) {
         this.regle = regle;
@@ -97,9 +97,12 @@ public class CarteRegle extends VBox {
         Region espacePied = new Region();
         HBox.setHgrow(espacePied, Priority.ALWAYS);
         Button boutonSupprimer = new Button(Messages.t("commun.supprimer"));
-        boutonSupprimer.getStyleClass().add("bouton-lien");
+        boutonSupprimer.getStyleClass().addAll("bouton-lien", "bouton-supprimer");
         boutonSupprimer.setMinWidth(Region.USE_PREF_SIZE);
         boutonSupprimer.setOnAction(e -> supprimer.accept(regle));
+        // Sans droit de suppression (habitant), le bouton n'est pas affiché.
+        boutonSupprimer.setVisible(supprimer != null);
+        boutonSupprimer.setManaged(supprimer != null);
         HBox pied = new HBox(10, statut, espacePied, boutonSupprimer);
         pied.setAlignment(Pos.CENTER_LEFT);
         pied.getStyleClass().add("pied-regle");

@@ -5,6 +5,7 @@ import java.time.LocalTime;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.function.Consumer;
 
 import ma.projet.maisonconnectee.agent.Assistant;
 import ma.projet.maisonconnectee.agent.EnvironnementAgent;
@@ -23,6 +24,11 @@ import ma.projet.maisonconnectee.persistance.EtatSauvegarde;
 import ma.projet.maisonconnectee.regle.MoteurRegles;
 import ma.projet.maisonconnectee.scenario.GestionnaireScenarios;
 import ma.projet.maisonconnectee.scenario.PlanificateurScenarios;
+import ma.projet.maisonconnectee.securite.AccesRefuseException;
+import ma.projet.maisonconnectee.securite.Permission;
+import ma.projet.maisonconnectee.securite.ServiceUtilisateurs;
+import ma.projet.maisonconnectee.securite.Utilisateur;
+import ma.projet.maisonconnectee.service.ServiceAdministration;
 import ma.projet.maisonconnectee.simulation.EventBus;
 import ma.projet.maisonconnectee.simulation.GroupeAbonnements;
 import ma.projet.maisonconnectee.simulation.Horloge;
@@ -57,6 +63,13 @@ public class ContexteApplication {
     private final GestionnaireTheme theme = new GestionnaireTheme();
     private final GestionnaireLangue langue = new GestionnaireLangue();
     private volatile ServiceSauvegarde sauvegarde;
+    // Mise en conformité : le compte connecté, la gestion des comptes et l'administration.
+    private volatile Utilisateur utilisateur;
+    private volatile ServiceUtilisateurs comptes;
+    private final ServiceAdministration administration;
+    private Consumer<String> surStructureModifiee = message -> { };
+    private Runnable surDeconnexion = () -> { };
+    private volatile int ongletAdministration;
 
     /**
      * Crée le contexte et branche la simulation (phase 2) sur la maison.
@@ -99,6 +112,129 @@ public class ContexteApplication {
                 this::getTarif, horloge::maintenant, ia);
         this.assistant = new Assistant(environnement, Configuration.modeleClaude(), Configuration.effortClaude(),
                 Assistant.Mode.depuis(Configuration.modeAssistant()));
+        // Le service d'administration demande le compte connecté à chaque opération.
+        this.administration = new ServiceAdministration(maison, scenarios, regles, historique, this::getUtilisateur);
+    }
+
+    // ----- Session : le compte connecté et ses droits -----
+
+    /**
+     * Retourne le compte connecté.
+     *
+     * @return le compte, ou {@code null} si personne n'est connecté
+     */
+    public Utilisateur getUtilisateur() {
+        return utilisateur;
+    }
+
+    /**
+     * Ouvre la session d'un compte (après la connexion).
+     *
+     * @param utilisateur le compte connecté
+     */
+    public void setUtilisateur(Utilisateur utilisateur) {
+        this.utilisateur = utilisateur;
+    }
+
+    /**
+     * Indique si le compte connecté a une permission (sans compte : aucune).
+     *
+     * @param permission la permission demandée
+     * @return {@code true} si elle est accordée
+     */
+    public boolean peut(Permission permission) {
+        Utilisateur u = utilisateur;
+        return u != null && u.peut(permission);
+    }
+
+    /**
+     * Vérifie que le compte connecté a une permission.
+     *
+     * @param permission la permission demandée
+     * @throws AccesRefuseException si elle n'est pas accordée
+     */
+    public void verifier(Permission permission) {
+        if (!peut(permission)) {
+            throw new AccesRefuseException(utilisateur, permission);
+        }
+    }
+
+    /**
+     * Retourne le service de gestion des comptes.
+     *
+     * @return le service, ou {@link Optional#empty()} sans base de données (tests d'écran)
+     */
+    public Optional<ServiceUtilisateurs> getComptes() {
+        return Optional.ofNullable(comptes);
+    }
+
+    /**
+     * Branche le service de gestion des comptes.
+     *
+     * @param comptes le service
+     */
+    public void setComptes(ServiceUtilisateurs comptes) {
+        this.comptes = comptes;
+    }
+
+    /**
+     * Retourne le service d'administration (CRUD des pièces et des appareils).
+     *
+     * @return le service
+     */
+    public ServiceAdministration getAdministration() {
+        return administration;
+    }
+
+    /**
+     * Signale que des pièces ou des appareils ont été ajoutés, modifiés ou supprimés : la
+     * fenêtre sauvegarde la maison, reconstruit ses écrans et affiche le message.
+     *
+     * @param message le message de succès à afficher
+     */
+    public void structureModifiee(String message) {
+        surStructureModifiee.accept(message);
+    }
+
+    /**
+     * Choisit ce qui est fait quand la structure de la maison change.
+     *
+     * @param action reçoit le message de succès ; par exemple « reconstruire les écrans »
+     */
+    public void setSurStructureModifiee(Consumer<String> action) {
+        this.surStructureModifiee = Objects.requireNonNull(action);
+    }
+
+    /**
+     * Retourne l'onglet de l'écran « Administration » à rouvrir quand les écrans sont reconstruits.
+     *
+     * @return le numéro de l'onglet (0 = pièces)
+     */
+    public int getOngletAdministration() {
+        return ongletAdministration;
+    }
+
+    /**
+     * Retient l'onglet affiché de l'écran « Administration ».
+     *
+     * @param onglet le numéro de l'onglet
+     */
+    public void setOngletAdministration(int onglet) {
+        this.ongletAdministration = onglet;
+    }
+
+    /** Ferme la session et revient à l'écran de connexion. */
+    public void deconnecter() {
+        surDeconnexion.run();
+    }
+
+    /**
+     * Choisit ce qui est fait à la déconnexion.
+     *
+     * @param action par exemple « fermer la fenêtre et afficher la connexion »
+     */
+    public void setSurDeconnexion(Runnable action) {
+        this.surDeconnexion = Objects.requireNonNull(action);
     }
 
     // ----- Sauvegarde (T11.1) -----

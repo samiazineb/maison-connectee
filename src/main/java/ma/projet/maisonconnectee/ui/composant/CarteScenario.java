@@ -45,6 +45,21 @@ public class CarteScenario extends VBox {
      * @param supprimer  appelé quand on clique sur « Supprimer »
      */
     public CarteScenario(Scenario scenario, int rang, Consumer<Scenario> activer, Consumer<Scenario> supprimer) {
+        this(scenario, rang, activer, null, supprimer);
+    }
+
+    /**
+     * Crée la carte, avec un bouton « Modifier ». Un bouton dont l'action est {@code null}
+     * n'est pas affiché : c'est ainsi qu'on cache « Supprimer » à un habitant.
+     *
+     * @param scenario   le scénario affiché
+     * @param rang       sa position dans la liste (choisit la couleur de la pastille)
+     * @param activer    appelé quand on clique sur « Activer »
+     * @param modifier   appelé quand on clique sur « Modifier », ou {@code null}
+     * @param supprimer  appelé quand on clique sur « Supprimer », ou {@code null}
+     */
+    public CarteScenario(Scenario scenario, int rang, Consumer<Scenario> activer, Consumer<Scenario> modifier,
+                         Consumer<Scenario> supprimer) {
         this.scenario = scenario;
         getStyleClass().addAll("carte", "carte-scenario");
 
@@ -94,10 +109,19 @@ public class CarteScenario extends VBox {
         Region espacePied = new Region();
         HBox.setHgrow(espacePied, Priority.ALWAYS);
         derniereExecution.getStyleClass().add("texte-secondaire");
-        Button boutonSupprimer = new Button(Messages.t("commun.supprimer"));
-        boutonSupprimer.getStyleClass().add("bouton-lien");
-        boutonSupprimer.setOnAction(e -> supprimer.accept(scenario));
-        pied.getChildren().addAll(espacePied, derniereExecution, boutonSupprimer);
+        pied.getChildren().addAll(espacePied, derniereExecution);
+        if (modifier != null) {
+            Button boutonModifier = new Button(Messages.t("commun.modifier"));
+            boutonModifier.getStyleClass().addAll("bouton-lien", "bouton-modifier");
+            boutonModifier.setOnAction(e -> modifier.accept(scenario));
+            pied.getChildren().add(boutonModifier);
+        }
+        if (supprimer != null) {
+            Button boutonSupprimer = new Button(Messages.t("commun.supprimer"));
+            boutonSupprimer.getStyleClass().addAll("bouton-lien", "bouton-supprimer");
+            boutonSupprimer.setOnAction(e -> supprimer.accept(scenario));
+            pied.getChildren().add(boutonSupprimer);
+        }
 
         getChildren().addAll(entete, actions, pied);
     }

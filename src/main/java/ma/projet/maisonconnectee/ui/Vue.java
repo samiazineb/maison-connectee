@@ -28,6 +28,8 @@ public enum Vue {
     ANALYSES("analyses.fxml"),
     /** Assistant en langage naturel. */
     ASSISTANT("assistant.fxml"),
+    /** Administration : CRUD des pièces, des appareils et des comptes (administrateur seulement). */
+    ADMINISTRATION("administration.fxml"),
     /** Préférences de l'application (thème...). */
     REGLAGES("reglages.fxml");
 

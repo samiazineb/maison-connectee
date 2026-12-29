@@ -1,6 +1,8 @@
 package ma.projet.maisonconnectee;
 
 import javafx.application.Application;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
 import javafx.stage.Stage;
 
 import org.slf4j.Logger;
@@ -11,7 +13,15 @@ import ma.projet.maisonconnectee.persistance.DepotBaseDeDonnees;
 import ma.projet.maisonconnectee.persistance.DepotEtat;
 import ma.projet.maisonconnectee.persistance.DepotJson;
 import ma.projet.maisonconnectee.persistance.bd.BaseDeDonnees;
+import ma.projet.maisonconnectee.i18n.Langue;
+import ma.projet.maisonconnectee.i18n.Messages;
+import ma.projet.maisonconnectee.persistance.PersistanceException;
+import ma.projet.maisonconnectee.securite.ServiceUtilisateurs;
+import ma.projet.maisonconnectee.securite.Utilisateur;
+import ma.projet.maisonconnectee.ui.ChargeurVue;
+import ma.projet.maisonconnectee.ui.ControleurConnexion;
 import ma.projet.maisonconnectee.ui.FenetrePrincipale;
+import ma.projet.maisonconnectee.ui.GestionnaireTheme;
 
 /**
  * Point de départ de l'interface JavaFX.
@@ -26,7 +36,13 @@ public class MainApp extends Application {
     /** Feuille de style de l'application (T3.1), dans src/main/resources. */
     public static final String FEUILLE_DE_STYLE = "/ma/projet/maisonconnectee/ui/style.css";
 
+    /** Écran de connexion, affiché avant la fenêtre principale. */
+    public static final String FXML_CONNEXION = "/ma/projet/maisonconnectee/ui/connexion.fxml";
+
     private FenetrePrincipale fenetrePrincipale;
+    private DepotEtat depot;
+    private BaseDeDonnees base;
+    private ServiceUtilisateurs comptes;
 
     @Override
     public void start(Stage fenetre) {
@@ -46,21 +62,61 @@ public class MainApp extends Application {
         log.info("Réglages chargés -> prix kWh = {} MAD | vitesse simulation = x{} | langue = {}",
                 prixKwh, vitesse, langue);
 
-        // Fenêtre principale (T3.1). Phase 11 : elle relit la sauvegarde (maison, scénarios,
-        // règles, historique, préférences) ou, au premier lancement, crée la maison de
-        // démonstration (T1.7) avec ses scénarios (phase 5) et ses règles (phase 6). Elle
-        // sauvegarde ensuite toute seule, et se reconstruit quand on change de langue.
-        // Depuis la mise en conformité : la maison est enregistrée dans une base de données
-        // (H2 intégrée, ou MySQL), ou dans un fichier JSON si sauvegarde.type=json.
-        DepotEtat depot = "json".equals(Configuration.typeSauvegarde())
+        // La maison est enregistrée dans une base de données (H2 intégrée, ou MySQL), ou dans un
+        // fichier JSON si sauvegarde.type=json. Les comptes sont toujours dans la base.
+        base = BaseDeDonnees.depuisConfiguration();
+        depot = "json".equals(Configuration.typeSauvegarde())
                 ? new DepotJson(Configuration.fichierSauvegarde())
-                : new DepotBaseDeDonnees(BaseDeDonnees.depuisConfiguration());
+                : new DepotBaseDeDonnees(base);
         log.info("Sauvegarde : {}", depot.emplacement());
-        fenetrePrincipale = new FenetrePrincipale(depot,
-                MainApp.class.getResource(FEUILLE_DE_STYLE).toExternalForm());
-        fenetrePrincipale.ouvrir(fenetre);
+        comptes = new ServiceUtilisateurs(base);
+        try {
+            // Premier lancement : crée les rôles et les comptes de test (voir le README).
+            comptes.initialiser();
+        } catch (PersistanceException e) {
+            // L'écran de connexion affichera l'erreur à la première tentative.
+            log.error("Base de données injoignable : {}", e.getMessage());
+        }
 
-        log.info("Fenêtre affichée avec succès.");
+        Messages.utiliser(Langue.depuis(langue));
+        fenetre.setTitle(Messages.t("app.titre"));
+        fenetre.setMinWidth(980);
+        fenetre.setMinHeight(640);
+        afficherConnexion(fenetre);
+        fenetre.show();
+        log.info("Écran de connexion affiché.");
+    }
+
+    // Authentification : on ne peut pas entrer dans l'application sans un compte valide.
+    private void afficherConnexion(Stage fenetre) {
+        Parent racine = ChargeurVue.charger(FXML_CONNEXION, null);
+        ControleurConnexion controleur = (ControleurConnexion) ChargeurVue.controleurDe(racine);
+        controleur.preparer(comptes, base.description(), utilisateur -> ouvrirApplication(fenetre, utilisateur));
+        Scene scene = new Scene(racine, 1200, 760);
+        scene.getStylesheets().add(MainApp.class.getResource(FEUILLE_DE_STYLE).toExternalForm());
+        new GestionnaireTheme().attacher(scene);
+        fenetre.setScene(scene);
+    }
+
+    // Fenêtre principale (T3.1). Phase 11 : elle relit la sauvegarde (maison, scénarios, règles,
+    // historique, préférences) ou, au premier lancement, crée la maison de démonstration. Elle
+    // sauvegarde ensuite toute seule, et se reconstruit quand on change de langue.
+    private void ouvrirApplication(Stage fenetre, Utilisateur utilisateur) {
+        fenetrePrincipale = new FenetrePrincipale(depot, MainApp.class.getResource(FEUILLE_DE_STYLE).toExternalForm(),
+                comptes, utilisateur, () -> deconnecter(fenetre));
+        fenetrePrincipale.ouvrir(fenetre);
+        log.info("Fenêtre affichée pour « {} » ({}).", utilisateur.identifiant(), utilisateur.role());
+    }
+
+    // Déconnexion : on sauvegarde, on arrête la simulation, et on revient à la connexion.
+    private void deconnecter(Stage fenetre) {
+        if (fenetrePrincipale != null) {
+            fenetrePrincipale.fermer();
+            fenetrePrincipale = null;
+        }
+        log.info("Déconnexion.");
+        fenetre.setTitle(Messages.t("app.titre"));
+        afficherConnexion(fenetre);
     }
 
     /** Appelée par JavaFX à la fermeture de la fenêtre : on sauvegarde puis on arrête l'horloge. */

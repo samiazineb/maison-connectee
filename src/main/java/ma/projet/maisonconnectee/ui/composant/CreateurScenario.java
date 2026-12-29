@@ -67,6 +67,9 @@ public class CreateurScenario extends VBox {
     private final Label erreur = new Label();
     private final List<Action> actions = new ArrayList<>();
     private final Consumer<Scenario> surEnregistrement;
+    private final Label titre = new Label(Messages.t("createur.nouveauScenario"));
+    // Le scénario en cours de modification, ou null pour une création.
+    private Scenario enModification;
 
     /**
      * Crée le formulaire.
@@ -81,7 +84,6 @@ public class CreateurScenario extends VBox {
         this.surEnregistrement = surEnregistrement;
         getStyleClass().addAll("carte", "createur-scenario");
 
-        Label titre = new Label(Messages.t("createur.nouveauScenario"));
         titre.getStyleClass().add("titre-carte");
         champNom.setPromptText(Messages.t("createur.nomScenario"));
 
@@ -252,8 +254,34 @@ public class CreateurScenario extends VBox {
         }
     }
 
+    /**
+     * Ouvre le formulaire prérempli avec un scénario existant, pour le modifier.
+     *
+     * @param scenario le scénario à modifier
+     */
+    public void editer(Scenario scenario) {
+        vider();
+        enModification = scenario;
+        titre.setText(Messages.t("createur.modifierScenario", scenario.getNom()));
+        champNom.setText(scenario.getNom());
+        actions.addAll(scenario.getActions());
+        scenario.getProgrammation().ifPresent(p -> programmerA(p.heure()));
+        afficherBrouillon();
+    }
+
+    /**
+     * Retourne le scénario en cours de modification.
+     *
+     * @return le scénario, ou {@code null} pour une création
+     */
+    public Scenario getEnModification() {
+        return enModification;
+    }
+
     /** Remet le formulaire à zéro. */
     public void vider() {
+        enModification = null;
+        titre.setText(Messages.t("createur.nouveauScenario"));
         champNom.clear();
         actions.clear();
         choixCible.getSelectionModel().clearSelection();

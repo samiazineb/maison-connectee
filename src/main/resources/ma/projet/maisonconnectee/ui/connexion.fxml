@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!-- Écran de connexion : affiché avant la fenêtre principale. On ne peut pas entrer sans un
+     compte valide (identifiant + mot de passe vérifiés par ServiceUtilisateurs). -->
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.PasswordField?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<StackPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+           fx:controller="ma.projet.maisonconnectee.ui.ControleurConnexion"
+           styleClass="racine">
+
+    <VBox styleClass="carte, carte-connexion" maxWidth="400" maxHeight="-Infinity" spacing="12">
+        <Label text="%app.titre" styleClass="logo"/>
+        <Label text="%connexion.titre" styleClass="titre-carte"/>
+        <Label text="%connexion.aide" styleClass="texte-secondaire" wrapText="true"/>
+
+        <Label text="%connexion.identifiant" styleClass="libelle-reglage"/>
+        <TextField fx:id="champIdentifiant" promptText="%connexion.identifiant.exemple"/>
+        <Label text="%connexion.motDePasse" styleClass="libelle-reglage"/>
+        <PasswordField fx:id="champMotDePasse" onAction="#seConnecter"/>
+
+        <Label fx:id="erreur" styleClass="erreur-formulaire" wrapText="true" managed="false" visible="false"/>
+
+        <Button fx:id="boutonConnexion" text="%connexion.bouton" styleClass="bouton-principal"
+                maxWidth="Infinity" defaultButton="true" onAction="#seConnecter"/>
+        <Label fx:id="emplacementBase" styleClass="texte-secondaire" wrapText="true"/>
+    </VBox>
+</StackPane>
