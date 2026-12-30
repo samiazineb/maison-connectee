@@ -7,6 +7,7 @@
 
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Region?>
@@ -21,8 +22,11 @@
         <left>
             <VBox styleClass="barre-laterale">
                 <Label text="%app.titre" styleClass="logo"/>
-                <VBox fx:id="menu" styleClass="menu"/>
-                <Region VBox.vgrow="ALWAYS"/>
+                <!-- Le menu défile si la fenêtre est trop basse : le compte reste toujours visible -->
+                <ScrollPane fitToWidth="true" hbarPolicy="NEVER" minHeight="0" styleClass="defilement"
+                            VBox.vgrow="ALWAYS">
+                    <VBox fx:id="menu" styleClass="menu"/>
+                </ScrollPane>
                 <!-- Le compte connecté et le bouton « Se déconnecter », remplis par le contrôleur -->
                 <VBox fx:id="zoneCompte" styleClass="zone-compte"/>
                 <Label fx:id="nomMaison" styleClass="pied-menu"/>

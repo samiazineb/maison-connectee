@@ -104,7 +104,7 @@ public class FenetrePrincipale {
     public void ouvrir(Stage fenetre) {
         brancher(chargerOuDemonstration());
         Parent racine = construireRacine();
-        scene = new Scene(racine, 1200, 760);
+        scene = TailleFenetre.creerScene(fenetre, racine);
         scene.getStylesheets().add(feuilleDeStyle);
         contexte.getTheme().attacher(scene);
         appliquerSens();
@@ -115,8 +115,6 @@ public class FenetrePrincipale {
         sauvegardeAuto.play();
 
         fenetre.setTitle(Messages.t("app.titre"));
-        fenetre.setMinWidth(980);
-        fenetre.setMinHeight(640);
         fenetre.setScene(scene);
         fenetre.show();
         annoncerDemarrage();

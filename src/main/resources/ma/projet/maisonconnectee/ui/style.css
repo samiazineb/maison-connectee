@@ -47,7 +47,7 @@
 /* ===== Barre latérale ===== */
 .barre-laterale {
     -fx-pref-width: 250px;
-    -fx-padding: 26px 18px;
+    -fx-padding: 18px 18px;
     -fx-spacing: 6px;
     -fx-background-color: -fond-lateral;
     -fx-border-color: transparent -bordure transparent transparent;
@@ -57,16 +57,16 @@
     -fx-font-size: 20px;
     -fx-font-weight: bold;
     -fx-text-fill: linear-gradient(to right, -violet, -cyan);
-    -fx-padding: 6px 10px 22px 10px;
+    -fx-padding: 6px 10px 14px 10px;
 }
 
 .menu {
-    -fx-spacing: 6px;
+    -fx-spacing: 3px;
 }
 
 .bouton-menu {
     -fx-alignment: center-left;
-    -fx-padding: 12px 14px;
+    -fx-padding: 8px 14px;
     -fx-background-color: transparent;
     -fx-background-radius: 14px;
     -fx-text-fill: -texte-discret;

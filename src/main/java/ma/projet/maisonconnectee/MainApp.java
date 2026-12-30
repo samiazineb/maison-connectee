@@ -22,6 +22,7 @@ import ma.projet.maisonconnectee.ui.ChargeurVue;
 import ma.projet.maisonconnectee.ui.ControleurConnexion;
 import ma.projet.maisonconnectee.ui.FenetrePrincipale;
 import ma.projet.maisonconnectee.ui.GestionnaireTheme;
+import ma.projet.maisonconnectee.ui.TailleFenetre;
 
 /**
  * Point de départ de l'interface JavaFX.
@@ -80,8 +81,7 @@ public class MainApp extends Application {
 
         Messages.utiliser(Langue.depuis(langue));
         fenetre.setTitle(Messages.t("app.titre"));
-        fenetre.setMinWidth(980);
-        fenetre.setMinHeight(640);
+        TailleFenetre.preparer(fenetre);
         afficherConnexion(fenetre);
         fenetre.show();
         log.info("Écran de connexion affiché.");
@@ -92,7 +92,7 @@ public class MainApp extends Application {
         Parent racine = ChargeurVue.charger(FXML_CONNEXION, null);
         ControleurConnexion controleur = (ControleurConnexion) ChargeurVue.controleurDe(racine);
         controleur.preparer(comptes, base.description(), utilisateur -> ouvrirApplication(fenetre, utilisateur));
-        Scene scene = new Scene(racine, 1200, 760);
+        Scene scene = TailleFenetre.creerScene(fenetre, racine);
         scene.getStylesheets().add(MainApp.class.getResource(FEUILLE_DE_STYLE).toExternalForm());
         new GestionnaireTheme().attacher(scene);
         fenetre.setScene(scene);
